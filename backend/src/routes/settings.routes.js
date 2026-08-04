@@ -310,8 +310,26 @@ router.post('/users', requireRole('admin'), asyncHandler(async (req, res) => {
     res.status(201).json(result.rows[0]);
 }));
 
-router.put('/users/:id', requireRole('admin'), asyncHandler(async (req, res) => {
+router.put('/users/:id', requireRole('admin', 'manager'), asyncHandler(async (req, res) => {
     const { email, name, password, role_id, status } = req.body;
+
+    if (req.user.role === 'manager') {
+        const target = await query('SELECT id, role_id FROM users WHERE id = $1', [req.params.id]);
+        if (target.rows.length === 0) return res.status(404).json({ error: 'Not Found' });
+
+        const requestedFields = Object.keys(req.body || {}).filter(field => req.body[field] !== undefined);
+        const canResetAdminPassword = target.rows[0].role_id === 'admin'
+            && requestedFields.length === 1
+            && requestedFields[0] === 'password'
+            && Boolean(password);
+
+        if (!canResetAdminPassword) {
+            return res.status(403).json({
+                error: 'Forbidden',
+                message: 'Managers can only reset an admin password.',
+            });
+        }
+    }
 
     const updates = [];
     const params = [];
@@ -326,6 +344,9 @@ router.put('/users/:id', requireRole('admin'), asyncHandler(async (req, res) => 
     }
     if (role_id) { updates.push(`role_id = $${idx++}`); params.push(role_id); }
     if (status) { updates.push(`status = $${idx++}`); params.push(status); }
+    if (updates.length === 0) {
+        return res.status(400).json({ error: 'No updates provided' });
+    }
     updates.push(`updated_at = NOW()`);
     params.push(req.params.id);
 

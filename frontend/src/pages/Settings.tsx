@@ -78,18 +78,6 @@ const isValidUUID = (str: string): boolean => {
   return uuidRegex.test(str);
 };
 
-// Simple hash function for password (in production, use bcrypt)
-const hashPassword = (password: string): string => {
-  // Simple hash for demo - in production use bcrypt
-  let hash = 0;
-  for (let i = 0; i < password.length; i++) {
-    const char = password.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // Convert to 32bit integer
-  }
-  return `hash_${Math.abs(hash)}`;
-};
-
 export const Settings = () => {
   const { t } = useTranslation();
   const { companyInfo, updateCompanyInfo } = useCompany();
@@ -780,12 +768,69 @@ export const Settings = () => {
   };
 
   const handleSaveUser = async () => {
-    if (!isAdmin) {
+    const isManagerAdminPasswordReset = isManager && !isAdmin && editingUser?.role === 'admin';
+
+    if (!isAdmin && !isManagerAdminPasswordReset) {
       toast({
         title: "Permission Denied",
-        description: "Only admins can add or edit team members.",
+        description: "Only admins can add or edit team members. Managers can reset admin passwords only.",
         variant: "destructive",
       });
+      return;
+    }
+
+    if (isManagerAdminPasswordReset) {
+      if (!userForm.password) {
+        toast({
+          title: "Validation Error",
+          description: "Enter a new password for the admin account.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (userForm.password.length < 6) {
+        toast({
+          title: "Validation Error",
+          description: "Password must be at least 6 characters long.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      try {
+        await updateUserMutation.mutateAsync({
+          id: editingUser.id,
+          user: { password: userForm.password },
+        });
+
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('userUpdated', { detail: { userId: editingUser.id } }));
+        }
+
+        toast({
+          title: "Admin Password Reset",
+          description: "The admin password has been updated successfully.",
+          variant: "success",
+        });
+
+        setIsUserDialogOpen(false);
+        setEditingUser(null);
+        setShowPassword(false);
+        setUserForm({
+          name: '',
+          email: '',
+          password: '',
+          role: 'staff',
+          status: 'active',
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to reset admin password. Please try again.",
+          variant: "destructive",
+        });
+      }
       return;
     }
 
@@ -858,7 +903,7 @@ export const Settings = () => {
             user: {
               name: userForm.name,
               email: userForm.email,
-              password_hash: userForm.password ? hashPassword(userForm.password) : undefined,
+              password: userForm.password || undefined,
             },
           });
 
@@ -880,7 +925,7 @@ export const Settings = () => {
               email: userForm.email,
               role_id: userForm.role,
               status: userForm.status,
-              password_hash: userForm.password ? hashPassword(userForm.password) : undefined,
+              password: userForm.password || undefined,
             },
           });
 
@@ -1018,6 +1063,8 @@ export const Settings = () => {
       });
     }
   };
+
+  const isManagerAdminPasswordReset = isManager && !isAdmin && editingUser?.role === 'admin';
 
   return (
     <div className="space-y-6">
@@ -1577,7 +1624,11 @@ export const Settings = () => {
               <div>
                 <h3 className="text-lg font-heading font-semibold text-foreground">Team Members</h3>
                 <p className="text-sm text-muted-foreground">
-                  {isAdmin ? "Manage user access and permissions" : "View user access and permissions (read-only)"}
+                  {isAdmin
+                    ? "Manage user access and permissions"
+                    : isManager
+                      ? "Reset admin passwords when needed; other user fields are read-only"
+                      : "View user access and permissions (read-only)"}
                 </p>
               </div>
               {isAdmin && (
@@ -1597,7 +1648,9 @@ export const Settings = () => {
                 <div>
                   <p className="text-sm font-medium text-foreground">View Only Mode</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    You have view-only access to this section. Only administrators can add, edit, or delete team members.
+                    {isManager
+                      ? "Managers can reset an admin password if the admin forgets it. Only administrators can add, edit, or delete team members."
+                      : "You have view-only access to this section. Only administrators can add, edit, or delete team members."}
                   </p>
                 </div>
               </div>
@@ -1632,13 +1685,13 @@ export const Settings = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-4 flex-shrink-0">
-                      {isAdmin && (
+                      {(isAdmin || (isManager && user.role === 'admin')) && (
                         <Button
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
                           onClick={() => handleOpenUserDialog(user)}
-                          title={user.role === 'admin' ? "Edit admin information" : "Edit user"}
+                          title={isManager && !isAdmin ? "Reset admin password" : user.role === 'admin' ? "Edit admin information" : "Edit user"}
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
@@ -1751,9 +1804,17 @@ export const Settings = () => {
             <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>{editingUser ? (editingUser.role === 'admin' ? 'Edit Admin Information' : 'Edit Team Member') : 'Add New Team Member'}</DialogTitle>
+                  <DialogTitle>
+                    {isManagerAdminPasswordReset
+                      ? 'Reset Admin Password'
+                      : editingUser
+                        ? (editingUser.role === 'admin' ? 'Edit Admin Information' : 'Edit Team Member')
+                        : 'Add New Team Member'}
+                  </DialogTitle>
                   <DialogDescription>
-                    {editingUser
+                    {isManagerAdminPasswordReset
+                      ? 'Set a new password for this admin account. Other admin details cannot be changed by managers.'
+                      : editingUser
                       ? editingUser.role === 'admin'
                         ? 'Update admin name, email, and password. Role and status cannot be changed for admin users.'
                         : 'Update team member information below. Leave password empty to keep current password.'
@@ -1768,6 +1829,7 @@ export const Settings = () => {
                       value={userForm.name}
                       onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
                       placeholder="e.g., John Doe"
+                      disabled={isManagerAdminPasswordReset}
                     />
                   </div>
                   <div className="space-y-2">
@@ -1778,12 +1840,13 @@ export const Settings = () => {
                       value={userForm.email}
                       onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
                       placeholder="e.g., john.doe@company.ma"
+                      disabled={isManagerAdminPasswordReset}
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="user-password">
-                      Password {!editingUser && '*'}
-                      {editingUser && <span className="text-xs text-muted-foreground font-normal">(leave empty to keep current)</span>}
+                      Password {(!editingUser || isManagerAdminPasswordReset) && '*'}
+                      {editingUser && !isManagerAdminPasswordReset && <span className="text-xs text-muted-foreground font-normal">(leave empty to keep current)</span>}
                     </Label>
                     <div className="relative">
                       <Input
@@ -1791,7 +1854,7 @@ export const Settings = () => {
                         type={showPassword ? 'text' : 'password'}
                         value={userForm.password}
                         onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
-                        placeholder={editingUser ? "Enter new password (optional)" : "Enter password (min 6 characters)"}
+                        placeholder={isManagerAdminPasswordReset ? "Enter new admin password" : editingUser ? "Enter new password (optional)" : "Enter password (min 6 characters)"}
                       />
                       <button
                         type="button"
@@ -1841,7 +1904,9 @@ export const Settings = () => {
                   {editingUser && editingUser.role === 'admin' && (
                     <div className="p-3 bg-muted rounded-lg border border-border">
                       <p className="text-sm text-muted-foreground">
-                        <strong>Note:</strong> Admin users cannot change their role or status. You can only update the name and email.
+                        <strong>Note:</strong> {isManagerAdminPasswordReset
+                          ? 'Managers can reset the password only. Role, status, name, and email stay unchanged.'
+                          : 'Admin users cannot change their role or status. You can only update the name and email.'}
                       </p>
                     </div>
                   )}
@@ -1852,7 +1917,7 @@ export const Settings = () => {
                   </Button>
                   <Button onClick={handleSaveUser} className="gap-2 btn-primary-gradient">
                     <Save className="w-4 h-4" />
-                    {editingUser ? 'Update' : 'Add'} Member
+                    {isManagerAdminPasswordReset ? 'Reset Password' : `${editingUser ? 'Update' : 'Add'} Member`}
                   </Button>
                 </DialogFooter>
               </DialogContent>

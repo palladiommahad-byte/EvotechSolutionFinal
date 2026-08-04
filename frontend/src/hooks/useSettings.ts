@@ -207,7 +207,7 @@ export const useUpdateUser = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, user }: { id: string; user: Partial<Omit<User, 'id' | 'created_at'>> }) =>
+    mutationFn: ({ id, user }: { id: string; user: Partial<Omit<User, 'id' | 'created_at'>> & { password?: string } }) =>
       settingsService.updateUser(id, user),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['settings', 'users'] });
