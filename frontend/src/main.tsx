@@ -17,6 +17,19 @@ document.addEventListener(
   { passive: true }
 );
 
+// Same problem with the keyboard: ArrowUp/ArrowDown step the value. Disable it so
+// the amount only changes when the user types it.
+document.addEventListener("keydown", (e) => {
+  const el = e.target;
+  if (
+    el instanceof HTMLInputElement &&
+    el.type === "number" &&
+    (e.key === "ArrowUp" || e.key === "ArrowDown")
+  ) {
+    e.preventDefault();
+  }
+});
+
 try {
   const rootElement = document.getElementById("root");
   if (!rootElement) {
