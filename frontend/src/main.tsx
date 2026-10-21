@@ -3,6 +3,20 @@ import App from "./App.tsx";
 import "./index.css";
 import "./i18n/config";
 
+// Scrolling the mouse wheel over a focused <input type="number"> silently changes its
+// value by `step` (e.g. 100 -> 99.90 after a few notches). Blur the field instead so the
+// page scrolls and the typed amount stays exactly as entered.
+document.addEventListener(
+  "wheel",
+  (e) => {
+    const el = document.activeElement;
+    if (el instanceof HTMLInputElement && el.type === "number" && el === e.target) {
+      el.blur();
+    }
+  },
+  { passive: true }
+);
+
 try {
   const rootElement = document.getElementById("root");
   if (!rootElement) {

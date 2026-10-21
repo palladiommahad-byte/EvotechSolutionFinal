@@ -19,29 +19,55 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { RoleBasedRoute } from "@/components/RoleBasedRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import Index from "./pages/Index";
-import { Inventory } from "./pages/Inventory";
-import { CRM } from "./pages/CRM";
-
-import { Purchases } from "./pages/Purchases";
-import { Sales } from "./pages/Sales";
-import { StockTracking } from "./pages/StockTracking";
-import { TaxReports } from "./pages/TaxReports";
-import { Treasury } from "./pages/Treasury";
 // Import Settings directly instead of lazy loading to avoid issues
 import { Settings } from "./pages/Settings";
 import { Login } from "./pages/Login";
 import NotFound from "./pages/NotFound";
-import { RHDashboard } from "./pages/rh/RHDashboard";
-import { EmployeeList } from "./pages/rh/EmployeeList";
-import { EmployeeForm } from "./pages/rh/EmployeeForm";
-import { EmployeeDetail } from "./pages/rh/EmployeeDetail";
-import { PayrollList } from "./pages/rh/PayrollList";
-import { PayrollForm } from "./pages/rh/PayrollForm";
-import { LeaveManagement } from "./pages/rh/LeaveManagement";
-import { RegistrePersonnel } from "./pages/rh/RegistrePersonnel";
-import { LivreDePayePage } from "./pages/rh/LivreDePayePage";
-import { AttestationsPage } from "./pages/rh/AttestationsPage";
+
+// Pages are loaded on demand so the first load doesn't download every module
+// (PDF, Excel, charts...). If a chunk fails to load (e.g. an old tab after a
+// redeploy), reload once to fetch the new build instead of showing an error.
+const lazyPage = <T extends Record<string, unknown>>(loader: () => Promise<T>, name: keyof T) =>
+  React.lazy(() =>
+    loader()
+      .then((m) => {
+        sessionStorage.removeItem("chunk-reload");
+        return { default: m[name] as React.ComponentType };
+      })
+      .catch((err) => {
+        if (!sessionStorage.getItem("chunk-reload")) {
+          sessionStorage.setItem("chunk-reload", "1");
+          window.location.reload();
+          return new Promise<never>(() => {});
+        }
+        throw err;
+      })
+  );
+
+const Index = lazyPage(() => import("./pages/Index"), "default");
+const Inventory = lazyPage(() => import("./pages/Inventory"), "Inventory");
+const CRM = lazyPage(() => import("./pages/CRM"), "CRM");
+const Purchases = lazyPage(() => import("./pages/Purchases"), "Purchases");
+const Sales = lazyPage(() => import("./pages/Sales"), "Sales");
+const StockTracking = lazyPage(() => import("./pages/StockTracking"), "StockTracking");
+const TaxReports = lazyPage(() => import("./pages/TaxReports"), "TaxReports");
+const Treasury = lazyPage(() => import("./pages/Treasury"), "Treasury");
+const RHDashboard = lazyPage(() => import("./pages/rh/RHDashboard"), "RHDashboard");
+const EmployeeList = lazyPage(() => import("./pages/rh/EmployeeList"), "EmployeeList");
+const EmployeeForm = lazyPage(() => import("./pages/rh/EmployeeForm"), "EmployeeForm");
+const EmployeeDetail = lazyPage(() => import("./pages/rh/EmployeeDetail"), "EmployeeDetail");
+const PayrollList = lazyPage(() => import("./pages/rh/PayrollList"), "PayrollList");
+const PayrollForm = lazyPage(() => import("./pages/rh/PayrollForm"), "PayrollForm");
+const LeaveManagement = lazyPage(() => import("./pages/rh/LeaveManagement"), "LeaveManagement");
+const RegistrePersonnel = lazyPage(() => import("./pages/rh/RegistrePersonnel"), "RegistrePersonnel");
+const LivreDePayePage = lazyPage(() => import("./pages/rh/LivreDePayePage"), "LivreDePayePage");
+const AttestationsPage = lazyPage(() => import("./pages/rh/AttestationsPage"), "AttestationsPage");
+
+const PageLoader = () => (
+  <div className="flex items-center justify-center py-24">
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,6 +108,7 @@ const App = () => (
                                   element={
                                     <ProtectedRoute>
                                       <AppLayout>
+                                        <React.Suspense fallback={<PageLoader />}>
                                         <Routes>
                                           <Route path="/" element={<RoleBasedRoute><Index /></RoleBasedRoute>} />
                                           <Route path="/inventory" element={<RoleBasedRoute><Inventory /></RoleBasedRoute>} />
@@ -106,6 +133,7 @@ const App = () => (
                                           <Route path="/rh/attestations" element={<RoleBasedRoute><AttestationsPage /></RoleBasedRoute>} />
                                           <Route path="*" element={<NotFound />} />
                                         </Routes>
+                                        </React.Suspense>
                                       </AppLayout>
                                     </ProtectedRoute>
                                   }

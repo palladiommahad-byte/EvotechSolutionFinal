@@ -65,6 +65,7 @@ export const KPICard = ({
         {valueAsNumber !== undefined ? (
           <CurrencyDisplay
             amount={valueAsNumber}
+            abbreviate
             className={cn(
               "font-heading font-bold text-foreground mb-1 leading-tight overflow-visible whitespace-normal break-words block",
               isLongValue ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"

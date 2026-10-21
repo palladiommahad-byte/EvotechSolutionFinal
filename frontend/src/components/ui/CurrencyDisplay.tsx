@@ -10,10 +10,12 @@ import { formatMAD, formatMADFull } from "@/lib/moroccan-utils";
 interface CurrencyDisplayProps {
   amount: number;
   className?: string;
+  /** Show 1.23k / 1.23M style (dashboard KPI cards). Documents & forms keep the exact amount. */
+  abbreviate?: boolean;
 }
 
-export const CurrencyDisplay = ({ amount, className }: CurrencyDisplayProps) => {
-  const abbreviated = formatMAD(amount);
+export const CurrencyDisplay = ({ amount, className, abbreviate = false }: CurrencyDisplayProps) => {
+  const abbreviated = abbreviate ? formatMAD(amount) : formatMADFull(amount);
   const full = formatMADFull(amount);
 
   // Only show tooltip if the number is abbreviated (different from full)

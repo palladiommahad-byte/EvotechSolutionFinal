@@ -62,7 +62,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn, formatDate } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { formatMAD, VAT_RATE, calculateInvoiceTotals } from '@/lib/moroccan-utils';
+import { formatMADFull, VAT_RATE, calculateInvoiceTotals } from '@/lib/moroccan-utils';
 import { ProductSearch } from '@/components/ui/product-search';
 import { Product } from '@/lib/products';
 import { useProducts } from '@/contexts/ProductsContext';
@@ -1630,7 +1630,7 @@ export const Purchases = () => {
               <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div className="min-w-0">
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">{formatMAD(totalPending)}</p>
+              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">{formatMADFull(totalPending)}</p>
               <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1" title={t('purchases.pendingValue')}>{t('purchases.pendingValue')}</p>
             </div>
           </div>
@@ -1823,7 +1823,7 @@ export const Purchases = () => {
                             </div>
                             <div className="col-span-4">
                               <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
-                              <Input value={formatMAD(item.total)} disabled className="w-full font-medium" />
+                              <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
                             </div>
                             <div className="col-span-2 flex justify-end">
                               <Button
@@ -2003,7 +2003,7 @@ export const Purchases = () => {
                             <TableCell className="max-w-[200px] truncate py-2.5 font-medium text-sm" title={order.supplier}>{order.supplier}</TableCell>
                             <TableCell className="max-w-[120px] truncate py-2.5 text-sm text-muted-foreground" title={formatDate(order.date)}>{formatDate(order.date)}</TableCell>
                             <TableCell className="text-center number-cell py-2.5 text-sm">{Array.isArray(order.items) ? order.items.length : 0}</TableCell>
-                            <TableCell className="text-right font-semibold number-cell py-2.5">{formatMAD(order.total)}</TableCell>
+                            <TableCell className="text-right font-semibold number-cell py-2.5">{formatMADFull(order.total)}</TableCell>
                             <TableCell className="text-center py-2.5">
                               {renderStatusSelect(order)}
                             </TableCell>
@@ -2169,7 +2169,7 @@ export const Purchases = () => {
                                     {purchaseOrders.find(bc => bc.id === formReferenceBC)?.id || formReferenceBC}
                                   </span>
                                   <span className="text-xs text-muted-foreground ml-auto flex-shrink-0">
-                                    {formatMAD(purchaseOrders.find(bc => bc.id === formReferenceBC)?.total || 0)}
+                                    {formatMADFull(purchaseOrders.find(bc => bc.id === formReferenceBC)?.total || 0)}
                                   </span>
                                 </div>
                               ) : (
@@ -2271,7 +2271,7 @@ export const Purchases = () => {
                                             <span className="truncate">{bc.supplierData?.company || bc.supplier}</span>
                                             <span>•</span>
                                             <span className="font-medium text-foreground">
-                                              {formatMAD(bc.total)}
+                                              {formatMADFull(bc.total)}
                                             </span>
                                             <span>•</span>
                                             <span>{bc.items?.length || 0} {t('documents.items', { defaultValue: 'articles' })}</span>
@@ -2358,7 +2358,7 @@ export const Purchases = () => {
                             </div>
                             <div className="col-span-3 md:col-span-4">
                               <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
-                              <Input value={formatMAD(item.total)} disabled className="w-full font-medium" />
+                              <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
                             </div>
                             <div className="col-span-2 md:col-span-2 flex justify-end">
                               <Button
@@ -2876,7 +2876,7 @@ export const Purchases = () => {
                                     {deliveryNotes.find(bl => bl.id === formReferenceBL)?.id || formReferenceBL}
                                   </span>
                                   <span className="text-xs text-muted-foreground ml-auto flex-shrink-0">
-                                    {formatMAD(deliveryNotes.find(bl => bl.id === formReferenceBL)?.total || 0)}
+                                    {formatMADFull(deliveryNotes.find(bl => bl.id === formReferenceBL)?.total || 0)}
                                   </span>
                                 </div>
                               ) : (
@@ -2978,7 +2978,7 @@ export const Purchases = () => {
                                             <span className="truncate">{bl.supplierData?.company || bl.supplier}</span>
                                             <span>•</span>
                                             <span className="font-medium text-foreground">
-                                              {formatMAD(bl.total)}
+                                              {formatMADFull(bl.total)}
                                             </span>
                                             <span>•</span>
                                             <span>{bl.items?.length || 0} {t('documents.items', { defaultValue: 'articles' })}</span>
@@ -3107,7 +3107,7 @@ export const Purchases = () => {
                             </div>
                             <div className="col-span-3 md:col-span-4">
                               <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
-                              <Input value={formatMAD(item.total)} disabled className="w-full font-medium" />
+                              <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
                             </div>
                             <div className="col-span-2 md:col-span-2 flex justify-end">
                               <Button
@@ -3273,7 +3273,7 @@ export const Purchases = () => {
                             <TableCell className="max-w-[200px] truncate py-2.5 font-medium text-sm" title={doc.supplier}>{doc.supplier}</TableCell>
                             <TableCell className="max-w-[120px] truncate py-2.5 text-sm text-muted-foreground" title={formatDate(doc.date)}>{formatDate(doc.date)}</TableCell>
                             <TableCell className="text-center number-cell py-2.5 text-sm">{Array.isArray(doc.items) ? doc.items.length : 0}</TableCell>
-                            <TableCell className="text-right font-semibold number-cell py-2.5">{formatMAD(doc.total)}</TableCell>
+                            <TableCell className="text-right font-semibold number-cell py-2.5">{formatMADFull(doc.total)}</TableCell>
                             <TableCell className="text-center py-2.5">
                               <span className="text-sm text-muted-foreground">{formatPaymentMethod(doc.paymentMethod)}</span>
                             </TableCell>
@@ -3935,7 +3935,7 @@ export const Purchases = () => {
                   )}
                   <div className="col-span-2">
                     <Label className="text-muted-foreground">Total</Label>
-                    <p className="text-2xl font-bold text-primary">{formatMAD(viewingDocument.total)}</p>
+                    <p className="text-2xl font-bold text-primary">{formatMADFull(viewingDocument.total)}</p>
                   </div>
                 </div>
                 {/* Items List */}
@@ -3958,8 +3958,8 @@ export const Purchases = () => {
                             <TableRow key={item.id || index}>
                               <TableCell>{item.description}</TableCell>
                               <TableCell className="text-right">{item.quantity}</TableCell>
-                              <TableCell className="text-right">{formatMAD(item.unitPrice)}</TableCell>
-                              <TableCell className="text-right font-medium">{formatMAD(item.total || item.quantity * item.unitPrice)}</TableCell>
+                              <TableCell className="text-right">{formatMADFull(item.unitPrice)}</TableCell>
+                              <TableCell className="text-right font-medium">{formatMADFull(item.total || item.quantity * item.unitPrice)}</TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
@@ -4175,7 +4175,7 @@ export const Purchases = () => {
                               />
                             </div>
                             <div className="px-3 text-right">
-                              <span className="text-sm font-semibold text-foreground">{formatMAD(item.total)}</span>
+                              <span className="text-sm font-semibold text-foreground">{formatMADFull(item.total)}</span>
                             </div>
                           </div>
                         </div>
@@ -4188,7 +4188,7 @@ export const Purchases = () => {
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-muted-foreground">Sous-total HT :</span>
                         <span className="text-sm font-bold text-foreground">
-                          {formatMAD(editItemsSubtotal)}
+                          {formatMADFull(editItemsSubtotal)}
                         </span>
                       </div>
                     </div>

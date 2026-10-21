@@ -16,7 +16,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Product } from "@/lib/products";
-import { formatMAD } from "@/lib/moroccan-utils";
+import { formatMADFull } from "@/lib/moroccan-utils";
 
 interface ProductSearchProps {
   products: Product[];
@@ -157,7 +157,7 @@ export function ProductSearch({
                       <span>{product.category}</span>
                       <span>•</span>
                       <span className="font-medium text-foreground">
-                        {formatMAD(product.price)}
+                        {formatMADFull(product.price)}
                       </span>
                       <span>•</span>
                       <span>

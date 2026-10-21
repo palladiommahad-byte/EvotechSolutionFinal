@@ -60,7 +60,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CurrencyDisplay } from '@/components/ui/CurrencyDisplay';
-import { formatMAD, VAT_RATE } from '@/lib/moroccan-utils';
+import { formatMADFull, VAT_RATE } from '@/lib/moroccan-utils';
 import { useContacts } from '@/contexts/ContactsContext';
 import { useTreasury } from '@/contexts/TreasuryContext';
 import { useWarehouse } from '@/contexts/WarehouseContext';
@@ -727,7 +727,7 @@ export const Treasury = () => {
 
       toast({
         title: "Payment Recorded",
-        description: `${paymentType === 'sales' ? 'Sales' : 'Purchase'} payment of ${formatMAD(parseFloat(formAmount))} has been recorded successfully.`,
+        description: `${paymentType === 'sales' ? 'Sales' : 'Purchase'} payment of ${formatMADFull(parseFloat(formAmount))} has been recorded successfully.`,
         variant: "success",
       });
     } catch (error) {
@@ -977,7 +977,7 @@ export const Treasury = () => {
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-heading font-bold text-foreground">
-                {formatMAD(totalBank)}
+                {formatMADFull(totalBank)}
               </p>
               <p className="text-sm text-muted-foreground">{t('treasury.totalBank')}</p>
             </div>
@@ -986,7 +986,7 @@ export const Treasury = () => {
             {bankAccounts.map(acc => (
               <div key={acc.id} className="flex justify-between items-center text-xs text-muted-foreground group">
                 <span className="font-medium">{acc.bank}</span>
-                <span>{formatMAD(acc.balance)}</span>
+                <span>{formatMADFull(acc.balance)}</span>
               </div>
             ))}
           </div>
@@ -999,7 +999,7 @@ export const Treasury = () => {
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-heading font-bold text-foreground">
-                {formatMAD(totalWarehouseCashValue)}
+                {formatMADFull(totalWarehouseCashValue)}
               </p>
               <p className="text-sm text-muted-foreground">{t('treasury.totalWarehouseCash')}</p>
             </div>
@@ -1008,7 +1008,7 @@ export const Treasury = () => {
             {warehouses.map((warehouse) => (
               <div key={warehouse.id} className="flex justify-between text-xs text-muted-foreground">
                 <span>{warehouse.city}</span>
-                <span>{formatMAD(warehouseCash[warehouse.id] || 0)}</span>
+                <span>{formatMADFull(warehouseCash[warehouse.id] || 0)}</span>
               </div>
             ))}
           </div>
@@ -1021,7 +1021,7 @@ export const Treasury = () => {
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-heading font-bold text-primary">
-                {formatMAD(realTimeBalance)}
+                {formatMADFull(realTimeBalance)}
               </p>
               <p className="text-sm text-muted-foreground">{t('treasury.realTimeBalance')}</p>
             </div>
@@ -1029,7 +1029,7 @@ export const Treasury = () => {
           <div className="mt-4 space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>{t('treasury.netLiquidity')}:</span>
-              <span>{formatMAD(netLiquidity)}</span>
+              <span>{formatMADFull(netLiquidity)}</span>
             </div>
           </div>
         </div>
@@ -1053,7 +1053,7 @@ export const Treasury = () => {
                 {t('treasury.bankStatement.title')}
               </h2>
               <Badge variant="outline" className="text-xs">
-                {t('treasury.bankStatement.currentBalance')}: {formatMAD(totalBank)}
+                {t('treasury.bankStatement.currentBalance')}: {formatMADFull(totalBank)}
               </Badge>
             </div>
             {selectedTransactions.size > 0 && (
@@ -1136,13 +1136,13 @@ export const Treasury = () => {
                 <div className="p-3 bg-section/50 rounded-lg">
                   <div className="text-xs text-muted-foreground mb-1">Crédit</div>
                   <div className="text-lg font-semibold text-success">
-                    {formatMAD(filteredBankStatementData.filter(d => d.transactionType === 'credit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))}
+                    {formatMADFull(filteredBankStatementData.filter(d => d.transactionType === 'credit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))}
                   </div>
                 </div>
                 <div className="p-3 bg-section/50 rounded-lg">
                   <div className="text-xs text-muted-foreground mb-1">Débit</div>
                   <div className="text-lg font-semibold text-red-600">
-                    {formatMAD(filteredBankStatementData.filter(d => d.transactionType === 'debit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))}
+                    {formatMADFull(filteredBankStatementData.filter(d => d.transactionType === 'debit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))}
                   </div>
                 </div>
                 <div className="p-3 bg-section/50 rounded-lg">

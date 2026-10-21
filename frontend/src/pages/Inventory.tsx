@@ -60,7 +60,7 @@ import {
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useWarehouse, type Warehouse } from '@/contexts/WarehouseContext';
 import { useProducts, Product } from '@/contexts/ProductsContext';
-import { formatMAD } from '@/lib/moroccan-utils';
+import { formatMAD, formatMADFull } from '@/lib/moroccan-utils';
 import { MapPin, Building2, Check } from 'lucide-react';
 import { cn, formatDate } from '@/lib/utils';
 import { CurrencyDisplay } from '@/components/ui/CurrencyDisplay';

@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
-import { formatMAD } from './moroccan-utils';
+import { formatMADFull } from './moroccan-utils';
 import type { Payment, BankAccount } from '@/contexts/TreasuryContext';
 
 // Extend jsPDF type to include autoTable
@@ -36,10 +36,10 @@ export const exportTreasuryToExcel = (data: TreasuryExportData) => {
         ['Date Range:', data.dateRange],
         [''],
         ['Key Performance Indicators'],
-        ['Total Bank', formatMAD(data.kpis.totalBank)],
-        ['Total Warehouse Cash', formatMAD(data.kpis.totalWarehouseCash)],
-        ['Real-Time Balance', formatMAD(data.kpis.realTimeBalance)],
-        ['Net Liquidity', formatMAD(data.kpis.netLiquidity)],
+        ['Total Bank', formatMADFull(data.kpis.totalBank)],
+        ['Total Warehouse Cash', formatMADFull(data.kpis.totalWarehouseCash)],
+        ['Real-Time Balance', formatMADFull(data.kpis.realTimeBalance)],
+        ['Net Liquidity', formatMADFull(data.kpis.netLiquidity)],
         [''],
         ['Bank Accounts'],
         ['Bank', 'Account Number', 'Balance'],
@@ -130,10 +130,10 @@ export const exportTreasuryToPDF = (data: TreasuryExportData) => {
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
     const kpiData = [
-        ['Total Bank', formatMAD(data.kpis.totalBank)],
-        ['Total Warehouse Cash', formatMAD(data.kpis.totalWarehouseCash)],
-        ['Real-Time Balance', formatMAD(data.kpis.realTimeBalance)],
-        ['Net Liquidity', formatMAD(data.kpis.netLiquidity)],
+        ['Total Bank', formatMADFull(data.kpis.totalBank)],
+        ['Total Warehouse Cash', formatMADFull(data.kpis.totalWarehouseCash)],
+        ['Real-Time Balance', formatMADFull(data.kpis.realTimeBalance)],
+        ['Net Liquidity', formatMADFull(data.kpis.netLiquidity)],
     ];
 
     doc.autoTable({
@@ -157,7 +157,7 @@ export const exportTreasuryToPDF = (data: TreasuryExportData) => {
         const bankData = data.bankAccounts.map(acc => [
             acc.bank,
             acc.accountNumber,
-            formatMAD(acc.balance)
+            formatMADFull(acc.balance)
         ]);
 
         doc.autoTable({
@@ -189,7 +189,7 @@ export const exportTreasuryToPDF = (data: TreasuryExportData) => {
             p.invoiceNumber || '-',
             p.entity || '-',
             p.date,
-            formatMAD(p.amount),
+            formatMADFull(p.amount),
             p.paymentMethod,
             p.status
         ]);
@@ -224,7 +224,7 @@ export const exportTreasuryToPDF = (data: TreasuryExportData) => {
             p.invoiceNumber || '-',
             p.entity || '-',
             p.date,
-            formatMAD(p.amount),
+            formatMADFull(p.amount),
             p.paymentMethod,
             p.status
         ]);

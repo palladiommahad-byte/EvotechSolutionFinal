@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatMAD, VAT_RATE } from '@/lib/moroccan-utils';
+import { formatMADFull, VAT_RATE } from '@/lib/moroccan-utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -327,7 +327,7 @@ export const TaxReports = () => {
             <p className="text-sm text-muted-foreground">{t('taxReports.grossRevenue') || 'Revenus bruts'}</p>
             <TrendingUp className="w-4 h-4 text-success" />
           </div>
-          <p className="text-xl font-heading font-bold text-success">{formatMAD(grossRevenue)}</p>
+          <p className="text-xl font-heading font-bold text-success">{formatMADFull(grossRevenue)}</p>
           <p className="text-xs text-muted-foreground mt-1">{filteredSalesInvoices.length} factures</p>
         </div>
         <div className="card-elevated p-4">
@@ -335,7 +335,7 @@ export const TaxReports = () => {
             <p className="text-sm text-muted-foreground">{t('taxReports.totalExpenses') || 'Dépenses totales'}</p>
             <TrendingDown className="w-4 h-4 text-destructive" />
           </div>
-          <p className="text-xl font-heading font-bold text-destructive">{formatMAD(expenses)}</p>
+          <p className="text-xl font-heading font-bold text-destructive">{formatMADFull(expenses)}</p>
           <p className="text-xs text-muted-foreground mt-1">{filteredPurchaseInvoices.length} achats</p>
         </div>
         <div className="card-elevated p-4">
@@ -346,7 +346,7 @@ export const TaxReports = () => {
               : <TrendingDown className="w-4 h-4 text-destructive" />}
           </div>
           <p className={`text-xl font-heading font-bold ${netProfit >= 0 ? 'text-primary' : 'text-destructive'}`}>
-            {netProfit < 0 && '-'}{formatMAD(Math.abs(netProfit))}
+            {netProfit < 0 && '-'}{formatMADFull(Math.abs(netProfit))}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             {grossRevenue > 0 ? `${((netProfit / grossRevenue) * 100).toFixed(1)}% marge` : '—'}
@@ -358,7 +358,7 @@ export const TaxReports = () => {
             <Minus className="w-4 h-4 text-muted-foreground" />
           </div>
           <p className={`text-xl font-heading font-bold ${vatDue >= 0 ? 'text-foreground' : 'text-success'}`}>
-            {vatDue >= 0 ? formatMAD(vatDue) : `(${formatMAD(Math.abs(vatDue))})`}
+            {vatDue >= 0 ? formatMADFull(vatDue) : `(${formatMADFull(Math.abs(vatDue))})`}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             {vatDue >= 0 ? 'À payer à la DGI' : 'Crédit TVA récupérable'}
@@ -379,18 +379,18 @@ export const TaxReports = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="p-4 rounded-lg bg-success/5 border border-success/20">
             <p className="text-sm text-muted-foreground mb-1">{t('taxReports.vatCollected')}</p>
-            <p className="text-2xl font-heading font-bold text-success">{formatMAD(vatCollected)}</p>
+            <p className="text-2xl font-heading font-bold text-success">{formatMADFull(vatCollected)}</p>
             <p className="text-xs text-muted-foreground mt-1">{t('taxReports.fromCustomerInvoices')}</p>
           </div>
           <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/20">
             <p className="text-sm text-muted-foreground mb-1">{t('taxReports.vatPaid')}</p>
-            <p className="text-2xl font-heading font-bold text-destructive">{formatMAD(vatPaid)}</p>
+            <p className="text-2xl font-heading font-bold text-destructive">{formatMADFull(vatPaid)}</p>
             <p className="text-xs text-muted-foreground mt-1">{t('taxReports.fromSupplierInvoices')}</p>
           </div>
           <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
             <p className="text-sm text-muted-foreground mb-1">{t('taxReports.vatDue')}</p>
             <p className={`text-2xl font-heading font-bold ${vatDue >= 0 ? 'text-primary' : 'text-success'}`}>
-              {vatDue >= 0 ? formatMAD(vatDue) : `(${formatMAD(Math.abs(vatDue))})`}
+              {vatDue >= 0 ? formatMADFull(vatDue) : `(${formatMADFull(Math.abs(vatDue))})`}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
               {vatDue >= 0 ? t('taxReports.toBePaidToTaxAuthority') : t('taxReports.vatCredit') || 'Crédit TVA'}
@@ -416,7 +416,7 @@ export const TaxReports = () => {
                     <Cell key={index} fill={PIE_COLORS[index]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value: number) => formatMAD(value)} />
+                <Tooltip formatter={(value: number) => formatMADFull(value)} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -437,7 +437,7 @@ export const TaxReports = () => {
                 <YAxis tickFormatter={formatYAxis} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
                 <Tooltip
                   formatter={(value: number, name: string) => [
-                    formatMAD(value),
+                    formatMADFull(value),
                     name === 'revenue' ? 'Revenus' : 'Dépenses',
                   ]}
                   contentStyle={{ fontSize: 12 }}
