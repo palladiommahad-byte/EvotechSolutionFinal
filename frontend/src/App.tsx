@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { WarehouseProvider } from "@/contexts/WarehouseContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { CompanyProvider } from "@/contexts/CompanyContext";
@@ -23,6 +23,39 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Settings } from "./pages/Settings";
 import { Login } from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import { salesDocPath, salesDocTypeFromSlug, SALES_DOC_SLUGS, SalesDocType, DEFAULT_SALES_DOC_TYPE } from "@/lib/sales-routes";
+import { purchaseDocPath, purchaseDocTypeFromSlug, PURCHASE_DOC_SLUGS, PurchaseDocType, DEFAULT_PURCHASE_DOC_TYPE } from "@/lib/purchase-routes";
+
+// /sales has no page of its own: send it to a document type. Older links
+// (e.g. saved notifications) used /sales?tab=invoice, so honour ?tab=.
+const SalesIndexRedirect = () => {
+  const { search } = useLocation();
+  const tab = new URLSearchParams(search).get("tab") as SalesDocType | null;
+  const type = tab && tab in SALES_DOC_SLUGS ? tab : DEFAULT_SALES_DOC_TYPE;
+  return <Navigate to={salesDocPath(type)} replace />;
+};
+
+// Unknown /sales/<slug> falls back to the default document type.
+const SalesTypeGuard = ({ children }: { children: React.ReactNode }) => {
+  const { docType } = useParams();
+  if (!salesDocTypeFromSlug(docType)) return <Navigate to={salesDocPath(DEFAULT_SALES_DOC_TYPE)} replace />;
+  return <>{children}</>;
+};
+
+// Same for purchases: /purchases goes to a document type (honouring ?tab=),
+// unknown /purchases/<slug> falls back to the default type.
+const PurchasesIndexRedirect = () => {
+  const { search } = useLocation();
+  const tab = new URLSearchParams(search).get("tab") as PurchaseDocType | null;
+  const type = tab && tab in PURCHASE_DOC_SLUGS ? tab : DEFAULT_PURCHASE_DOC_TYPE;
+  return <Navigate to={purchaseDocPath(type)} replace />;
+};
+
+const PurchasesTypeGuard = ({ children }: { children: React.ReactNode }) => {
+  const { docType } = useParams();
+  if (!purchaseDocTypeFromSlug(docType)) return <Navigate to={purchaseDocPath(DEFAULT_PURCHASE_DOC_TYPE)} replace />;
+  return <>{children}</>;
+};
 
 // Pages are loaded on demand so the first load doesn't download every module
 // (PDF, Excel, charts...). If a chunk fails to load (e.g. an old tab after a
@@ -83,21 +116,34 @@ const queryClient = new QueryClient({
   },
 });
 
+// Business data (products, sales, purchases, treasury, RH...) is only loaded
+// once the user is signed in, so the login page makes no data requests and
+// the data is dropped from memory on logout.
+const DataProviders = ({ children }: { children: React.ReactNode }) => (
+  <NotificationProvider>
+    <ContactsProvider>
+      <WarehouseProvider>
+        <ProductsProvider>
+          <TreasuryProvider>
+            <SalesProvider>
+              <PurchasesProvider>
+                <RHProvider>{children}</RHProvider>
+              </PurchasesProvider>
+            </SalesProvider>
+          </TreasuryProvider>
+        </ProductsProvider>
+      </WarehouseProvider>
+    </ContactsProvider>
+  </NotificationProvider>
+);
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ThemeProvider>
           <TooltipProvider>
-            <NotificationProvider>
-              <CompanyProvider>
-                <ContactsProvider>
-                  <WarehouseProvider>
-                    <ProductsProvider>
-                      <TreasuryProvider>
-                        <SalesProvider>
-                          <PurchasesProvider>
-                            <RHProvider>
+            <CompanyProvider>
                             <Toaster />
                             <Sonner />
                             <BrowserRouter>
@@ -107,6 +153,7 @@ const App = () => (
                                   path="/*"
                                   element={
                                     <ProtectedRoute>
+                                      <DataProviders>
                                       <AppLayout>
                                         <React.Suspense fallback={<PageLoader />}>
                                         <Routes>
@@ -114,8 +161,10 @@ const App = () => (
                                           <Route path="/inventory" element={<RoleBasedRoute><Inventory /></RoleBasedRoute>} />
                                           <Route path="/crm" element={<RoleBasedRoute><CRM /></RoleBasedRoute>} />
 
-                                          <Route path="/purchases" element={<RoleBasedRoute><Purchases /></RoleBasedRoute>} />
-                                          <Route path="/sales" element={<RoleBasedRoute><Sales /></RoleBasedRoute>} />
+                                          <Route path="/purchases" element={<RoleBasedRoute><PurchasesIndexRedirect /></RoleBasedRoute>} />
+                                          <Route path="/purchases/:docType" element={<RoleBasedRoute><PurchasesTypeGuard><Purchases /></PurchasesTypeGuard></RoleBasedRoute>} />
+                                          <Route path="/sales" element={<RoleBasedRoute><SalesIndexRedirect /></RoleBasedRoute>} />
+                                          <Route path="/sales/:docType" element={<RoleBasedRoute><SalesTypeGuard><Sales /></SalesTypeGuard></RoleBasedRoute>} />
                                           <Route path="/stock-tracking" element={<RoleBasedRoute><StockTracking /></RoleBasedRoute>} />
                                           <Route path="/tax-reports" element={<RoleBasedRoute><TaxReports /></RoleBasedRoute>} />
                                           <Route path="/treasury" element={<RoleBasedRoute><Treasury /></RoleBasedRoute>} />
@@ -135,20 +184,13 @@ const App = () => (
                                         </Routes>
                                         </React.Suspense>
                                       </AppLayout>
+                                      </DataProviders>
                                     </ProtectedRoute>
                                   }
                                 />
                               </Routes>
                             </BrowserRouter>
-                            </RHProvider>
-                          </PurchasesProvider>
-                        </SalesProvider>
-                      </TreasuryProvider>
-                    </ProductsProvider>
-                  </WarehouseProvider>
-                </ContactsProvider>
-              </CompanyProvider>
-            </NotificationProvider>
+            </CompanyProvider>
           </TooltipProvider>
         </ThemeProvider>
       </AuthProvider>

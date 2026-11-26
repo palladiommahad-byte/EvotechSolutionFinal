@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, Search, ShoppingCart, FileText, Download, Package, Receipt, FileCheck, Calculator, Trash2, Send, Eye, Edit, Check, FileSpreadsheet, ChevronDown, Printer, TrendingUp, CheckSquare, FileX, Upload, Image as ImageIcon, FilePlus, Paperclip, ChevronsUpDown, X, Copy } from 'lucide-react';
+import { Plus, ShoppingCart, FileText, Download, Package, Receipt, FileCheck, Trash2, Edit, Check, TrendingUp, Copy } from 'lucide-react';
 import { exportStyledExcel } from '@/lib/styled-export';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
+import { PurchaseDocType, purchaseDocTypeFromSlug, DEFAULT_PURCHASE_DOC_TYPE } from '@/lib/purchase-routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -15,19 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import {
   Table,
   TableBody,
@@ -54,46 +42,25 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatMADFull, VAT_RATE, calculateInvoiceTotals } from '@/lib/moroccan-utils';
 import { ProductSearch } from '@/components/ui/product-search';
 import { Product } from '@/lib/products';
 import { useProducts } from '@/contexts/ProductsContext';
 import { CurrencyDisplay } from '@/components/ui/CurrencyDisplay';
-import { useContacts, UIContact } from '@/contexts/ContactsContext';
+import { useContacts } from '@/contexts/ContactsContext';
 import { usePurchases, PurchaseDocument, PurchaseItem } from '@/contexts/PurchasesContext';
+import { PurchasesPageProvider, type PurchasesPageContextValue } from './purchases/PurchasesPageContext';
 import { useTreasury } from '@/contexts/TreasuryContext';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useWarehouse } from '@/contexts/WarehouseContext';
 import { useToast } from '@/hooks/use-toast';
-import { generateDocumentNumber } from '@/lib/document-number-generator';
-import {
-  generatePurchaseOrderPDF,
-  generateDeliveryNotePDF,
-  generateInvoicePDF,
-  generatePurchaseInvoicePDF,
-  generatePurchaseDeliveryNotePDF,
-  generateStatementPDF,
-  generateDocumentsListPDF,
-  exportRelevePDF,
-} from '@/lib/pdf-generator';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { generatePDFBlobFromTemplate } from '@/lib/pdf-template-generator';
-import {
-  generateDocumentExcel,
-  generateBulkDocumentsExcel,
-} from '@/lib/excel-generator';
+// PDF (react-pdf, jsPDF, html2canvas: ~2 MB) and Excel (xlsx) code is only
+// downloaded when the user actually exports or prints, not when Achats opens.
+const loadPdfGenerator = () => import('@/lib/pdf-generator');
+const loadPdfTemplateGenerator = () => import('@/lib/pdf-template-generator');
+const loadExcelGenerator = () => import('@/lib/excel-generator');
 import {
   generateDocumentCSV,
   generateBulkDocumentsCSV,
@@ -103,6 +70,17 @@ import {
 // PurchaseItem and PurchaseDocument interfaces are imported from PurchasesContext
 
 // Mock data removed - all data now comes from database via PurchasesContext
+
+// Per-type sections live in ./purchases/ and are downloaded only when opened.
+const PurchaseOrderSection = React.lazy(() => import('./purchases/PurchaseOrderSection'));
+const PurchaseDeliveryNoteSection = React.lazy(() => import('./purchases/PurchaseDeliveryNoteSection'));
+const PurchaseInvoiceSection = React.lazy(() => import('./purchases/PurchaseInvoiceSection'));
+const PurchaseStatementSection = React.lazy(() => import('./purchases/PurchaseStatementSection'));
+const SectionLoader = () => (
+  <div className="flex items-center justify-center py-16">
+    <div className="h-6 w-6 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+  </div>
+);
 
 export const Purchases = () => {
   const { t } = useTranslation();
@@ -131,7 +109,10 @@ export const Purchases = () => {
 
   // Statements feature removed - no database table yet
   const [documentType, setDocumentType] = useState<'purchase_order' | 'delivery_note' | 'invoice' | 'statement'>('purchase_order');
-  const [activeTab, setActiveTab] = useState<'purchase_order' | 'delivery_note' | 'invoice' | 'statement'>('purchase_order');
+  // The document type comes from the URL (/purchases/bons-commande, /purchases/factures...),
+  // chosen from the "Achats" group in the sidebar.
+  const { docType: docTypeSlug } = useParams();
+  const activeTab: PurchaseDocType = purchaseDocTypeFromSlug(docTypeSlug) ?? DEFAULT_PURCHASE_DOC_TYPE;
   const [items, setItems] = useState<PurchaseItem[]>([
     { id: '1', description: '', quantity: 1, unitPrice: 0, total: 0 },
   ]);
@@ -391,8 +372,9 @@ export const Purchases = () => {
     }
   };
 
-  const handleExportStatementPDF = () => {
+  const handleExportStatementPDF = async () => {
     if (selectedStatementDocs.size === 0) return;
+    const { exportRelevePDF } = await loadPdfGenerator();
     const selectedInvoices = filteredStatementInvoices.filter(inv => selectedStatementDocs.has(inv.id));
     const supplierName = stmtSupplierFilter !== 'all' ? stmtSupplierFilter : undefined;
     const supplierData = selectedInvoices.find(inv => inv.supplierData)?.supplierData;
@@ -764,6 +746,13 @@ export const Purchases = () => {
         items: docWithSupplierData.items || (typeof docWithSupplierData.items === 'number' ? docWithSupplierData.items : 0),
       };
 
+      const {
+        generatePurchaseOrderPDF,
+        generatePurchaseInvoicePDF,
+        generatePurchaseDeliveryNotePDF,
+        generateStatementPDF,
+      } = await loadPdfGenerator();
+
       switch (docType) {
         case 'purchase_order':
           await generatePurchaseOrderPDF({ ...docWithItems as any, companyInfo });
@@ -826,6 +815,7 @@ export const Purchases = () => {
       if (docType === 'invoice') pdfType = 'purchase_invoice';
       if (docType === 'delivery_note') pdfType = 'purchase_delivery_note';
 
+      const { generatePDFBlobFromTemplate } = await loadPdfTemplateGenerator();
       const blob = await generatePDFBlobFromTemplate({
         type: pdfType as any,
         documentId: docWithItems.id,
@@ -904,6 +894,7 @@ export const Purchases = () => {
       }));
 
       // Generate the list PDF
+      const { generateDocumentsListPDF } = await loadPdfGenerator();
       await generateDocumentsListPDF(
         formattedDocs,
         {
@@ -928,8 +919,9 @@ export const Purchases = () => {
     }
   };
 
-  const handleDownloadExcel = (doc: PurchaseDocument) => {
+  const handleDownloadExcel = async (doc: PurchaseDocument) => {
     const docType = doc.type || activeTab;
+    const { generateDocumentExcel } = await loadExcelGenerator();
     generateDocumentExcel({
       ...doc,
       items: Array.isArray(doc.items) ? doc.items.length : 0,
@@ -1507,15 +1499,15 @@ export const Purchases = () => {
     }
   };
 
-  const handleTabChange = (value: string) => {
-    const tabValue = value as 'purchase_order' | 'delivery_note' | 'invoice' | 'statement';
-    setActiveTab(tabValue);
-    setDocumentType(tabValue);
-    setSelectedDocuments(new Set()); // Clear selection when switching tabs
-    // Reset manual ID state when switching tabs
+  // When the document type changes (sidebar link), reset per-type state the
+  // same way switching tabs used to.
+  useEffect(() => {
+    setDocumentType(activeTab);
+    setSelectedDocuments(new Set()); // Clear selection when switching type
+    // Reset manual ID state when switching type
     setIsManualId(false);
     setManualDocumentId('');
-  };
+  }, [activeTab]);
 
   const totalPending = purchaseOrders
     .filter(o => o.status === 'pending' || o.status === 'shipped')
@@ -1559,19 +1551,43 @@ export const Purchases = () => {
     }, {} as Record<string, { total: number; paid: number; unpaid: number; count: number; paidCount: number; unpaidCount: number }>),
   };
 
+  // Shared with the per-type sections in ./purchases/ (see PurchasesPageContext)
+  const purchasesPageContext: PurchasesPageContextValue = {
+    items, addItem, removeItem, updateItem, handleProductSelect, formSupplier, setFormSupplier, formDate,
+    setFormDate, formDueDate, setFormDueDate, formNote, setFormNote, formWarehouse, setFormWarehouse, formPaymentMethod,
+    setFormPaymentMethod, formBankAccount, setFormBankAccount, formCheckNumber, setFormCheckNumber, formReferenceBC, setFormReferenceBC, bcSearchOpen,
+    setBcSearchOpen, bcSearchQuery, setBcSearchQuery, formReferenceBL, setFormReferenceBL, blSearchOpen, setBlSearchOpen, blSearchQuery,
+    setBlSearchQuery, selectedFile, setSelectedFile, filePreview, setFilePreview, isManualId, setIsManualId, manualDocumentId,
+    setManualDocumentId, renderSummaryTotals, handleCreateDocument, handlePreviewPDF, getDocumentTitle, getDocumentIcon, filteredDocuments, searchQuery,
+    setSearchQuery, statusFilter, setStatusFilter, selectedDocuments, setSelectedDocuments, toggleDocumentSelection, toggleSelectAll, renderStatusSelect,
+    getBillingStatusBadge, formatPaymentMethod, setShowCreateInvoiceModal, handleViewDocument, handleEditDocument, handleDeleteDocument, handleDownloadPDF, handlePrintPDF,
+    handleBulkDuplicate, handleBulkDelete, handleBulkExportPDF, handleBulkExportExcel, handleBulkExportCSV, purchaseInvoiceStats, getStatusBadge, filteredStatementInvoices,
+    statementSuppliers, selectedStatementDocs, handleStatementDocSelection, toggleSelectAllStatementDocs, handleExportSelected, handleExportStatementPDF, stmtDateFrom, setStmtDateFrom,
+    stmtDateTo, setStmtDateTo, stmtSupplierFilter, setStmtSupplierFilter, stmtTypeFilter, setStmtTypeFilter, stmtSupplierOpen, setStmtSupplierOpen,
+    stmtSupplierSearch, setStmtSupplierSearch,
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">{t('purchases.title')}</h1>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('purchases.title')}</p>
+          <h1 className="text-2xl font-heading font-bold text-foreground">
+            {{
+              purchase_order: t('documents.purchaseOrder'),
+              delivery_note: t('documents.deliveryNote'),
+              invoice: t('documents.purchaseInvoice'),
+              statement: t('documents.statement'),
+            }[activeTab]}
+          </h1>
           <p className="text-muted-foreground">{t('purchases.description')}</p>
         </div>
 
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Card 1 — Purchase Orders (sky) */}
         <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-sky-200/70 dark:hover:border-sky-800/40 group">
           <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-sky-500 rounded-l-xl" />
@@ -1580,9 +1596,9 @@ export const Purchases = () => {
             <div className="p-2.5 rounded-xl bg-sky-500/10 group-hover:bg-sky-500/[0.15] transition-colors shrink-0">
               <ShoppingCart className="w-5 h-5 text-sky-600 dark:text-sky-400" />
             </div>
-            <div className="min-w-0">
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">{purchaseOrders.length}</p>
-              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1" title={t('documents.purchaseOrder')}>{t('documents.purchaseOrder')}</p>
+            <div className="stat-text">
+              <p className="stat-value text-foreground">{purchaseOrders.length}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('documents.purchaseOrder')}>{t('documents.purchaseOrder')}</p>
             </div>
           </div>
         </div>
@@ -1595,11 +1611,11 @@ export const Purchases = () => {
             <div className="p-2.5 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/[0.15] transition-colors shrink-0">
               <Package className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
-            <div className="min-w-0">
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">
+            <div className="stat-text">
+              <p className="stat-value text-foreground">
                 {purchaseOrders.filter(o => o.status === 'pending').length}
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1" title={t('status.pending')}>{t('status.pending')}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('status.pending')}>{t('status.pending')}</p>
             </div>
           </div>
         </div>
@@ -1612,11 +1628,11 @@ export const Purchases = () => {
             <div className="p-2.5 rounded-xl bg-indigo-500/10 group-hover:bg-indigo-500/[0.15] transition-colors shrink-0">
               <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
-            <div className="min-w-0">
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">
+            <div className="stat-text">
+              <p className="stat-value text-foreground">
                 {deliveryNotes.length}
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1" title={t('documents.allDeliveryNotes')}>{t('documents.allDeliveryNotes')}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('documents.allDeliveryNotes')}>{t('documents.allDeliveryNotes')}</p>
             </div>
           </div>
         </div>
@@ -1629,997 +1645,30 @@ export const Purchases = () => {
             <div className="p-2.5 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/[0.15] transition-colors shrink-0">
               <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <div className="min-w-0">
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">{formatMADFull(totalPending)}</p>
-              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1" title={t('purchases.pendingValue')}>{t('purchases.pendingValue')}</p>
+            <div className="stat-text">
+              <p className="stat-value stat-value-money text-foreground">{formatMADFull(totalPending)}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('purchases.pendingValue')}>{t('purchases.pendingValue')}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="flex overflow-x-auto bg-muted/20 border border-border/60 rounded-2xl w-full p-1.5 gap-1 h-auto">
-          <TabsTrigger
-            value="purchase_order"
-            className="flex-1 min-w-[130px] gap-2 rounded-xl whitespace-nowrap py-2 text-sm font-medium
-                       text-muted-foreground hover:text-foreground transition-all
-                       data-[state=active]:bg-sky-600 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:font-semibold"
-          >
-            <ShoppingCart className="w-4 h-4 shrink-0" />
-            {t('documents.purchaseOrder')}
-          </TabsTrigger>
-          <TabsTrigger
-            value="delivery_note"
-            className="flex-1 min-w-[130px] gap-2 rounded-xl whitespace-nowrap py-2 text-sm font-medium
-                       text-muted-foreground hover:text-foreground transition-all
-                       data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:font-semibold"
-          >
-            <Package className="w-4 h-4 shrink-0" />
-            {t('documents.deliveryNote')}
-          </TabsTrigger>
-          <TabsTrigger
-            value="invoice"
-            className="flex-1 min-w-[130px] gap-2 rounded-xl whitespace-nowrap py-2 text-sm font-medium
-                       text-muted-foreground hover:text-foreground transition-all
-                       data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:font-semibold"
-          >
-            <Receipt className="w-4 h-4 shrink-0" />
-            {t('documents.purchaseInvoice')}
-          </TabsTrigger>
-          <TabsTrigger
-            value="statement"
-            className="flex-1 min-w-[110px] gap-2 rounded-xl whitespace-nowrap py-2 text-sm font-medium
-                       text-muted-foreground hover:text-foreground transition-all
-                       data-[state=active]:bg-slate-700 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:font-semibold"
-          >
-            <FileCheck className="w-4 h-4 shrink-0" />
-            {t('documents.statement')}
-          </TabsTrigger>
-        </TabsList>
+      {/* Document type is chosen from the "Achats" group in the sidebar (one URL per type) */}
+      <PurchasesPageProvider value={purchasesPageContext}>
+      <Tabs value={activeTab} className="space-y-6">
 
         {/* Purchase Order Tab */}
         <TabsContent value="purchase_order" className="space-y-6">
-          <Tabs defaultValue="create" className="space-y-6">
-            <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
-              <TabsTrigger
-                value="create"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                {t('documents.createPurchaseOrder')}
-              </TabsTrigger>
-              <TabsTrigger
-                value="list"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <FileText className="w-4 h-4" />
-                {t('documents.allPurchaseOrders')}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="create" className="space-y-6 animate-fade-in">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="card-elevated p-6">
-                    <h3 className="font-heading font-semibold text-foreground mb-4">{t('purchases.supplierInformation', { defaultValue: 'Supplier Information' })}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>{t('purchases.selectSupplier', { defaultValue: 'Select Supplier' })}</Label>
-                        <Select value={formSupplier} onValueChange={setFormSupplier}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t('documents.chooseSupplier')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {suppliers.map((supplier) => (
-                              <SelectItem key={supplier.id} value={supplier.id}>
-                                {supplier.company || supplier.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('purchases.orderDate', { defaultValue: 'Order Date' })}</Label>
-                        <Input type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <Label>{t('documents.purchaseOrderNumber')}</Label>
-                          {isManualId ? (
-                            companyInfo?.autoNumberDocuments !== false && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setIsManualId(false);
-                                  setManualDocumentId('');
-                                }}
-                                className="h-6 text-xs"
-                              >
-                                {t('common.autoGenerate')}
-                              </Button>
-                            )
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setIsManualId(true)}
-                              className="h-6 text-xs text-muted-foreground hover:text-foreground"
-                            >
-                              {t('common.manualEntry')}
-                            </Button>
-                          )}
-                        </div>
-                        {isManualId ? (
-                          <Input
-                            placeholder={t('documents.enterPONumber')}
-                            value={manualDocumentId}
-                            onChange={(e) => setManualDocumentId(e.target.value)}
-                            className="bg-background"
-                          />
-                        ) : (
-                          <Input placeholder={t('common.autoGenerated')} disabled />
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('documents.expectedDeliveryDate')}</Label>
-                        <Input type="date" value={formDueDate} onChange={(e) => setFormDueDate(e.target.value)} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="card-elevated p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-heading font-semibold text-foreground">{t('documents.lineItems')}</h3>
-                      <Button variant="outline" size="sm" onClick={addItem} className="gap-2">
-                        <Plus className="w-4 h-4" />
-                        {t('documents.addItem')}
-                      </Button>
-                    </div>
-                    <div className="space-y-4">
-                      {items.map((item) => (
-                        <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
-                          <div className="grid grid-cols-12 gap-4">
-                            <div className="col-span-5">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('inventory.productName')} ({t('common.optional')})</Label>
-                              <ProductSearch
-                                products={products}
-                                value={item.productId}
-                                onSelect={(product) => handleProductSelect(item.id, product)}
-                                placeholder={t('documents.searchProduct')}
-                              />
-                            </div>
-                            <div className="col-span-7">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('common.description')}</Label>
-                              <Input
-                                placeholder={t('documents.itemDescription')}
-                                value={item.description}
-                                onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                                className="w-full"
-                              />
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-12 gap-4 items-end">
-                            <div className="col-span-2">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('common.quantity')}</Label>
-                              <Input
-                                type="number"
-                                min="1"
-                                value={item.quantity}
-                                onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
-                                className="w-full"
-                              />
-                            </div>
-                            <div className="col-span-4">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.unitPriceMAD')}</Label>
-                              <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={item.unitPrice}
-                                onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
-                                className="w-full"
-                              />
-                            </div>
-                            <div className="col-span-4">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
-                              <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
-                            </div>
-                            <div className="col-span-2 flex justify-end">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
-                                onClick={() => removeItem(item.id)}
-                                disabled={items.length === 1}
-                                title={t('documents.removeItem')}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Note Section */}
-                  <div className="card-elevated p-6">
-                    <div className="space-y-2">
-                      <Label>{t('documents.noteOptional')}</Label>
-                      <Textarea
-                        placeholder={t('documents.addNotes')}
-                        value={formNote}
-                        onChange={(e) => setFormNote(e.target.value)}
-                        rows={3}
-                        className="resize-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="card-elevated p-6 sticky top-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      {getDocumentIcon()}
-                      <h3 className="font-heading font-semibold text-foreground text-lg sm:text-base leading-tight">{t('documents.documentSummary', { documentType: getDocumentTitle() })}</h3>
-                    </div>
-{renderSummaryTotals(t('documents.subtotalHT'), true)}
-                    <div className="mt-6 space-y-2">
-                      <Button className="w-full gap-2 btn-primary-gradient" onClick={handleCreateDocument}>
-                        <Send className="w-4 h-4" />
-                        {t('documents.createAndSend')}
-                      </Button>
-                      <Button variant="outline" className="w-full gap-2" onClick={handlePreviewPDF}>
-                        <Download className="w-4 h-4" />
-                        {t('documents.downloadPDF')}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="list" className="animate-fade-in">
-              <div className="space-y-4">
-                <div className="card-elevated p-4">
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder={t('purchases.searchByOrderOrSupplier', { defaultValue: 'Search by order # or supplier...' })}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger className="w-[150px]">
-                        <SelectValue placeholder={t('common.status')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">{t('documents.allStatus')}</SelectItem>
-                        <SelectItem value="pending">{t('status.pending')}</SelectItem>
-                        <SelectItem value="shipped">{t('status.shipped')}</SelectItem>
-                        <SelectItem value="received">{t('status.received')}</SelectItem>
-                        <SelectItem value="cancelled">{t('status.cancelled')}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {selectedDocuments.size > 0 && (
-                  <div className="card-elevated p-4 flex items-center justify-between">
-                    <span className="text-sm font-medium text-foreground">
-                      {t('documents.documentsSelected', { count: selectedDocuments.size })}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
-                        <Copy className="w-4 h-4" />
-                        {t('documents.duplicateSelected') || 'Duplicate Selected'}
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={handleBulkDelete} className="gap-2">
-                        <Trash2 className="w-4 h-4" />
-                        {t('documents.deleteSelected')}
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="sm" className="gap-2">
-                            <Download className="w-4 h-4" />
-                            {t('documents.exportSelected')}
-                            <ChevronDown className="w-3 h-3" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={handleBulkExportPDF} disabled={selectedDocuments.size === 0}>
-                            <FileText className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsPDF')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={handleBulkExportExcel} disabled={selectedDocuments.size === 0}>
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsExcel')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={handleBulkExportCSV} disabled={selectedDocuments.size === 0}>
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsCSV')}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                )}
-
-                <div className="card-elevated overflow-hidden">
-                  <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                  <Table className="min-w-[700px]">
-                    <TableHeader>
-                      <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border">
-                        <TableHead className="w-[70px] min-w-[70px] px-3 text-center py-2">
-                          <div className="flex items-center justify-center w-full">
-                            <Checkbox
-                              checked={filteredDocuments.length > 0 && selectedDocuments.size === filteredDocuments.length}
-                              onCheckedChange={toggleSelectAll}
-                              aria-label={t('documents.selectAll')}
-                            />
-                          </div>
-                        </TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documents.orderNumber')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documents.supplier')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('common.date')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('documents.items')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-right">{t('documents.totalTTC')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.status')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.actions')}</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredDocuments.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={8} className="text-center py-8 text-muted-foreground" align="center">
-                            {t('documents.noDocumentsFound')}
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filteredDocuments.map((order) => (
-                          <TableRow
-                            key={order.id}
-                            className={cn(
-                              "hover:bg-muted/20 transition-colors",
-                              selectedDocuments.has(order.id) && "bg-primary/5"
-                            )}
-                          >
-                            <TableCell className="w-[70px] min-w-[70px] px-3 text-center py-2.5">
-                              <div className="flex items-center justify-center w-full">
-                                <Checkbox
-                                  checked={selectedDocuments.has(order.id)}
-                                  onCheckedChange={() => toggleDocumentSelection(order.id)}
-                                  aria-label={t('documents.selectAll')}
-                                />
-                              </div>
-                            </TableCell>
-                            <TableCell className="max-w-[160px] py-2.5" title={order.id}>
-                              <span className="inline-block bg-muted/60 border border-border/50 rounded px-2 py-0.5 font-mono text-xs text-foreground/80 truncate">{order.id}</span>
-                            </TableCell>
-                            <TableCell className="max-w-[200px] truncate py-2.5 font-medium text-sm" title={order.supplier}>{order.supplier}</TableCell>
-                            <TableCell className="max-w-[120px] truncate py-2.5 text-sm text-muted-foreground" title={formatDate(order.date)}>{formatDate(order.date)}</TableCell>
-                            <TableCell className="text-center number-cell py-2.5 text-sm">{Array.isArray(order.items) ? order.items.length : 0}</TableCell>
-                            <TableCell className="text-right font-semibold number-cell py-2.5">{formatMADFull(order.total)}</TableCell>
-                            <TableCell className="text-center py-2.5">
-                              {renderStatusSelect(order)}
-                            </TableCell>
-                            <TableCell className="w-[180px] py-2.5">
-                              <div className="flex items-center justify-center gap-0.5">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40"
-                                  onClick={() => handleViewDocument(order)}
-                                  title={t('common.view')}
-                                >
-                                  <Eye className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                                  onClick={() => handleEditDocument(order)}
-                                  title={t('common.edit')}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
-                                  onClick={() => handleDownloadPDF(order)}
-                                  title={t('documents.downloadPDF')}
-                                >
-                                  <Download className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
-                                  onClick={() => handlePrintPDF(order)}
-                                  title={t('common.print', { defaultValue: 'Print' })}
-                                >
-                                  <Printer className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-                                  onClick={() => handleDeleteDocument(order)}
-                                  title={t('common.delete')}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+          <React.Suspense fallback={<SectionLoader />}>
+            <PurchaseOrderSection />
+          </React.Suspense>
         </TabsContent>
 
         {/* Delivery Note Tab */}
         <TabsContent value="delivery_note" className="space-y-6">
-          <Tabs defaultValue="create" className="space-y-6">
-            <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
-              <TabsTrigger
-                value="create"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                {t('documents.createDeliveryNote')}
-              </TabsTrigger>
-              <TabsTrigger
-                value="list"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <FileText className="w-4 h-4" />
-                {t('documents.allDeliveryNotes')}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="create" className="space-y-6 animate-fade-in">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="card-elevated p-6">
-                    <h3 className="font-heading font-semibold text-foreground mb-4">{t('purchases.deliveryInformation')}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>{t('purchases.selectSupplier')}</Label>
-                        <Select value={formSupplier} onValueChange={setFormSupplier}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t('documents.chooseSupplier')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {suppliers.map((supplier) => (
-                              <SelectItem key={supplier.id} value={supplier.id}>
-                                {supplier.company || supplier.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('common.date')}</Label>
-                        <Input type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <Label>{t('documents.deliveryNoteNumber')}</Label>
-                          {isManualId ? (
-                            companyInfo?.autoNumberDocuments !== false && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setIsManualId(false);
-                                  setManualDocumentId('');
-                                }}
-                                className="h-6 text-xs"
-                              >
-                                {t('common.autoGenerate')}
-                              </Button>
-                            )
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setIsManualId(true)}
-                              className="h-6 text-xs text-muted-foreground hover:text-foreground"
-                            >
-                              {t('common.manualEntry')}
-                            </Button>
-                          )}
-                        </div>
-                        {isManualId ? (
-                          <Input
-                            placeholder={t('documents.enterDNNumber')}
-                            value={manualDocumentId}
-                            onChange={(e) => setManualDocumentId(e.target.value)}
-                            className="bg-background"
-                          />
-                        ) : (
-                          <Input placeholder={t('common.autoGenerated')} disabled />
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('documents.referencePurchaseOrder')}</Label>
-                        <Popover open={bcSearchOpen} onOpenChange={setBcSearchOpen}>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={bcSearchOpen}
-                              className="w-full justify-between relative"
-                            >
-                              {formReferenceBC ? (
-                                <div className="flex items-center gap-2 flex-1 min-w-0 pr-6">
-                                  <ShoppingCart className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                                  <span className="truncate">
-                                    {purchaseOrders.find(bc => bc.id === formReferenceBC)?.id || formReferenceBC}
-                                  </span>
-                                  <span className="text-xs text-muted-foreground ml-auto flex-shrink-0">
-                                    {formatMADFull(purchaseOrders.find(bc => bc.id === formReferenceBC)?.total || 0)}
-                                  </span>
-                                </div>
-                              ) : (
-                                <span className="text-muted-foreground">{t('purchases.linkToPOOrDN')}</span>
-                              )}
-                              {formReferenceBC && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-5 w-5 absolute right-8 hover:bg-destructive/10 hover:text-destructive z-10"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    e.preventDefault();
-                                    setFormReferenceBC('');
-                                    setBcSearchQuery('');
-                                  }}
-                                  type="button"
-                                  title={t('common.clear')}
-                                >
-                                  <X className="h-3 w-3" />
-                                </Button>
-                              )}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[400px] p-0" align="start">
-                            <Command>
-                              <CommandInput
-                                placeholder={t('purchases.searchBC', { defaultValue: 'Rechercher un BC...' })}
-                                value={bcSearchQuery}
-                                onValueChange={setBcSearchQuery}
-                              />
-                              <CommandList>
-                                <CommandEmpty>
-                                  {t('purchases.noBCFound', { defaultValue: 'Aucun BC trouvé.' })}
-                                  {' '}({purchaseOrders.length} BCs total, {purchaseOrders.filter(bc => !formSupplier || bc.supplierData?.id === formSupplier || bc.supplier === formSupplier).length} for this supplier)
-                                </CommandEmpty>
-                                <CommandGroup>
-                                  {formReferenceBC && (
-                                    <CommandItem
-                                      value="__clear__"
-                                      onSelect={() => {
-                                        setFormReferenceBC('');
-                                        setBcSearchOpen(false);
-                                        setBcSearchQuery('');
-                                      }}
-                                      className="text-muted-foreground"
-                                    >
-                                      <X className="h-4 w-4 mr-2" />
-                                      {t('common.clearSelection', { defaultValue: 'Effacer la sélection' })}
-                                    </CommandItem>
-                                  )}
-                                  {purchaseOrders
-                                    .filter(bc => {
-                                      // Filter by selected supplier if one is chosen
-                                      if (formSupplier) {
-                                        const supplierMatch = bc.supplierData?.id === formSupplier || bc.supplier === formSupplier;
-                                        if (!supplierMatch) return false;
-                                      }
-                                      // Filter by search query
-                                      if (bcSearchQuery) {
-                                        const query = bcSearchQuery.toLowerCase();
-                                        return (
-                                          bc.id.toLowerCase().includes(query) ||
-                                          bc.supplier.toLowerCase().includes(query) ||
-                                          (bc.supplierData?.company || '').toLowerCase().includes(query) ||
-                                          formatDate(bc.date).toLowerCase().includes(query)
-                                        );
-                                      }
-                                      return true;
-                                    })
-                                    .map((bc) => (
-                                      <CommandItem
-                                        key={bc.id}
-                                        value={bc.id}
-                                        onSelect={() => {
-                                          setFormReferenceBC(bc.id);
-                                          setBcSearchOpen(false);
-                                          setBcSearchQuery('');
-                                        }}
-                                        className="flex items-start gap-3 py-3"
-                                      >
-                                        <Check
-                                          className={cn(
-                                            "h-4 w-4 mt-0.5 flex-shrink-0",
-                                            formReferenceBC === bc.id ? "opacity-100" : "opacity-0"
-                                          )}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                          <div className="flex items-center gap-2 mb-1">
-                                            <span className="font-medium text-sm truncate font-mono">
-                                              {bc.id}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground flex-shrink-0">
-                                              {formatDate(bc.date)}
-                                            </span>
-                                          </div>
-                                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                            <span className="truncate">{bc.supplierData?.company || bc.supplier}</span>
-                                            <span>•</span>
-                                            <span className="font-medium text-foreground">
-                                              {formatMADFull(bc.total)}
-                                            </span>
-                                            <span>•</span>
-                                            <span>{bc.items?.length || 0} {t('documents.items', { defaultValue: 'articles' })}</span>
-                                          </div>
-                                        </div>
-                                      </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                      <div className="space-y-2 md:col-span-2">
-                        <Label>{t('settings.warehouses')}</Label>
-                        <Select value={formWarehouse} onValueChange={setFormWarehouse}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t('settings.activeWarehouse')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {warehouses.map((w) => (
-                              <SelectItem key={w.id} value={w.id}>
-                                {w.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="card-elevated p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-heading font-semibold text-foreground">{t('purchases.receivedItems', { defaultValue: 'Received Items' })}</h3>
-                      <Button variant="outline" size="sm" onClick={addItem} className="gap-2">
-                        <Plus className="w-4 h-4" />
-                        {t('documents.addItem')}
-                      </Button>
-                    </div>
-                    <div className="space-y-4">
-                      {items.map((item) => (
-                        <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
-                          <div className="grid grid-cols-12 gap-4">
-                            <div className="col-span-12 md:col-span-5">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.productOptional')}</Label>
-                              <ProductSearch
-                                products={products}
-                                value={item.productId}
-                                onSelect={(product) => handleProductSelect(item.id, product)}
-                                placeholder={t('documents.searchProduct')}
-                              />
-                            </div>
-                            <div className="col-span-12 md:col-span-7">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('common.description')}</Label>
-                              <Input
-                                placeholder={t('documents.itemDescription')}
-                                value={item.description}
-                                onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                                className="w-full"
-                              />
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-12 gap-4 items-end">
-                            <div className="col-span-3 md:col-span-2">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('common.quantity')}</Label>
-                              <Input
-                                type="number"
-                                min="1"
-                                value={item.quantity}
-                                onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
-                                className="w-full"
-                              />
-                            </div>
-                            <div className="col-span-4 md:col-span-4">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.unitPriceMAD')}</Label>
-                              <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={item.unitPrice}
-                                onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
-                                className="w-full"
-                              />
-                            </div>
-                            <div className="col-span-3 md:col-span-4">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
-                              <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
-                            </div>
-                            <div className="col-span-2 md:col-span-2 flex justify-end">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
-                                onClick={() => removeItem(item.id)}
-                                disabled={items.length === 1}
-                                title={t('documents.removeItem')}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="card-elevated p-6 sticky top-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Package className="w-5 h-5 text-primary" />
-                      <h3 className="font-heading font-semibold text-foreground">{t('documents.documentSummary', { documentType: t('documents.deliveryNote') })}</h3>
-                    </div>
-{renderSummaryTotals(t('documents.subtotalHT'), true)}
-                    <div className="mt-6 space-y-2">
-                      <Button className="w-full gap-2 btn-primary-gradient" onClick={handleCreateDocument}>
-                        <Send className="w-4 h-4" />
-                        {t('documents.createDeliveryNote')}
-                      </Button>
-                      <Button variant="outline" className="w-full gap-2">
-                        <Download className="w-4 h-4" />
-                        {t('documents.downloadPDF')}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="list" className="animate-fade-in">
-              <div className="space-y-4">
-                <div className="card-elevated p-4">
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder={t('purchases.searchByNoteOrSupplier', { defaultValue: 'Search by note # or supplier...' })}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger className="w-[150px]">
-                        <SelectValue placeholder={t('common.status')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">{t('documents.allStatus')}</SelectItem>
-                        <SelectItem value="in_transit">{t('status.inTransit')}</SelectItem>
-                        <SelectItem value="delivered">{t('status.delivered')}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {selectedDocuments.size > 0 && (
-                  <div className="card-elevated p-4 flex items-center justify-between">
-                    <span className="text-sm font-medium text-foreground">
-                      {selectedDocuments.size} BL{selectedDocuments.size > 1 ? 's' : ''} sélectionné{selectedDocuments.size > 1 ? 's' : ''}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      {/* Créer Facture Achat */}
-                      <Button
-                        variant="default"
-                        size="sm"
-                        className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
-                        onClick={() => setShowCreateInvoiceModal(true)}
-                      >
-                        <Receipt className="w-4 h-4" />
-                        Créer Facture
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
-                        <Copy className="w-4 h-4" />
-                        {t('documents.duplicateSelected') || 'Duplicate Selected'}
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={handleBulkDelete} className="gap-2">
-                        <Trash2 className="w-4 h-4" />
-                        {t('documents.deleteSelected')}
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="sm" className="gap-2">
-                            <Download className="w-4 h-4" />
-                            {t('documents.exportSelected')}
-                            <ChevronDown className="w-3 h-3" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={handleBulkExportPDF} disabled={selectedDocuments.size === 0}>
-                            <FileText className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsPDF')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={handleBulkExportExcel} disabled={selectedDocuments.size === 0}>
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsExcel')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={handleBulkExportCSV} disabled={selectedDocuments.size === 0}>
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsCSV')}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                )}
-
-                <div className="card-elevated overflow-hidden">
-                  <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                  <Table className="min-w-[700px]">
-                    <TableHeader>
-                      <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border">
-                        <TableHead className="w-[70px] min-w-[70px] px-3 text-center py-2">
-                          <div className="flex items-center justify-center w-full">
-                            <Checkbox
-                              checked={filteredDocuments.length > 0 && selectedDocuments.size === filteredDocuments.length}
-                              onCheckedChange={toggleSelectAll}
-                              aria-label={t('documents.selectAll')}
-                            />
-                          </div>
-                        </TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documents.noteNumber')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documents.supplier')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('common.date')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('documents.items')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-right">{t('documents.totalTTC')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.status')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">Facturation</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.actions')}</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredDocuments.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={9} className="text-center py-8 text-muted-foreground" align="center">
-                            {t('documents.noDocumentsFound')}
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filteredDocuments.map((doc) => {
-                          const isInvoiced = (doc as any).billing_status === 'invoiced';
-                          return (
-                          <TableRow
-                            key={doc.id}
-                            className={cn(
-                              "hover:bg-muted/20 transition-colors",
-                              selectedDocuments.has(doc.id) && "bg-primary/5"
-                            )}
-                          >
-                            <TableCell className="w-[70px] min-w-[70px] px-3 text-center py-2.5">
-                              <div className="flex items-center justify-center w-full">
-                                <Checkbox
-                                  checked={selectedDocuments.has(doc.id)}
-                                  onCheckedChange={() => toggleDocumentSelection(doc.id)}
-                                  disabled={isInvoiced}
-                                  aria-label={t('documents.selectAll')}
-                                />
-                              </div>
-                            </TableCell>
-                            <TableCell className="max-w-[160px] py-2.5" title={doc.id}>
-                              <span className="inline-block bg-muted/60 border border-border/50 rounded px-2 py-0.5 font-mono text-xs text-foreground/80 truncate">{doc.id}</span>
-                            </TableCell>
-                            <TableCell className="max-w-[200px] truncate py-2.5 font-medium text-sm" title={doc.supplier}>{doc.supplier}</TableCell>
-                            <TableCell className="max-w-[120px] truncate py-2.5 text-sm text-muted-foreground" title={formatDate(doc.date)}>{formatDate(doc.date)}</TableCell>
-                            <TableCell className="text-center number-cell py-2.5 text-sm">{Array.isArray(doc.items) ? doc.items.length : 0}</TableCell>
-                            <TableCell className="text-right font-semibold number-cell py-2.5">
-                              <CurrencyDisplay amount={doc.total} />
-                            </TableCell>
-                            <TableCell className="text-center py-2.5">
-                              {renderStatusSelect(doc)}
-                            </TableCell>
-                            <TableCell className="text-center py-2.5">
-                              {getBillingStatusBadge(doc)}
-                            </TableCell>
-                            <TableCell className="w-[240px] py-2.5">
-                              <div className="flex items-center justify-center gap-0.5">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40"
-                                  onClick={() => handleViewDocument(doc)}
-                                  title={t('common.view')}
-                                >
-                                  <Eye className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                                  onClick={() => handleEditDocument(doc)}
-                                  title={t('common.edit')}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
-                                  onClick={() => handleDownloadPDF(doc)}
-                                  title={t('documents.downloadPDF')}
-                                >
-                                  <Download className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
-                                  onClick={() => handlePrintPDF(doc)}
-                                  title={t('common.print', { defaultValue: 'Print' })}
-                                >
-                                  <Printer className="w-4 h-4" />
-                                </Button>
-                                {/* Single BL → Facture shortcut */}
-                                {!isInvoiced && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                                    title="Créer Facture pour ce BL"
-                                    onClick={() => {
-                                      setSelectedDocuments(new Set([doc.id]));
-                                      setShowCreateInvoiceModal(true);
-                                    }}
-                                  >
-                                    <Receipt className="w-4 h-4" />
-                                  </Button>
-                                )}
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-                                  onClick={() => handleDeleteDocument(doc)}
-                                  title={t('common.delete')}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+          <React.Suspense fallback={<SectionLoader />}>
+            <PurchaseDeliveryNoteSection />
+          </React.Suspense>
         </TabsContent>
 
         {/* ═══ Créer Facture Achat Modal ═══════════════════════════════════════ */}
@@ -2730,1173 +1779,19 @@ export const Purchases = () => {
 
         {/* Invoice Tab */}
         <TabsContent value="invoice" className="space-y-6">
-          <Tabs defaultValue="create" className="space-y-6">
-            <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
-              <TabsTrigger
-                value="create"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                {t('documents.createPurchaseInvoice')}
-              </TabsTrigger>
-              <TabsTrigger
-                value="list"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <FileText className="w-4 h-4" />
-                {t('documents.allPurchaseInvoices')}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="create" className="space-y-6 animate-fade-in">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="card-elevated p-6">
-                    <h3 className="font-heading font-semibold text-foreground mb-4">{t('purchases.invoiceInformation')}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>{t('purchases.selectSupplier')}</Label>
-                        <Select value={formSupplier} onValueChange={setFormSupplier}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t('documents.chooseSupplier')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {suppliers.map((supplier) => (
-                              <SelectItem key={supplier.id} value={supplier.id}>
-                                {supplier.company || supplier.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('documents.invoiceDate')}</Label>
-                        <Input type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <Label>{t('documents.invoiceNumber')}</Label>
-                          {isManualId ? (
-                            companyInfo?.autoNumberDocuments !== false && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setIsManualId(false);
-                                  setManualDocumentId('');
-                                }}
-                                className="h-6 text-xs"
-                              >
-                                {t('common.autoGenerate')}
-                              </Button>
-                            )
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setIsManualId(true)}
-                              className="h-6 text-xs text-muted-foreground hover:text-foreground"
-                            >
-                              {t('common.manualEntry')}
-                            </Button>
-                          )}
-                        </div>
-                        {isManualId ? (
-                          <Input
-                            placeholder={t('documents.enterInvoiceNumber')}
-                            value={manualDocumentId}
-                            onChange={(e) => setManualDocumentId(e.target.value)}
-                            className="bg-background"
-                          />
-                        ) : (
-                          <Input placeholder={t('common.autoGenerated')} disabled />
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('documents.dueDate')}</Label>
-                        <Input type="date" value={formDueDate} onChange={(e) => setFormDueDate(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{t('documents.paymentMethod')}</Label>
-                        <Select value={formPaymentMethod} onValueChange={(value) => setFormPaymentMethod(value as 'cash' | 'check' | 'bank_transfer')}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t('documents.selectPaymentMethod')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="cash">{t('paymentMethods.cash')}</SelectItem>
-                            <SelectItem value="check">{t('paymentMethods.check')}</SelectItem>
-                            <SelectItem value="bank_transfer">{t('paymentMethods.bankTransfer')}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      {formPaymentMethod === 'check' && (
-                        <div className="space-y-2 md:col-span-2 p-4 bg-muted/40 rounded-lg border border-border">
-                          <Label className="font-medium flex items-center gap-2">
-                            <Receipt className="w-4 h-4 text-primary" />
-                            {t('documents.checkNumber')}
-                          </Label>
-                          <Input
-                            placeholder={t('documents.enterCheckNumber', { defaultValue: 'Entrer le numéro du chèque' })}
-                            value={formCheckNumber}
-                            onChange={(e) => setFormCheckNumber(e.target.value)}
-                            className="bg-background"
-                          />
-                        </div>
-                      )}
-                      {/* Bank Account Selection - For all payment methods */}
-                      <div className="space-y-2">
-                        <Label>{t('documents.bankAccount', { defaultValue: 'Bank Account' })}</Label>
-                        <Select value={formBankAccount} onValueChange={setFormBankAccount}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t('documents.selectBankAccount', { defaultValue: 'Select bank account' })} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {bankAccounts.map((account) => (
-                              <SelectItem key={account.id} value={account.id}>
-                                {account.bank} - {account.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2 md:col-span-2">
-                        <Label>{t('purchases.referenceDocuments')}</Label>
-                        <Popover open={blSearchOpen} onOpenChange={setBlSearchOpen}>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={blSearchOpen}
-                              className="w-full justify-between relative"
-                            >
-                              {formReferenceBL ? (
-                                <div className="flex items-center gap-2 flex-1 min-w-0 pr-6">
-                                  <Package className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                                  <span className="truncate">
-                                    {deliveryNotes.find(bl => bl.id === formReferenceBL)?.id || formReferenceBL}
-                                  </span>
-                                  <span className="text-xs text-muted-foreground ml-auto flex-shrink-0">
-                                    {formatMADFull(deliveryNotes.find(bl => bl.id === formReferenceBL)?.total || 0)}
-                                  </span>
-                                </div>
-                              ) : (
-                                <span className="text-muted-foreground">{t('purchases.linkToPOOrDN')}</span>
-                              )}
-                              {formReferenceBL && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-5 w-5 absolute right-8 hover:bg-destructive/10 hover:text-destructive z-10"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    e.preventDefault();
-                                    setFormReferenceBL('');
-                                    setBlSearchQuery('');
-                                  }}
-                                  type="button"
-                                  title={t('common.clear')}
-                                >
-                                  <X className="h-3 w-3" />
-                                </Button>
-                              )}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[400px] p-0" align="start">
-                            <Command>
-                              <CommandInput
-                                placeholder={t('purchases.searchBL', { defaultValue: 'Rechercher un BL...' })}
-                                value={blSearchQuery}
-                                onValueChange={setBlSearchQuery}
-                              />
-                              <CommandList>
-                                <CommandEmpty>
-                                  {t('purchases.noBLFound', { defaultValue: 'Aucun BL trouvé.' })}
-                                  {' '}({deliveryNotes.length} BLs total, {deliveryNotes.filter(bl => !formSupplier || bl.supplierData?.id === formSupplier || bl.supplier === formSupplier).length} for this supplier)
-                                </CommandEmpty>
-                                <CommandGroup>
-                                  {formReferenceBL && (
-                                    <CommandItem
-                                      value="__clear__"
-                                      onSelect={() => {
-                                        setFormReferenceBL('');
-                                        setBlSearchOpen(false);
-                                        setBlSearchQuery('');
-                                      }}
-                                      className="text-muted-foreground"
-                                    >
-                                      <X className="h-4 w-4 mr-2" />
-                                      {t('common.clearSelection', { defaultValue: 'Effacer la sélection' })}
-                                    </CommandItem>
-                                  )}
-                                  {deliveryNotes
-                                    .filter(bl => {
-                                      // Filter by selected supplier if one is chosen
-                                      if (formSupplier) {
-                                        const supplierMatch = bl.supplierData?.id === formSupplier || bl.supplier === formSupplier;
-                                        if (!supplierMatch) return false;
-                                      }
-                                      // Filter by search query
-                                      if (blSearchQuery) {
-                                        const query = blSearchQuery.toLowerCase();
-                                        return (
-                                          bl.id.toLowerCase().includes(query) ||
-                                          bl.supplier.toLowerCase().includes(query) ||
-                                          (bl.supplierData?.company || '').toLowerCase().includes(query) ||
-                                          formatDate(bl.date).toLowerCase().includes(query)
-                                        );
-                                      }
-                                      return true;
-                                    })
-                                    .map((bl) => (
-                                      <CommandItem
-                                        key={bl.id}
-                                        value={bl.id}
-                                        onSelect={() => {
-                                          setFormReferenceBL(bl.id);
-                                          setBlSearchOpen(false);
-                                          setBlSearchQuery('');
-                                        }}
-                                        className="flex items-start gap-3 py-3"
-                                      >
-                                        <Check
-                                          className={cn(
-                                            "h-4 w-4 mt-0.5 flex-shrink-0",
-                                            formReferenceBL === bl.id ? "opacity-100" : "opacity-0"
-                                          )}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                          <div className="flex items-center gap-2 mb-1">
-                                            <span className="font-medium text-sm truncate font-mono">
-                                              {bl.id}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground flex-shrink-0">
-                                              {formatDate(bl.date)}
-                                            </span>
-                                          </div>
-                                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                            <span className="truncate">{bl.supplierData?.company || bl.supplier}</span>
-                                            <span>•</span>
-                                            <span className="font-medium text-foreground">
-                                              {formatMADFull(bl.total)}
-                                            </span>
-                                            <span>•</span>
-                                            <span>{bl.items?.length || 0} {t('documents.items', { defaultValue: 'articles' })}</span>
-                                          </div>
-                                        </div>
-                                      </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                      <div className="space-y-2 md:col-span-2 p-4 bg-muted/40 rounded-lg border border-border">
-                        <Label className="font-medium flex items-center gap-2 mb-2">
-                          <Paperclip className="w-4 h-4 text-primary" />
-                          {t('common.attachment')} (Image/PDF)
-                        </Label>
-                        <div className="flex items-center gap-2">
-                          <Input
-                            key={selectedFile ? 'file-selected' : 'file-empty'}
-                            type="file"
-                            accept="image/*,application/pdf"
-                            className="cursor-pointer bg-background"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) {
-                                setSelectedFile(file);
-                                if (file.type.startsWith('image/')) {
-                                  const reader = new FileReader();
-                                  reader.onloadend = () => {
-                                    setFilePreview(reader.result as string);
-                                  };
-                                  reader.readAsDataURL(file);
-                                } else {
-                                  setFilePreview(null);
-                                }
-                              }
-                            }}
-                          />
-                          {selectedFile && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => {
-                                setSelectedFile(null);
-                                setFilePreview(null);
-                              }}
-                              className="text-destructive hover:text-destructive shrink-0"
-                            >
-                              <FileX className="w-4 h-4" />
-                            </Button>
-                          )}
-                        </div>
-                        {selectedFile && (
-                          <div className="mt-2 text-sm text-muted-foreground flex items-start gap-3 p-2 bg-background rounded-md border border-border shadow-sm">
-                            {filePreview ? (
-                              <img src={filePreview} alt="Preview" className="h-12 w-12 object-cover rounded-md border" />
-                            ) : (
-                              <div className="h-12 w-12 bg-muted rounded-md border flex items-center justify-center shrink-0">
-                                <FileText className="w-6 h-6 text-muted-foreground" />
-                              </div>
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <p className="font-medium truncate text-foreground" title={selectedFile.name}>{selectedFile.name}</p>
-                              <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024).toFixed(2)} KB</p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="card-elevated p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-heading font-semibold text-foreground">{t('documents.invoiceItems')}</h3>
-                      <Button variant="outline" size="sm" onClick={addItem} className="gap-2">
-                        <Plus className="w-4 h-4" />
-                        {t('documents.addItem')}
-                      </Button>
-                    </div>
-                    <div className="space-y-4">
-                      {items.map((item) => (
-                        <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
-                          <div className="grid grid-cols-12 gap-4">
-                            <div className="col-span-12 md:col-span-5">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.productOptional')}</Label>
-                              <ProductSearch
-                                products={products}
-                                value={item.productId}
-                                onSelect={(product) => handleProductSelect(item.id, product)}
-                                placeholder={t('documents.searchProduct')}
-                              />
-                            </div>
-                            <div className="col-span-12 md:col-span-7">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('common.description')}</Label>
-                              <Input
-                                placeholder={t('documents.itemDescription')}
-                                value={item.description}
-                                onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                                className="w-full"
-                              />
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-12 gap-4 items-end">
-                            <div className="col-span-3 md:col-span-2">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('common.quantity')}</Label>
-                              <Input
-                                type="number"
-                                min="1"
-                                value={item.quantity}
-                                onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
-                                className="w-full"
-                              />
-                            </div>
-                            <div className="col-span-4 md:col-span-4">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.unitPriceMAD')}</Label>
-                              <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={item.unitPrice}
-                                onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
-                                className="w-full"
-                              />
-                            </div>
-                            <div className="col-span-3 md:col-span-4">
-                              <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
-                              <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
-                            </div>
-                            <div className="col-span-2 md:col-span-2 flex justify-end">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
-                                onClick={() => removeItem(item.id)}
-                                disabled={items.length === 1}
-                                title={t('documents.removeItem')}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="card-elevated p-6 sticky top-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Receipt className="w-5 h-5 text-primary" />
-                      <h3 className="font-heading font-semibold text-foreground">{t('documents.documentSummary', { documentType: t('documents.purchaseInvoice') })}</h3>
-                    </div>
-{renderSummaryTotals(t('documents.subtotalHT'), true)}
-                    <div className="mt-6 space-y-2">
-                      <Button className="w-full gap-2 btn-primary-gradient" onClick={handleCreateDocument}>
-                        <Send className="w-4 h-4" />
-                        {t('purchases.createAndRecordInvoice')}
-                      </Button>
-                      <Button variant="outline" className="w-full gap-2" onClick={handlePreviewPDF}>
-                        <Download className="w-4 h-4" />
-                        {t('documents.downloadPDF')}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="list" className="animate-fade-in">
-              <div className="space-y-4">
-                <div className="card-elevated p-4">
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder={t('purchases.searchByInvoiceOrSupplier')}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger className="w-[150px]">
-                        <SelectValue placeholder={t('common.status')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">{t('documents.allStatus')}</SelectItem>
-                        <SelectItem value="pending">{t('status.pending')}</SelectItem>
-                        <SelectItem value="paid">{t('status.paid')}</SelectItem>
-                        <SelectItem value="overdue">{t('status.overdue')}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {selectedDocuments.size > 0 && (
-                  <div className="card-elevated p-4 flex items-center justify-between">
-                    <span className="text-sm font-medium text-foreground">
-                      {t('documents.documentsSelected', { count: selectedDocuments.size })}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
-                        <Copy className="w-4 h-4" />
-                        {t('documents.duplicateSelected') || 'Duplicate Selected'}
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={handleBulkDelete} className="gap-2">
-                        <Trash2 className="w-4 h-4" />
-                        {t('documents.deleteSelected')}
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="sm" className="gap-2">
-                            <Download className="w-4 h-4" />
-                            {t('documents.exportSelected')}
-                            <ChevronDown className="w-3 h-3" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={handleBulkExportPDF} disabled={selectedDocuments.size === 0}>
-                            <FileText className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsPDF')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={handleBulkExportExcel} disabled={selectedDocuments.size === 0}>
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsExcel')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={handleBulkExportCSV} disabled={selectedDocuments.size === 0}>
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            {t('documents.exportAsCSV')}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                )}
-
-                <div className="card-elevated overflow-hidden">
-                  <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                  <Table className="min-w-[700px]">
-                    <TableHeader>
-                      <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border">
-                        <TableHead className="w-[70px] min-w-[70px] px-3 text-center py-2">
-                          <div className="flex items-center justify-center w-full">
-                            <Checkbox
-                              checked={filteredDocuments.length > 0 && selectedDocuments.size === filteredDocuments.length}
-                              onCheckedChange={toggleSelectAll}
-                              aria-label={t('documents.selectAll')}
-                            />
-                          </div>
-                        </TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documents.invoiceNumber')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('documents.supplier')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('common.date')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('documents.items')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-right">{t('documents.totalTTC')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('documents.paymentMethod')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.status')}</TableHead>
-                        <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.actions')}</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredDocuments.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={9} className="text-center py-8 text-muted-foreground" align="center">
-                            {t('documents.noDocumentsFound')}
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filteredDocuments.map((doc) => (
-                          <TableRow
-                            key={doc.id}
-                            className={cn(
-                              "hover:bg-muted/20 transition-colors",
-                              selectedDocuments.has(doc.id) && "bg-primary/5"
-                            )}
-                          >
-                            <TableCell className="w-[70px] min-w-[70px] px-3 text-center py-2.5">
-                              <div className="flex items-center justify-center w-full">
-                                <Checkbox
-                                  checked={selectedDocuments.has(doc.id)}
-                                  onCheckedChange={() => toggleDocumentSelection(doc.id)}
-                                  aria-label={t('documents.selectAll')}
-                                />
-                              </div>
-                            </TableCell>
-                            <TableCell className="max-w-[160px] py-2.5" title={doc.id}>
-                              <span className="inline-block bg-muted/60 border border-border/50 rounded px-2 py-0.5 font-mono text-xs text-foreground/80 truncate">{doc.id}</span>
-                            </TableCell>
-                            <TableCell className="max-w-[200px] truncate py-2.5 font-medium text-sm" title={doc.supplier}>{doc.supplier}</TableCell>
-                            <TableCell className="max-w-[120px] truncate py-2.5 text-sm text-muted-foreground" title={formatDate(doc.date)}>{formatDate(doc.date)}</TableCell>
-                            <TableCell className="text-center number-cell py-2.5 text-sm">{Array.isArray(doc.items) ? doc.items.length : 0}</TableCell>
-                            <TableCell className="text-right font-semibold number-cell py-2.5">{formatMADFull(doc.total)}</TableCell>
-                            <TableCell className="text-center py-2.5">
-                              <span className="text-sm text-muted-foreground">{formatPaymentMethod(doc.paymentMethod)}</span>
-                            </TableCell>
-                            <TableCell className="text-center py-2.5">
-                              {renderStatusSelect(doc)}
-                            </TableCell>
-                            <TableCell className="w-[220px] py-2.5">
-                              <div className="flex items-center justify-center gap-0.5">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40"
-                                  onClick={() => handleViewDocument(doc)}
-                                  title={t('common.view')}
-                                >
-                                  <Eye className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                                  onClick={() => handleEditDocument(doc)}
-                                  title={t('common.edit')}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
-                                  onClick={() => handleDownloadPDF(doc)}
-                                  title={t('documents.downloadPDF')}
-                                >
-                                  <Download className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
-                                  onClick={() => handlePrintPDF(doc)}
-                                  title={t('common.print', { defaultValue: 'Print' })}
-                                >
-                                  <Printer className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-                                  onClick={() => handleDeleteDocument(doc)}
-                                  title={t('common.delete')}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+          <React.Suspense fallback={<SectionLoader />}>
+            <PurchaseInvoiceSection />
+          </React.Suspense>
         </TabsContent>
 
         {/* Statement Tab */}
         <TabsContent value="statement" className="space-y-6">
-          <Tabs defaultValue="statistics" className="space-y-6">
-            <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
-              <TabsTrigger
-                value="statistics"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <TrendingUp className="w-4 h-4" />
-                {t('purchases.invoiceStatistics')}
-              </TabsTrigger>
-              <TabsTrigger
-                value="list"
-                className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
-              >
-                <FileText className="w-4 h-4" />
-                {t('documents.allStatements')}
-              </TabsTrigger>
-            </TabsList>
-
-            {/* Purchase Invoice Statistics Tab */}
-            <TabsContent value="statistics" className="space-y-6 animate-fade-in">
-              {/* Statistics KPI Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="kpi-card">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <Receipt className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">
-                        {purchaseInvoiceStats.totalInvoices}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{t('sales.totalInvoices')}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="kpi-card">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-success/10">
-                      <CheckSquare className="w-5 h-5 text-success" />
-                    </div>
-                    <div>
-                      <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">
-                        {purchaseInvoiceStats.paidInvoices}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{t('sales.paidInvoices')}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="kpi-card">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-warning/10">
-                      <FileX className="w-5 h-5 text-warning" />
-                    </div>
-                    <div>
-                      <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">
-                        {purchaseInvoiceStats.unpaidInvoices}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{t('sales.unpaidInvoices')}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="kpi-card">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-destructive/10">
-                      <TrendingUp className="w-5 h-5 text-destructive" />
-                    </div>
-                    <div>
-                      <p className="text-xl sm:text-2xl font-heading font-bold text-foreground break-words overflow-visible whitespace-normal leading-tight">
-                        {purchaseInvoiceStats.overdueInvoices}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{t('sales.overdueInvoices')}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Amount Statistics */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="card-elevated p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm text-muted-foreground">{t('sales.totalAmount')}</p>
-                    <TrendingUp className="w-4 h-4 text-primary" />
-                  </div>
-                  <p className="text-2xl font-heading font-bold text-foreground">
-                    <CurrencyDisplay amount={purchaseInvoiceStats.totalAmount} />
-                  </p>
-                </div>
-                <div className="card-elevated p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm text-muted-foreground">{t('sales.paidAmount')}</p>
-                    <CheckSquare className="w-4 h-4 text-success" />
-                  </div>
-                  <p className="text-2xl font-heading font-bold text-success">
-                    <CurrencyDisplay amount={purchaseInvoiceStats.paidAmount} />
-                  </p>
-                </div>
-                <div className="card-elevated p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm text-muted-foreground">{t('sales.unpaidAmount')}</p>
-                    <FileX className="w-4 h-4 text-warning" />
-                  </div>
-                  <p className="text-2xl font-heading font-bold text-warning">
-                    <CurrencyDisplay amount={purchaseInvoiceStats.unpaidAmount} />
-                  </p>
-                </div>
-                <div className="card-elevated p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm text-muted-foreground">{t('sales.overdueAmount')}</p>
-                    <TrendingUp className="w-4 h-4 text-destructive" />
-                  </div>
-                  <p className="text-2xl font-heading font-bold text-destructive">
-                    <CurrencyDisplay amount={purchaseInvoiceStats.overdueAmount} />
-                  </p>
-                </div>
-              </div>
-
-              {/* Payment Method Breakdown */}
-              <div className="card-elevated p-6">
-                <h3 className="font-heading font-semibold text-foreground mb-4">{t('documents.paymentMethodBreakdown')}</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 bg-section rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm text-muted-foreground">{t('paymentMethods.cash')}</p>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {purchaseInvoices.filter(inv => inv.paymentMethod === 'cash').length} {t('documents.invoices')}
-                      </span>
-                    </div>
-                    <p className="text-xl font-heading font-bold text-foreground">
-                      <CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.cash} />
-                    </p>
-                  </div>
-                  <div className="p-4 bg-section rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm text-muted-foreground">{t('paymentMethods.check')}</p>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {purchaseInvoices.filter(inv => inv.paymentMethod === 'check').length} {t('documents.invoices')}
-                      </span>
-                    </div>
-                    <p className="text-xl font-heading font-bold text-foreground">
-                      <CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.check} />
-                    </p>
-                  </div>
-                  <div className="p-4 bg-section rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm text-muted-foreground">{t('paymentMethods.bankTransfer')}</p>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {purchaseInvoices.filter(inv => inv.paymentMethod === 'bank_transfer').length} {t('documents.invoices')}
-                      </span>
-                    </div>
-                    <p className="text-xl font-heading font-bold text-foreground">
-                      <CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.bank_transfer} />
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Invoice Breakdown Table */}
-              <div className="card-elevated overflow-hidden">
-                <div className="p-6 border-b border-border">
-                  <h3 className="font-heading font-semibold text-foreground">{t('purchases.invoiceBreakdownByStatus')}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{t('purchases.detailedViewPurchaseInvoices')}</p>
-                </div>
-                <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="data-table-header hover:bg-section">
-                      <TableHead className="whitespace-nowrap">{t('documents.invoiceNumber')}</TableHead>
-                      <TableHead className="whitespace-nowrap">{t('documents.supplier')}</TableHead>
-                      <TableHead className="whitespace-nowrap">{t('common.date')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('documents.amountMAD')}</TableHead>
-                      <TableHead className="whitespace-nowrap">{t('documents.paymentMethod')}</TableHead>
-                      <TableHead className="text-center whitespace-nowrap">{t('common.status')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {purchaseInvoices.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                          {t('documents.noDocumentsFound')}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      purchaseInvoices.map((invoice) => (
-                        <TableRow key={invoice.id} className="hover:bg-section/50">
-                          <TableCell className="font-mono font-medium">{invoice.id}</TableCell>
-                          <TableCell>{invoice.supplier}</TableCell>
-                          <TableCell>{formatDate(invoice.date)}</TableCell>
-                          <TableCell className="text-right font-medium">
-                            <CurrencyDisplay amount={invoice.total} />
-                          </TableCell>
-                          <TableCell>
-                            <span className="text-sm">{formatPaymentMethod(invoice.paymentMethod)}</span>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {getStatusBadge(invoice.status)}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-                </div>
-              </div>
-
-              {/* Supplier Breakdown */}
-              <div className="card-elevated overflow-hidden">
-                <div className="p-6 border-b border-border">
-                  <h3 className="font-heading font-semibold text-foreground">{t('purchases.invoiceBreakdownBySupplier', { defaultValue: 'Invoice Breakdown by Supplier' })}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{t('purchases.summaryInvoicesPerSupplier', { defaultValue: 'Summary of invoices per supplier with paid/unpaid amounts' })}</p>
-                </div>
-                <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="data-table-header hover:bg-section">
-                      <TableHead className="whitespace-nowrap">{t('documents.supplier')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('sales.totalInvoices')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('documents.paid')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('documents.unpaid')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('sales.totalAmount')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('sales.paidAmount')}</TableHead>
-                      <TableHead className="text-right whitespace-nowrap">{t('sales.unpaidAmount')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {Object.entries(purchaseInvoiceStats.supplierBreakdown).length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                          {t('purchases.noSupplierDataAvailable', { defaultValue: 'No supplier data available' })}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      Object.entries(purchaseInvoiceStats.supplierBreakdown)
-                        .sort((a, b) => b[1].total - a[1].total)
-                        .map(([supplier, stats]) => (
-                          <TableRow key={supplier} className="hover:bg-section/50">
-                            <TableCell className="font-medium">{supplier}</TableCell>
-                            <TableCell className="text-right">{stats.count}</TableCell>
-                            <TableCell className="text-right">
-                              <span className="text-success font-medium">{stats.paidCount}</span>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <span className="text-warning font-medium">{stats.unpaidCount}</span>
-                            </TableCell>
-                            <TableCell className="text-right font-medium">
-                              <CurrencyDisplay amount={stats.total} />
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <span className="text-success">
-                                <CurrencyDisplay amount={stats.paid} />
-                              </span>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <span className="text-warning">
-                                <CurrencyDisplay amount={stats.unpaid} />
-                              </span>
-                            </TableCell>
-                          </TableRow>
-                        ))
-                    )}
-                  </TableBody>
-                </Table>
-                </div>
-              </div>
-
-              {/* Status Summary */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="card-elevated p-6">
-                  <h3 className="font-heading font-semibold text-foreground mb-4">{t('sales.statusSummary')}</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <CheckSquare className="w-4 h-4 text-success" />
-                        <span className="text-sm text-muted-foreground">{t('status.paid')}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-sm font-medium">{purchaseInvoiceStats.paidInvoices}</span>
-                        <span className="text-sm font-medium text-success">
-                          <CurrencyDisplay amount={purchaseInvoiceStats.paidAmount} />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <FileX className="w-4 h-4 text-warning" />
-                        <span className="text-sm text-muted-foreground">{t('sales.unpaidPending')}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-sm font-medium">
-                          {purchaseInvoiceStats.unpaidInvoices - purchaseInvoiceStats.overdueInvoices}
-                        </span>
-                        <span className="text-sm font-medium text-warning">
-                          <CurrencyDisplay amount={purchaseInvoiceStats.unpaidAmount - purchaseInvoiceStats.overdueAmount} />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-destructive" />
-                        <span className="text-sm text-muted-foreground">{t('status.overdue')}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-sm font-medium">{purchaseInvoiceStats.overdueInvoices}</span>
-                        <span className="text-sm font-medium text-destructive">
-                          <CurrencyDisplay amount={purchaseInvoiceStats.overdueAmount} />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">{t('status.draft')}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-sm font-medium">{purchaseInvoiceStats.draftInvoices}</span>
-                        <span className="text-sm font-medium text-muted-foreground">-</span>
-                      </div>
-                    </div>
-                    {purchaseInvoiceStats.cancelledInvoices > 0 && (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <FileX className="w-4 h-4 text-muted-foreground" />
-                          <span className="text-sm text-muted-foreground">{t('status.cancelled')}</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <span className="text-sm font-medium">{purchaseInvoiceStats.cancelledInvoices}</span>
-                          <span className="text-sm font-medium text-muted-foreground">-</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="card-elevated p-6">
-                  <h3 className="font-heading font-semibold text-foreground mb-4">{t('sales.paymentSummary')}</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between py-2 border-b border-border">
-                      <span className="text-sm text-muted-foreground">{t('purchases.totalInvoiceAmount', { defaultValue: 'Total Invoice Amount' })}</span>
-                      <span className="text-lg font-heading font-bold text-foreground">
-                        <CurrencyDisplay amount={purchaseInvoiceStats.totalAmount} />
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between py-2 border-b border-border">
-                      <span className="text-sm text-muted-foreground">{t('sales.paidAmount')}</span>
-                      <span className="text-lg font-heading font-bold text-success">
-                        <CurrencyDisplay amount={purchaseInvoiceStats.paidAmount} />
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between py-2 border-b border-border">
-                      <span className="text-sm text-muted-foreground">{t('purchases.outstandingAmount', { defaultValue: 'Outstanding Amount' })}</span>
-                      <span className="text-lg font-heading font-bold text-warning">
-                        <CurrencyDisplay amount={purchaseInvoiceStats.unpaidAmount} />
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between py-3 text-lg border-t-2 border-border mt-2">
-                      <span className="font-semibold text-foreground">{t('purchases.paymentRate', { defaultValue: 'Payment Rate' })}</span>
-                      <span className="font-heading font-bold text-primary">
-                        {purchaseInvoiceStats.totalAmount > 0
-                          ? ((purchaseInvoiceStats.paidAmount / purchaseInvoiceStats.totalAmount) * 100).toFixed(1)
-                          : 0}%
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="list" className="animate-fade-in">
-              <div className="space-y-4">
-
-                {/* ── Smart Filters ──────────────────────────────────────────── */}
-                <div className="card-elevated p-4 space-y-3">
-                  <h4 className="text-sm font-semibold text-foreground">Filtres</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Date début</Label>
-                      <Input type="date" value={stmtDateFrom} onChange={e => setStmtDateFrom(e.target.value)} className="h-8 text-sm" />
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Date fin</Label>
-                      <Input type="date" value={stmtDateTo} onChange={e => setStmtDateTo(e.target.value)} className="h-8 text-sm" />
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Fournisseur</Label>
-                      <Popover open={stmtSupplierOpen} onOpenChange={setStmtSupplierOpen}>
-                        <PopoverTrigger asChild>
-                          <Button variant="outline" size="sm" className="w-full h-8 text-sm font-normal justify-between px-3">
-                            <span className="truncate">{stmtSupplierFilter === 'all' ? 'Tous les fournisseurs' : stmtSupplierFilter}</span>
-                            <ChevronDown className="w-3.5 h-3.5 opacity-50 shrink-0 ml-1" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-64 p-0" align="start">
-                          <div className="p-2 border-b">
-                            <Input
-                              placeholder="Rechercher un fournisseur..."
-                              value={stmtSupplierSearch}
-                              onChange={e => setStmtSupplierSearch(e.target.value)}
-                              className="h-7 text-sm"
-                              autoFocus
-                            />
-                          </div>
-                          <div className="max-h-52 overflow-y-auto">
-                            {['all', ...statementSuppliers
-                              .filter(s => s.name.toLowerCase().includes(stmtSupplierSearch.toLowerCase()))
-                              .map(s => s.name)
-                            ].map(val => (
-                              <div
-                                key={val}
-                                className={cn('px-3 py-2 text-sm cursor-pointer hover:bg-accent', stmtSupplierFilter === val && 'bg-primary/10 font-medium')}
-                                onClick={() => { setStmtSupplierFilter(val); setStmtSupplierOpen(false); setStmtSupplierSearch(''); }}
-                              >
-                                {val === 'all' ? 'Tous les fournisseurs' : val}
-                              </div>
-                            ))}
-                            {stmtSupplierSearch && statementSuppliers.filter(s => s.name.toLowerCase().includes(stmtSupplierSearch.toLowerCase())).length === 0 && (
-                              <p className="px-3 py-4 text-sm text-muted-foreground text-center">Aucun fournisseur trouvé</p>
-                            )}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Type de mouvement</Label>
-                      <Select value={stmtTypeFilter} onValueChange={(v: any) => setStmtTypeFilter(v)}>
-                        <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Débit &amp; Crédit</SelectItem>
-                          <SelectItem value="debit">Débit uniquement</SelectItem>
-                          <SelectItem value="credit">Crédit uniquement</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  {(stmtDateFrom || stmtDateTo || stmtSupplierFilter !== 'all' || stmtTypeFilter !== 'all') && (
-                    <Button variant="ghost" size="sm" className="text-xs h-7 text-muted-foreground"
-                      onClick={() => { setStmtDateFrom(''); setStmtDateTo(''); setStmtSupplierFilter('all'); setStmtTypeFilter('all'); }}>
-                      Réinitialiser les filtres
-                    </Button>
-                  )}
-                </div>
-
-                {/* ── Summary Cards (filtered) ──────────────────────────────── */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="card-elevated p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm text-muted-foreground">{t('ledger.debit')} (Total)</p>
-                      <TrendingUp className="w-4 h-4 text-primary" />
-                    </div>
-                    <p className="text-2xl font-heading font-bold text-foreground">
-                      <CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + inv.total, 0)} />
-                    </p>
-                  </div>
-                  <div className="card-elevated p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm text-muted-foreground">{t('ledger.credit')} (Versé)</p>
-                      <CheckSquare className="w-4 h-4 text-success" />
-                    </div>
-                    <p className="text-2xl font-heading font-bold text-success">
-                      <CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + ((inv as any).amount_paid || 0), 0)} />
-                    </p>
-                  </div>
-                  <div className="card-elevated p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm text-muted-foreground">Solde (Reste)</p>
-                      <FileX className="w-4 h-4 text-destructive" />
-                    </div>
-                    <p className="text-2xl font-heading font-bold text-destructive">
-                      <CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + (inv.total - ((inv as any).amount_paid || 0)), 0)} />
-                    </p>
-                  </div>
-                </div>
-
-                {/* ── Grand Livre Table ──────────────────────────────────────── */}
-                <div className="card-elevated overflow-hidden">
-                  <div className="p-4 border-b border-border flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                      <h3 className="font-heading font-semibold text-foreground">{t('ledger.title')}</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {filteredStatementInvoices.length} facture{filteredStatementInvoices.length !== 1 ? 's' : ''}
-                        {selectedStatementDocs.size > 0 && ` · ${selectedStatementDocs.size} sélectionnée${selectedStatementDocs.size !== 1 ? 's' : ''}`}
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={handleExportStatementPDF} disabled={selectedStatementDocs.size === 0} className="gap-2">
-                        <FileText className="w-4 h-4" />
-                        Exporter PDF
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={handleExportSelected} disabled={selectedStatementDocs.size === 0} className="gap-2">
-                        <FileSpreadsheet className="w-4 h-4" />
-                        Exporter Excel
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="overflow-x-auto overflow-y-auto max-h-[600px]">
-                    <Table>
-                      <TableHeader className="sticky top-0 z-10 bg-background">
-                        <TableRow className="data-table-header hover:bg-section">
-                          <TableHead className="text-center px-4 whitespace-nowrap" style={{ width: '52px', minWidth: '52px' }}>
-                            <div className="flex items-center justify-center">
-                              <Checkbox
-                                checked={filteredStatementInvoices.length > 0 && filteredStatementInvoices.every(inv => selectedStatementDocs.has(inv.id))}
-                                onCheckedChange={toggleSelectAllStatementDocs}
-                              />
-                            </div>
-                          </TableHead>
-                          <TableHead>{t('common.date')}</TableHead>
-                          <TableHead>{t('documents.supplier')}</TableHead>
-                          <TableHead>{t('documents.invoiceNumber')}</TableHead>
-                          <TableHead className="text-right font-bold">{t('ledger.debit')} (TTC)</TableHead>
-                          <TableHead className="text-right">Total HT</TableHead>
-                          <TableHead className="text-right">{t('ledger.credit')}</TableHead>
-                          <TableHead className="text-right">{t('ledger.balance')}</TableHead>
-                          <TableHead className="text-center">{t('common.status')}</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredStatementInvoices.length === 0 ? (
-                          <TableRow>
-                            <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
-                              {t('documents.noDocumentsFound')}
-                            </TableCell>
-                          </TableRow>
-                        ) : (
-                          filteredStatementInvoices.map((inv) => {
-                            const amountPaid = (inv as any).amount_paid || 0;
-                            const balance = inv.total - amountPaid;
-                            const ht = (inv as any).subtotal != null ? Number((inv as any).subtotal) : inv.total / 1.2;
-                            const isSelected = selectedStatementDocs.has(inv.id);
-                            return (
-                              <TableRow key={inv.id} className={`hover:bg-section/50 ${isSelected ? 'bg-primary/5' : ''}`}>
-                                <TableCell className="text-center" style={{ width: '52px', minWidth: '52px' }}>
-                                  <div className="flex items-center justify-center">
-                                    <Checkbox checked={isSelected} onCheckedChange={() => handleStatementDocSelection(inv.id)} />
-                                  </div>
-                                </TableCell>
-                                <TableCell>{formatDate(inv.date)}</TableCell>
-                                <TableCell className="max-w-[200px] truncate font-medium" title={inv.supplier}>{inv.supplier}</TableCell>
-                                <TableCell className="font-mono text-sm">{inv.id}</TableCell>
-                                <TableCell className="text-right font-bold"><CurrencyDisplay amount={inv.total} /></TableCell>
-                                <TableCell className="text-right text-muted-foreground text-sm"><CurrencyDisplay amount={ht} /></TableCell>
-                                <TableCell className="text-right text-success"><CurrencyDisplay amount={amountPaid} /></TableCell>
-                                <TableCell className={`text-right font-medium ${balance > 0 ? 'text-destructive' : 'text-success'}`}><CurrencyDisplay amount={balance} /></TableCell>
-                                <TableCell className="text-center">{getStatusBadge(inv.status)}</TableCell>
-                              </TableRow>
-                            );
-                          })
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+          <React.Suspense fallback={<SectionLoader />}>
+            <PurchaseStatementSection />
+          </React.Suspense>
         </TabsContent>
       </Tabs>
+      </PurchasesPageProvider>
 
       {/* View Document Dialog */}
       <Dialog open={!!viewingDocument} onOpenChange={() => setViewingDocument(null)}>

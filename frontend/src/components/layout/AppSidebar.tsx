@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
@@ -22,7 +22,14 @@ import {
   ScrollText,
   BookMarked,
   Award,
+  ArrowRightLeft,
+  Receipt,
+  Calculator,
+  FileX,
+  FileCheck,
 } from 'lucide-react';
+import { salesDocPath } from '@/lib/sales-routes';
+import { purchaseDocPath } from '@/lib/purchase-routes';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -31,16 +38,6 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { useTranslation } from 'react-i18next';
 
 
-
-// Navigation items with translation keys
-const getNavigationItems = (t: (key: string) => string) => [
-  { name: t('nav.dashboard'), href: '/', icon: LayoutDashboard, roles: ['admin', 'manager', 'accountant', 'staff'] },
-  { name: t('nav.allItems'), href: '/inventory', icon: Package, roles: ['admin', 'manager', 'staff'] },
-  { name: t('nav.newStocksIn'), href: '/stock-tracking', icon: BarChart3, roles: ['admin', 'manager', 'staff'] },
-  { name: t('nav.sales'), href: '/sales', icon: TrendingUp, roles: ['admin', 'manager'] },
-  { name: t('nav.purchase'), href: '/purchases', icon: ShoppingCart, roles: ['admin', 'manager'] },
-  { name: t('nav.report'), href: '/tax-reports', icon: FileSpreadsheet, roles: ['admin', 'manager', 'accountant'] },
-];
 
 const getRhSubItems = (t: (key: string) => string) => [
   { name: t('nav.rhDashboard'),       href: '/rh',              icon: LayoutDashboard },
@@ -52,17 +49,96 @@ const getRhSubItems = (t: (key: string) => string) => [
   { name: t('nav.attestations'),      href: '/rh/attestations', icon: Award },
 ];
 
-const getSecondaryNavItems = (t: (key: string) => string) => [
-  { name: t('nav.crm'), href: '/crm', icon: Users, roles: ['admin', 'manager'] },
-  { name: t('nav.treasury'), href: '/treasury', icon: Wallet, roles: ['admin', 'manager', 'accountant'] },
-  { name: t('nav.settings'), href: '/settings', icon: Settings, roles: ['admin', 'manager'] },
+const getSalesSubItems = (t: (key: string) => string) => [
+  { name: t('documents.deliveryNote'), href: salesDocPath('delivery_note'), icon: Package },
+  { name: t('documents.divers'),       href: salesDocPath('divers'),        icon: FileText },
+  { name: 'Prélèvement',               href: salesDocPath('prelevement'),   icon: ArrowRightLeft },
+  { name: t('documents.invoice'),      href: salesDocPath('invoice'),       icon: Receipt },
+  { name: t('documents.estimate'),     href: salesDocPath('estimate'),      icon: Calculator },
+  { name: t('documents.creditNote'),   href: salesDocPath('credit_note'),   icon: FileX },
+  { name: t('documents.statement'),    href: salesDocPath('statement'),     icon: FileCheck },
 ];
+
+const getPurchaseSubItems = (t: (key: string) => string) => [
+  { name: t('documents.purchaseOrder'),   href: purchaseDocPath('purchase_order'), icon: ShoppingCart },
+  { name: t('documents.deliveryNote'),    href: purchaseDocPath('delivery_note'),  icon: Package },
+  { name: t('documents.purchaseInvoice'), href: purchaseDocPath('invoice'),        icon: Receipt },
+  { name: t('documents.statement'),       href: purchaseDocPath('statement'),      icon: FileCheck },
+];
+
+type Role = 'admin' | 'manager' | 'accountant' | 'staff';
+type SubItem = { name: string; href: string; icon: typeof Package };
+type NavItem = { name: string; href: string; icon: typeof Package; roles: Role[]; subItems?: SubItem[] };
+type NavSection = { key: string; title?: string; items: NavItem[] };
+
+// Sidebar layout: titled sections, each item visible only to the listed roles.
+// A section whose items are all hidden for the user's role is not shown.
+const getNavSections = (t: (key: string) => string): NavSection[] => [
+  {
+    key: 'home',
+    items: [
+      { name: t('nav.dashboard'), href: '/', icon: LayoutDashboard, roles: ['admin', 'manager', 'accountant', 'staff'] },
+    ],
+  },
+  {
+    key: 'stock',
+    title: t('nav.sectionStock'),
+    items: [
+      { name: t('nav.allItems'), href: '/inventory', icon: Package, roles: ['admin', 'manager', 'staff'] },
+      { name: t('nav.newStocksIn'), href: '/stock-tracking', icon: BarChart3, roles: ['admin', 'manager', 'staff'] },
+    ],
+  },
+  {
+    key: 'commercial',
+    title: t('nav.sectionCommercial'),
+    items: [
+      { name: t('nav.sales'), href: '/sales', icon: TrendingUp, roles: ['admin', 'manager'], subItems: getSalesSubItems(t) },
+      { name: t('nav.purchase'), href: '/purchases', icon: ShoppingCart, roles: ['admin', 'manager'], subItems: getPurchaseSubItems(t) },
+      { name: t('nav.crm'), href: '/crm', icon: Users, roles: ['admin', 'manager'] },
+    ],
+  },
+  {
+    key: 'finance',
+    title: t('nav.sectionFinance'),
+    items: [
+      { name: t('nav.treasury'), href: '/treasury', icon: Wallet, roles: ['admin', 'manager', 'accountant'] },
+      { name: t('nav.report'), href: '/tax-reports', icon: FileSpreadsheet, roles: ['admin', 'manager', 'accountant'] },
+    ],
+  },
+  {
+    key: 'hr',
+    title: t('nav.sectionHR'),
+    items: [
+      { name: t('nav.rh'), href: '/rh', icon: UserRound, roles: ['admin', 'manager', 'accountant'], subItems: getRhSubItems(t) },
+    ],
+  },
+  {
+    key: 'system',
+    title: t('nav.sectionSystem'),
+    items: [
+      { name: t('nav.settings'), href: '/settings', icon: Settings, roles: ['admin', 'manager'] },
+    ],
+  },
+];
+
+const GROUP_ROOTS = ['/sales', '/purchases', '/rh'];
 
 export const AppSidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
-  const [rhOpen, setRhOpen] = useState(location.pathname.startsWith('/rh'));
+  // Which groups (Ventes, Achats, RH) are expanded, keyed by their href
+  const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(GROUP_ROOTS.map(root => [root, location.pathname.startsWith(root)]))
+  );
+  const toggleGroup = (root: string) => setGroupOpen(o => ({ ...o, [root]: !o[root] }));
+
+  // Open the group when arriving on one of its pages (e.g. from a notification)
+  useEffect(() => {
+    const root = GROUP_ROOTS.find(r => location.pathname.startsWith(r));
+    if (root) setGroupOpen(o => (o[root] ? o : { ...o, [root]: true }));
+  }, [location.pathname]);
   const { user: authUser } = useAuth();
   const { companyInfo } = useCompany();
 
@@ -71,11 +147,9 @@ export const AppSidebar = () => {
 
   // Filter navigation based on user role
   const userRole = authUser?.role || 'staff';
-  const allNavigationItems = getNavigationItems(t);
-  const allSecondaryNavItems = getSecondaryNavItems(t);
-  const navigation = allNavigationItems.filter(item => item.roles.includes(userRole));
-  const secondaryNav = allSecondaryNavItems.filter(item => item.roles.includes(userRole));
-  const rhSubItems = getRhSubItems(t);
+  const sections = getNavSections(t)
+    .map(section => ({ ...section, items: section.items.filter(item => item.roles.includes(userRole as Role)) }))
+    .filter(section => section.items.length > 0);
 
   const displayName = authUser?.name || 'User';
   const displayRole = authUser?.role || 'staff';
@@ -150,151 +224,105 @@ export const AppSidebar = () => {
         </button>
       </div>
 
-      {/* Main Navigation */}
-      <nav className="flex-1 py-4 space-y-1 overflow-y-auto scrollbar-hide">
-        <div className={cn("space-y-1", collapsed ? "px-2" : "px-3")}>
-          {navigation.map((item) => {
-            const isActive = location.pathname === item.href;
-            return (
-              <NavLink
-                key={item.name}
-                to={item.href}
-                title={collapsed ? item.name : undefined}
-                className={cn(
-                  "flex items-center rounded-lg text-sm font-medium transition-all duration-200 relative group",
-                  collapsed
-                    ? "justify-center px-2 py-2.5 w-full"
-                    : "gap-3 px-3 py-2.5",
-                  isActive
-                    ? "bg-primary-foreground text-primary shadow-sm"
-                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
-                )}
-              >
-                <item.icon className={cn("flex-shrink-0", collapsed ? "w-5 h-5" : "w-5 h-5")} />
-                {!collapsed && <span className="truncate">{item.name}</span>}
-                {collapsed && (
+      {/* Navigation, grouped into titled sections */}
+      <nav className="flex-1 py-3 overflow-y-auto scrollbar-hide">
+        {sections.map((section, sectionIndex) => (
+          <div key={section.key} className={cn(collapsed ? "px-2" : "px-3", sectionIndex > 0 && "mt-4")}>
+            {section.title && (
+              collapsed ? (
+                <div className="mx-1 mb-2 border-t border-primary-foreground/15" />
+              ) : (
+                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary-foreground/45 select-none">
+                  {section.title}
+                </p>
+              )
+            )}
+            <div className="space-y-1">
+              {section.items.map((item) => {
+                const tooltip = collapsed && (
                   <span className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
                     {item.name}
                   </span>
-                )}
-              </NavLink>
-            );
-          })}
-        </div>
+                );
 
-        {/* Divider */}
-        <div className={cn("border-t border-primary-foreground/20", collapsed ? "mx-2 my-4" : "my-4")} />
-
-        {/* Secondary Navigation */}
-        <div className={cn("space-y-1", collapsed ? "px-2" : "px-3")}>
-          {/* CRM + Treasury (before RH) */}
-          {secondaryNav.slice(0, 2).map((item) => {
-            const isActive = location.pathname === item.href;
-            return (
-              <NavLink
-                key={item.name}
-                to={item.href}
-                title={collapsed ? item.name : undefined}
-                className={cn(
-                  "flex items-center rounded-lg text-sm font-medium transition-all duration-200 relative group",
-                  collapsed ? "justify-center px-2 py-2.5 w-full" : "gap-3 px-3 py-2.5",
-                  isActive
-                    ? "bg-primary-foreground text-primary shadow-sm"
-                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
-                )}
-              >
-                <item.icon className="flex-shrink-0 w-5 h-5" />
-                {!collapsed && <span className="truncate">{item.name}</span>}
-                {collapsed && (
-                  <span className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
-                    {item.name}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
-
-          {/* RH expandable item */}
-          {['admin', 'manager', 'accountant'].includes(userRole) && (
-            <div>
-              <button
-                onClick={() => { if (!collapsed) setRhOpen(o => !o); }}
-                title={collapsed ? t('nav.rh') : undefined}
-                className={cn(
-                  "flex items-center rounded-lg text-sm font-medium transition-all duration-200 w-full relative group",
-                  collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5",
-                  location.pathname.startsWith('/rh')
-                    ? "bg-primary-foreground text-primary shadow-sm"
-                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
-                )}
-              >
-                <UserRound className="flex-shrink-0 w-5 h-5" />
-                {!collapsed && (
-                  <>
-                    <span className="flex-1 text-left truncate">{t('nav.rh')}</span>
-                    <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", rhOpen && "rotate-180")} />
-                  </>
-                )}
-                {collapsed && (
-                  <span className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
-                    {t('nav.rh')}
-                  </span>
-                )}
-              </button>
-
-              {/* Sub-items */}
-              {!collapsed && rhOpen && (
-                <div className="mt-1 ml-3 space-y-0.5 border-l border-primary-foreground/20 pl-3">
-                  {rhSubItems.map(sub => {
-                    const isActive = location.pathname === sub.href || (sub.href !== '/rh' && location.pathname.startsWith(sub.href));
-                    return (
-                      <NavLink
-                        key={sub.href}
-                        to={sub.href}
+                // Group with sub-pages (Ventes, Achats, RH)
+                if (item.subItems) {
+                  const open = groupOpen[item.href];
+                  const groupActive = location.pathname.startsWith(item.href);
+                  return (
+                    <div key={item.href}>
+                      <button
+                        onClick={() => { if (collapsed) navigate(item.href); else toggleGroup(item.href); }}
+                        title={collapsed ? item.name : undefined}
                         className={cn(
-                          "flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium transition-all duration-200",
-                          isActive
-                            ? "bg-primary-foreground text-primary"
-                            : "text-primary-foreground/60 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                          "flex items-center rounded-lg text-sm font-medium transition-all duration-200 w-full relative group",
+                          collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5",
+                          groupActive
+                            ? "bg-primary-foreground text-primary shadow-sm"
+                            : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
                         )}
                       >
-                        <sub.icon className="w-3.5 h-3.5 flex-shrink-0" />
-                        <span className="truncate">{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                        <item.icon className="flex-shrink-0 w-5 h-5" />
+                        {!collapsed && (
+                          <>
+                            <span className="flex-1 text-left truncate">{item.name}</span>
+                            <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", open && "rotate-180")} />
+                          </>
+                        )}
+                        {tooltip}
+                      </button>
 
-          {/* Settings (after RH) */}
-          {secondaryNav.slice(2).map((item) => {
-            const isActive = location.pathname === item.href;
-            return (
-              <NavLink
-                key={item.name}
-                to={item.href}
-                title={collapsed ? item.name : undefined}
-                className={cn(
-                  "flex items-center rounded-lg text-sm font-medium transition-all duration-200 relative group",
-                  collapsed ? "justify-center px-2 py-2.5 w-full" : "gap-3 px-3 py-2.5",
-                  isActive
-                    ? "bg-primary-foreground text-primary shadow-sm"
-                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
-                )}
-              >
-                <item.icon className="flex-shrink-0 w-5 h-5" />
-                {!collapsed && <span className="truncate">{item.name}</span>}
-                {collapsed && (
-                  <span className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
-                    {item.name}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
-        </div>
+                      {!collapsed && open && (
+                        <div className="mt-1 ml-3 space-y-0.5 border-l border-primary-foreground/20 pl-3">
+                          {item.subItems.map(sub => {
+                            const subActive = location.pathname === sub.href ||
+                              (sub.href !== item.href && location.pathname.startsWith(sub.href + '/'));
+                            return (
+                              <NavLink
+                                key={sub.href}
+                                to={sub.href}
+                                className={cn(
+                                  "flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium transition-all duration-200",
+                                  subActive
+                                    ? "bg-primary-foreground text-primary"
+                                    : "text-primary-foreground/60 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                                )}
+                              >
+                                <sub.icon className="w-3.5 h-3.5 flex-shrink-0" />
+                                <span className="truncate">{sub.name}</span>
+                              </NavLink>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                // Plain link
+                const isActive = location.pathname === item.href;
+                return (
+                  <NavLink
+                    key={item.href}
+                    to={item.href}
+                    title={collapsed ? item.name : undefined}
+                    className={cn(
+                      "flex items-center rounded-lg text-sm font-medium transition-all duration-200 relative group",
+                      collapsed ? "justify-center px-2 py-2.5 w-full" : "gap-3 px-3 py-2.5",
+                      isActive
+                        ? "bg-primary-foreground text-primary shadow-sm"
+                        : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                    )}
+                  >
+                    <item.icon className="flex-shrink-0 w-5 h-5" />
+                    {!collapsed && <span className="truncate">{item.name}</span>}
+                    {tooltip}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* User Section */}

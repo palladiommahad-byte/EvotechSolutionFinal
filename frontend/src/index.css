@@ -187,6 +187,29 @@
     box-shadow: var(--shadow-md);
     transform: translateY(-1px);
   }
+
+  /* Stats cards (Sales / Purchases): the value never wraps mid-number.
+     .stat-text is the box the value sits in; money values scale their font
+     to that box's width (cqi) so "106.800,00 DH" fits on one line. */
+  .stat-text {
+    flex: 1 1 0%;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .stat-box {
+    container-type: inline-size;
+  }
+  .stat-value {
+    @apply font-heading font-bold text-2xl;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value-money {
+    font-size: clamp(0.9rem, 12.5cqi, 1.5rem);
+  }
   
   .sidebar-item {
     @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200;

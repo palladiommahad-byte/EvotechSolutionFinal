@@ -135,6 +135,11 @@
     "mb": "MB"
   },
   "nav": {
+    "sectionStock": "Inventory",
+    "sectionCommercial": "Commercial",
+    "sectionFinance": "Finance",
+    "sectionHR": "Human resources",
+    "sectionSystem": "System",
     "dashboard": "Dashboard",
     "allItems": "All Items",
     "newStocksIn": "New Stocks In",
@@ -364,6 +369,9 @@
     "invoiceSummary": "Invoice Summary",
     "subtotalHT": "Subtotal (HT)",
     "vat": "TVA",
+    "total": "Total",
+    "originalInvoice": "Original invoice",
+    "selectOriginalInvoice": "Select the original invoice",
     "totalTTC": "Total (TTC)",
     "createAndSendInvoice": "Create & Send Invoice",
     "unitPriceMAD": "Unit Price (MAD)",
@@ -610,6 +618,8 @@
     "overdueAmount": "Overdue Amount"
   },
   "purchases": {
+    "vat": "VAT",
+    "totalTTC": "Total (incl. tax)",
     "title": "Purchases",
     "description": "Manage purchase orders, delivery notes, invoices, and statements"
   },

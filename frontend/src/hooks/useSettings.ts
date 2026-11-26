@@ -4,6 +4,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
 import { settingsService, CompanySettings, UserPreferences, Warehouse, User, Notification } from '@/services/settings.service';
 
 // ============================================
@@ -14,10 +15,14 @@ import { settingsService, CompanySettings, UserPreferences, Warehouse, User, Not
  * Hook to fetch company settings
  */
 export const useCompanySettings = () => {
+  // The endpoint needs a token: don't call it from the login page. It loads
+  // as soon as the user is signed in.
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: ['settings', 'company'],
     queryFn: () => settingsService.getCompanySettings(),
     staleTime: 300000, // 5 minutes
+    enabled: isAuthenticated,
   });
 };
 

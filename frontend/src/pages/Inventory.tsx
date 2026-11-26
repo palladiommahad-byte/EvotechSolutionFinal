@@ -919,8 +919,11 @@ export const Inventory = () => {
             if (searchQuery && categoryProducts.length === 0) return null;
 
             return (
-              <AccordionItem key={category} value={category} className="border border-border rounded-xl overflow-hidden shadow-sm" style={{ borderLeftWidth: 4, borderLeftColor: accentColor }}>
-                <AccordionTrigger className="hover:no-underline px-4 py-3 bg-muted/40 hover:bg-muted/60 transition-colors data-[state=open]:bg-primary/5 data-[state=open]:border-b data-[state=open]:border-border mb-0">
+              <AccordionItem key={category} value={category} className="group border border-border rounded-xl overflow-hidden shadow-sm" style={{ borderLeftWidth: 4, borderLeftColor: accentColor }}>
+                {/* Header row: the toggle and the rename/delete buttons sit side by side
+                    (buttons inside the toggle button were invalid HTML) */}
+                <div className="flex items-center [&>h3]:flex-1 [&>h3]:min-w-0 bg-muted/40 hover:bg-muted/60 transition-colors group-data-[state=open]:bg-primary/5 group-data-[state=open]:border-b group-data-[state=open]:border-border">
+                <AccordionTrigger className="hover:no-underline px-4 py-3 mb-0">
                   <div className="flex items-center gap-3 flex-1">
                     <div className="p-2 rounded-lg bg-background shadow-sm border border-border">
                       {category === 'Uncategorized' ? <Package className="w-4 h-4 text-muted-foreground" /> : <FolderPlus className="w-4 h-4 text-primary" />}
@@ -945,8 +948,10 @@ export const Inventory = () => {
                         )}
                       </div>
                     )}
+                  </div>
+                </AccordionTrigger>
                     {category !== 'Uncategorized' && (
-                      <div className="ml-auto flex items-center gap-1 mr-2" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center gap-1 pr-4">
                         <button
                           className="p-1.5 rounded-md bg-success/10 text-success hover:bg-success/20 transition-colors"
                           title="Renommer"
@@ -963,8 +968,7 @@ export const Inventory = () => {
                         </button>
                       </div>
                     )}
-                  </div>
-                </AccordionTrigger>
+                </div>
                 <AccordionContent className="px-0 pb-0">
                   <div className="border-t border-border max-h-[420px] overflow-y-auto">
                     <Table>

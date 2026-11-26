@@ -137,6 +137,11 @@
     }
   },
   "nav": {
+    "sectionStock": "Stock",
+    "sectionCommercial": "Commercial",
+    "sectionFinance": "Finance",
+    "sectionHR": "Ressources humaines",
+    "sectionSystem": "Système",
     "dashboard": "Tableau de bord",
     "allItems": "Tous les articles",
     "newStocksIn": "Nouveaux stocks",
@@ -406,6 +411,9 @@
     "invoiceSummary": "Résumé de la facture",
     "subtotalHT": "Sous-total (HT)",
     "vat": "TVA",
+    "total": "Total",
+    "originalInvoice": "Facture d'origine",
+    "selectOriginalInvoice": "Sélectionner la facture d'origine",
     "totalTTC": "Total (TTC)",
     "createAndSendInvoice": "Créer et envoyer la facture",
     "unitPriceMAD": "Prix unitaire (MAD)",
@@ -465,6 +473,8 @@
     "globalLedger": "Grand Livre des Factures"
   },
   "purchases": {
+    "vat": "TVA",
+    "totalTTC": "Total (TTC)",
     "title": "Achats",
     "description": "Gérer les bons de commande, bons de livraison, factures et relevés",
     "supplierInformation": "Informations sur le fournisseur",

@@ -43,7 +43,7 @@ export const BusinessMonitors = () => {
                         }),
                         type: 'error',
                         actionLabel: t('notificationAlerts.actions.viewInvoice'),
-                        actionUrl: '/sales?tab=invoice'
+                        actionUrl: '/sales/factures'
                     });
                     await new Promise(r => setTimeout(r, 300));
                 }
@@ -60,7 +60,7 @@ export const BusinessMonitors = () => {
                         message: `La facture ${inv.documentId} (${inv.client}) de ${inv.total} DH est due le ${format(dueDate, 'dd/MM/yyyy')}.`,
                         type: 'warning',
                         actionLabel: t('notificationAlerts.actions.viewInvoice'),
-                        actionUrl: '/sales?tab=invoice'
+                        actionUrl: '/sales/factures'
                     });
                     await new Promise(r => setTimeout(r, 300));
                 }

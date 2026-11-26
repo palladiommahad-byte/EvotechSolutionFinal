@@ -7,7 +7,7 @@ import { toast } from '@/hooks/use-toast';
 
 
 import { Button } from '@/components/ui/button';
-import { Bell, Search, User, Settings, LogOut, UserCircle } from 'lucide-react';
+import { Bell, Search, User, Settings, LogOut, UserCircle, CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
@@ -53,17 +53,19 @@ export const TopHeader = () => {
     <header className="h-16 bg-card border-b border-border flex items-center justify-between px-6">
       {/* Welcome Message */}
       <div className="flex items-center gap-4 flex-1">
-        <h1 className="text-lg font-medium text-foreground">
+        {/* Page titles carry the "where am I"; the greeting stays light */}
+        <p className="text-sm text-muted-foreground truncate">
           {t('auth.welcomeBackUser', { name: '' })}
-          <span className="text-primary font-semibold ml-1">{displayName}</span>
-        </h1>
+          <span className="text-foreground font-semibold ml-1">{displayName}</span>
+        </p>
       </div>
 
       {/* Language Switcher & Date */}
       <div className="flex items-center gap-4">
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-muted/30 rounded-full border border-border/50">
-          <span className="text-xs font-bold text-green-600 uppercase tracking-wider">
-            {format(new Date(), 'EEEE, d MMMM yyyy', {
+        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-muted/40 rounded-full border border-border/60">
+          <CalendarDays className="w-3.5 h-3.5 text-primary" />
+          <span className="text-xs font-medium text-muted-foreground first-letter:uppercase">
+            {format(new Date(), 'EEEE d MMMM yyyy', {
               locale: i18n.language === 'fr' ? fr : enUS
             })}
           </span>
