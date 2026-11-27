@@ -218,7 +218,15 @@
     "welcomeBackUser": "Bon retour, {{name}}",
     "error": "Erreur",
     "errorDescription": "Une erreur s'est produite lors de la connexion. Veuillez réessayer.",
-    "invalidCredentialsDescription": "Email ou mot de passe invalide. Veuillez réessayer."
+    "invalidCredentialsDescription": "Email ou mot de passe invalide. Veuillez réessayer.",
+    "featureStock": "Stock",
+    "featureSales": "Ventes & achats",
+    "featureTreasury": "Trésorerie",
+    "featureHr": "Ressources humaines",
+    "cardSales": "Suivi des ventes",
+    "cardInvoice": "Facture payée",
+    "cardStock": "Stock à jour",
+    "showPassword": "Afficher le mot de passe"
   },
   "dashboard": {
     "title": "Tableau de bord",

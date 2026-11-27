@@ -217,7 +217,15 @@
     "welcomeBackUser": "Welcome back, {{name}}",
     "error": "Error",
     "errorDescription": "An error occurred during login. Please try again.",
-    "invalidCredentialsDescription": "Invalid email or password. Please try again."
+    "invalidCredentialsDescription": "Invalid email or password. Please try again.",
+    "featureStock": "Stock",
+    "featureSales": "Sales & purchases",
+    "featureTreasury": "Treasury",
+    "featureHr": "Human resources",
+    "cardSales": "Sales tracking",
+    "cardInvoice": "Invoice paid",
+    "cardStock": "Stock up to date",
+    "showPassword": "Show password"
   },
   "dashboard": {
     "title": "Dashboard",
