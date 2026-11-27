@@ -992,8 +992,8 @@ export const Settings = () => {
       {/* Header */}
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('settings.title')}</p>
-        <h1 className="text-2xl font-heading font-bold text-foreground">{t(`nav.settingsSection.${section}`)}</h1>
-        <p className="text-muted-foreground">{t('settings.subtitle')}</p>
+        <h1 className="page-title">{t(`nav.settingsSection.${section}`)}</h1>
+        <p className="page-subtitle">{t('settings.subtitle')}</p>
       </div>
 
       {/* The section comes from the URL (/settings/entreprise, /settings/utilisateurs...),

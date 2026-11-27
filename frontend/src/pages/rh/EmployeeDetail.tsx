@@ -88,7 +88,7 @@ export const EmployeeDetail: React.FC = () => {
     : 'bg-orange-100 text-orange-700';
 
   return (
-    <div className="p-6 space-y-5 max-w-4xl mx-auto">
+    <div className="space-y-5 max-w-4xl mx-auto">
       {/* Back + Edit */}
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-2 text-muted-foreground hover:text-foreground -ml-2">
@@ -109,7 +109,7 @@ export const EmployeeDetail: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0 pb-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold">{employee.full_name}</h1>
+                <h1 className="page-title">{employee.full_name}</h1>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${statusStyle}`}>
                   {employee.status.charAt(0).toUpperCase() + employee.status.slice(1)}
                 </span>
@@ -117,7 +117,7 @@ export const EmployeeDetail: React.FC = () => {
                   {employee.contract_type}
                 </span>
               </div>
-              <p className="text-muted-foreground text-sm mt-0.5">{employee.job_title}{employee.department ? ` · ${employee.department}` : ''}</p>
+              <p className="page-subtitle">{employee.job_title}{employee.department ? ` · ${employee.department}` : ''}</p>
             </div>
             <div className="flex gap-6 pb-1">
               {[

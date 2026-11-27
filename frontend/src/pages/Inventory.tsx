@@ -502,8 +502,8 @@ export const Inventory = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">{t('inventory.title')}</h1>
-          <p className="text-muted-foreground">
+          <h1 className="page-title">{t('inventory.title')}</h1>
+          <p className="page-subtitle">
             {isAllWarehouses
               ? t('inventory.manageProductsAcrossAll')
               : t('inventory.manageProductsAt', { name: warehouseInfo?.name })}

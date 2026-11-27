@@ -89,12 +89,12 @@ export const RHDashboard: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Tableau de bord RH</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Vue d'ensemble des ressources humaines</p>
+          <h1 className="page-title">Tableau de bord RH</h1>
+          <p className="page-subtitle">Vue d'ensemble des ressources humaines</p>
         </div>
         <div className="flex gap-2">
           <Button onClick={() => navigate('/rh/employes/nouveau')} className="gap-2 shadow-sm">

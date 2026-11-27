@@ -163,7 +163,7 @@ export const EmployeeForm: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       {/* Page Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="flex-shrink-0">
@@ -176,12 +176,12 @@ export const EmployeeForm: React.FC = () => {
         </div>
 
         <div className="flex-1 min-w-0">
-          <h1 className="text-2xl font-bold">{isEdit ? 'Modifier Employé' : 'Nouvel Employé'}</h1>
+          <h1 className="page-title">{isEdit ? 'Modifier Employé' : 'Nouvel Employé'}</h1>
           <div className="flex items-center gap-2 mt-0.5">
             {form.full_name ? (
-              <p className="text-muted-foreground text-sm truncate">{form.full_name}</p>
+              <p className="page-subtitle truncate">{form.full_name}</p>
             ) : (
-              <p className="text-muted-foreground text-sm">Renseignez les informations de l'employé</p>
+              <p className="page-subtitle">Renseignez les informations de l'employé</p>
             )}
             {form.contract_type && (
               <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${contractBadge[form.contract_type] || 'bg-muted text-muted-foreground'}`}>

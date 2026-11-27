@@ -1842,7 +1842,7 @@ export const Sales = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('sales.title')}</p>
-          <h1 className="text-2xl font-heading font-bold text-foreground">
+          <h1 className="page-title">
             {{
               delivery_note: t('documents.deliveryNote'),
               divers: t('documents.divers'),
@@ -1853,7 +1853,7 @@ export const Sales = () => {
               statement: t('documents.statement'),
             }[activeTab]}
           </h1>
-          <p className="text-muted-foreground">{t('sales.description')}</p>
+          <p className="page-subtitle">{t('sales.description')}</p>
         </div>
         <div className="flex gap-2">
           <DropdownMenu>

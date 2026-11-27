@@ -935,8 +935,8 @@ export const Treasury = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">{t('treasury.title')}</h1>
-          <p className="text-muted-foreground">{t('treasury.subtitle')}</p>
+          <h1 className="page-title">{t('treasury.title')}</h1>
+          <p className="page-subtitle">{t('treasury.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={dateFilterRange} onValueChange={setDateFilterRange}>

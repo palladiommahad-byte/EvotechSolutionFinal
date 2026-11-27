@@ -94,10 +94,10 @@ export const AttestationsPage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Attestations</h1>
-        <p className="text-muted-foreground text-sm">Générer des attestations officielles pour les employés</p>
+        <h1 className="page-title">Attestations</h1>
+        <p className="page-subtitle">Générer des attestations officielles pour les employés</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

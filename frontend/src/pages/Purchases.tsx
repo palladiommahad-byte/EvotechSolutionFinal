@@ -1600,7 +1600,7 @@ export const Purchases = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('purchases.title')}</p>
-          <h1 className="text-2xl font-heading font-bold text-foreground">
+          <h1 className="page-title">
             {{
               purchase_order: t('documents.purchaseOrder'),
               delivery_note: t('documents.deliveryNote'),
@@ -1608,7 +1608,7 @@ export const Purchases = () => {
               statement: t('documents.statement'),
             }[activeTab]}
           </h1>
-          <p className="text-muted-foreground">{t('purchases.description')}</p>
+          <p className="page-subtitle">{t('purchases.description')}</p>
         </div>
 
       </div>

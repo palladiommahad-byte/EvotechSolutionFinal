@@ -74,17 +74,17 @@ export const RegistrePersonnel: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2 mb-0.5">
-            <h1 className="text-2xl font-bold">Registre du Personnel</h1>
+            <h1 className="page-title">Registre du Personnel</h1>
             <span className="flex items-center gap-1 text-xs bg-muted border px-2 py-0.5 rounded-full text-muted-foreground">
               <ShieldCheck className="w-3 h-3" /> Document légal
             </span>
           </div>
-          <p className="text-muted-foreground text-sm">Lecture seule — tous les employés, y compris les anciens</p>
+          <p className="page-subtitle">Lecture seule — tous les employés, y compris les anciens</p>
         </div>
         <Button variant="outline" onClick={handleExport} className="gap-2">
           <Download className="w-4 h-4" /> Exporter CSV

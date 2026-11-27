@@ -259,8 +259,8 @@ export const TaxReports = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">{t('taxReports.title')}</h1>
-          <p className="text-muted-foreground">
+          <h1 className="page-title">{t('taxReports.title')}</h1>
+          <p className="page-subtitle">
             {selectedQuarter === 'all'
               ? `Année complète ${selectedYear}`
               : `${selectedQuarter.toUpperCase()} ${selectedYear} — ${

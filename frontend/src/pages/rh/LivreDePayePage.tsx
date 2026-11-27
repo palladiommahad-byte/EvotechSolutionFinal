@@ -94,17 +94,17 @@ export const LivreDePayePage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2 mb-0.5">
-            <h1 className="text-2xl font-bold">Livre de Paie</h1>
+            <h1 className="page-title">Livre de Paie</h1>
             <span className="flex items-center gap-1 text-xs bg-muted border px-2 py-0.5 rounded-full text-muted-foreground">
               <ShieldCheck className="w-3 h-3" /> Document légal
             </span>
           </div>
-          <p className="text-muted-foreground text-sm">Fiches validées et payées — lecture seule</p>
+          <p className="page-subtitle">Fiches validées et payées — lecture seule</p>
         </div>
         <Button variant="outline" onClick={handleExport} className="gap-2">
           <Download className="w-4 h-4" /> Exporter CSV

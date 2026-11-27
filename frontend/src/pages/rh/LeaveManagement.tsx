@@ -74,12 +74,12 @@ export const LeaveManagement: React.FC = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Gestion des Congés</h1>
-          <p className="text-muted-foreground text-sm">Demandes de congés et historique</p>
+          <h1 className="page-title">Gestion des Congés</h1>
+          <p className="page-subtitle">Demandes de congés et historique</p>
         </div>
         <Button onClick={() => setShowDialog(true)} className="gap-2 shadow-sm">
           <Plus className="w-4 h-4" /> Nouvelle demande

@@ -441,8 +441,8 @@ export const CRM = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">{t('crm.title')}</h1>
-          <p className="text-muted-foreground">{t('crm.description')}</p>
+          <h1 className="page-title">{t('crm.title')}</h1>
+          <p className="page-subtitle">{t('crm.description')}</p>
         </div>
       </div>
 

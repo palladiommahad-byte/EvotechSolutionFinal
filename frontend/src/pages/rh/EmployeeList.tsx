@@ -70,12 +70,12 @@ export const EmployeeList: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Employés</h1>
-          <p className="text-muted-foreground text-sm">Gestion du personnel — {employees.length} employé{employees.length !== 1 ? 's' : ''}</p>
+          <h1 className="page-title">Employés</h1>
+          <p className="page-subtitle">Gestion du personnel — {employees.length} employé{employees.length !== 1 ? 's' : ''}</p>
         </div>
         <Button onClick={() => navigate('/rh/employes/nouveau')} className="gap-2 shadow-sm">
           <Plus className="w-4 h-4" /> Nouvel Employé

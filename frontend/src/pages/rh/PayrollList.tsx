@@ -86,12 +86,12 @@ export const PayrollList: React.FC = () => {
   };
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Fiches de Paie</h1>
-          <p className="text-muted-foreground text-sm">Gestion de la paie et bulletins</p>
+          <h1 className="page-title">Fiches de Paie</h1>
+          <p className="page-subtitle">Gestion de la paie et bulletins</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleCnssExport} className="gap-2">
