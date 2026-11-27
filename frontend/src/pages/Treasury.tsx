@@ -76,6 +76,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 // Import types from context
 import type { Payment, BankAccount, WarehouseCash } from '@/contexts/TreasuryContext';
+import { StatCard } from '@/components/ui/StatCard';
 
 // CashFlowData interface removed as unused
 
@@ -970,69 +971,28 @@ export const Treasury = () => {
 
       {/* Liquidity Snapshot */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="kpi-card">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-info/10">
-              <Building2 className="w-5 h-5 text-info" />
+        <StatCard label={t('treasury.totalBank')} value={formatMADFull(totalBank)} money>
+          {bankAccounts.map(acc => (
+            <div key={acc.id} className="flex justify-between items-center">
+              <span className="font-medium">{acc.bank}</span>
+              <span>{formatMADFull(acc.balance)}</span>
             </div>
-            <div>
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground">
-                {formatMADFull(totalBank)}
-              </p>
-              <p className="text-sm text-muted-foreground">{t('treasury.totalBank')}</p>
+          ))}
+        </StatCard>
+        <StatCard label={t('treasury.totalWarehouseCash')} value={formatMADFull(totalWarehouseCashValue)} money>
+          {warehouses.map((warehouse) => (
+            <div key={warehouse.id} className="flex justify-between">
+              <span>{warehouse.city}</span>
+              <span>{formatMADFull(warehouseCash[warehouse.id] || 0)}</span>
             </div>
+          ))}
+        </StatCard>
+        <StatCard label={t('treasury.realTimeBalance')} value={formatMADFull(realTimeBalance)} money>
+          <div className="flex justify-between">
+            <span>{t('treasury.netLiquidity')}:</span>
+            <span>{formatMADFull(netLiquidity)}</span>
           </div>
-          <div className="mt-4 space-y-1">
-            {bankAccounts.map(acc => (
-              <div key={acc.id} className="flex justify-between items-center text-xs text-muted-foreground group">
-                <span className="font-medium">{acc.bank}</span>
-                <span>{formatMADFull(acc.balance)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-success/10">
-              <Coins className="w-5 h-5 text-success" />
-            </div>
-            <div>
-              <p className="text-xl sm:text-2xl font-heading font-bold text-foreground">
-                {formatMADFull(totalWarehouseCashValue)}
-              </p>
-              <p className="text-sm text-muted-foreground">{t('treasury.totalWarehouseCash')}</p>
-            </div>
-          </div>
-          <div className="mt-4 space-y-1">
-            {warehouses.map((warehouse) => (
-              <div key={warehouse.id} className="flex justify-between text-xs text-muted-foreground">
-                <span>{warehouse.city}</span>
-                <span>{formatMADFull(warehouseCash[warehouse.id] || 0)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="kpi-card bg-primary/5 border-2 border-primary">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Wallet className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-xl sm:text-2xl font-heading font-bold text-primary">
-                {formatMADFull(realTimeBalance)}
-              </p>
-              <p className="text-sm text-muted-foreground">{t('treasury.realTimeBalance')}</p>
-            </div>
-          </div>
-          <div className="mt-4 space-y-1 text-xs text-muted-foreground">
-            <div className="flex justify-between">
-              <span>{t('treasury.netLiquidity')}:</span>
-              <span>{formatMADFull(netLiquidity)}</span>
-            </div>
-          </div>
-        </div>
+        </StatCard>
       </div>
 
       {isLoading && (

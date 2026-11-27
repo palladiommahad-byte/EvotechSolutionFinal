@@ -16,6 +16,7 @@ import { useContacts } from '@/contexts/ContactsContext';
 import { useProducts } from '@/contexts/ProductsContext';
 import { useCompany } from '@/contexts/CompanyContext';
 import { usePurchasesPage } from './PurchasesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Bon de commande (purchase orders): create form + list.
@@ -52,6 +53,7 @@ export const PurchaseOrderSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allPurchaseOrders')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -421,6 +423,9 @@ export const PurchaseOrderSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

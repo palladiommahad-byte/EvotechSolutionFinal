@@ -56,12 +56,13 @@ export const RoleBasedRoute = ({ children, allowedRoles, allowedPaths }: RoleBas
   }
 
   // Check role-based permissions for the current path.
-  // Sales and purchases sub-pages (/sales/factures, /purchases/bons-commande...)
-  // use the permission of their module (/sales, /purchases).
+  // Sales, purchases and settings sub-pages (/sales/factures, /settings/entreprise...)
+  // use the permission of their module (/sales, /purchases, /settings).
   const userAllowedPaths = rolePermissions[user.role] || [];
   const permissionPath =
     location.pathname.startsWith('/sales/') ? '/sales'
     : location.pathname.startsWith('/purchases/') ? '/purchases'
+    : location.pathname.startsWith('/settings/') ? '/settings'
     : location.pathname;
   if (!userAllowedPaths.includes(permissionPath)) {
     // Redirect to dashboard if trying to access unauthorized page

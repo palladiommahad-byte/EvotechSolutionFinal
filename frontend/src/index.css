@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -23,9 +23,13 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
     
-    /* Primary - Navy Blue */
-    --primary: 222 47% 17%;
-    --primary-foreground: 210 40% 98%;
+    /* Primary - bright blue (the app's only accent colour) */
+    --primary: 224 76% 48%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Sidebar and login brand panel - same bright blue as the accent */
+    --nav: 224 76% 48%;
+    --nav-foreground: 0 0% 100%;
     
     /* Secondary - Light Navy */
     --secondary: 210 40% 96%;
@@ -56,29 +60,29 @@
     --info-foreground: 0 0% 100%;
     
     /* Borders and inputs */
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 222 47% 17%;
+    --border: 220 13% 91%;
+    --input: 220 13% 88%;
+    --ring: 224 76% 48%;
     
     --radius: 0.5rem;
     
     /* Sidebar - Light theme */
     --sidebar-background: 210 40% 98%;
     --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 222 47% 17%;
+    --sidebar-primary: 224 76% 48%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 210 40% 94%;
     --sidebar-accent-foreground: 222 47% 17%;
     --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 222 47% 17%;
+    --sidebar-ring: 224 76% 48%;
     
     /* Custom design tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(222 47% 17%) 0%, hsl(222 47% 25%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(224 76% 48%) 0%, hsl(221 83% 53%) 100%);
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
-    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
+    --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04);
   }
 }
 
@@ -101,7 +105,7 @@
   
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-feature-settings: 'kern' 1;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -110,7 +114,7 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     @apply font-semibold;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -154,15 +158,16 @@
 }
 
 @layer components {
+  /* Cards: white, 1px light border, 12px corners, almost flat */
   .card-elevated {
-    @apply bg-card border border-border rounded-lg;
+    @apply bg-card border border-border rounded-xl;
     box-shadow: var(--shadow-card);
     overflow: visible;
     min-width: 0;
   }
   
   .card-elevated:hover {
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-card);
   }
   
   /* Ensure numbers in all cards are visible */
@@ -175,7 +180,7 @@
   }
   
   .kpi-card {
-    @apply bg-card border border-border rounded-xl p-6;
+    @apply bg-card border border-border rounded-xl p-5;
     box-shadow: var(--shadow-card);
     transition: all 0.2s ease;
     overflow: visible;
@@ -184,8 +189,7 @@
   }
   
   .kpi-card:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
   }
 
   /* Stats cards (Sales / Purchases): the value never wraps mid-number.
@@ -199,8 +203,15 @@
   .stat-box {
     container-type: inline-size;
   }
+  /* KPI card (StatCard): white, light border, 12px corners, 20px padding */
+  .stat-card {
+    @apply bg-card border border-border rounded-xl px-5 pt-[18px] pb-4 min-w-0;
+    box-shadow: var(--shadow-card);
+  }
   .stat-value {
-    @apply font-heading font-bold text-2xl;
+    @apply font-heading font-semibold;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
@@ -208,7 +219,7 @@
     font-variant-numeric: tabular-nums;
   }
   .stat-value-money {
-    font-size: clamp(0.9rem, 12.5cqi, 1.5rem);
+    font-size: clamp(1rem, 12.5cqi, 1.75rem);
   }
   
   .sidebar-item {
@@ -272,20 +283,19 @@
     @apply text-primary-foreground font-medium shadow-sm hover:opacity-90 transition-opacity;
   }
   
-  /* Optimize form elements for Roboto */
+  /* Form elements use the UI font */
   input, textarea, select {
-    font-family: 'Roboto', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-feature-settings: 'kern' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   
   button {
-    font-family: 'Roboto', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-feature-settings: 'kern' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: 0.01em;
   }
   
   /* Improve table text readability */

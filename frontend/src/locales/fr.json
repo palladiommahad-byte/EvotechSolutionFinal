@@ -74,6 +74,15 @@
     "attachment": "Pièce jointe"
   },
   "unit": {
+    "kg": "kg",
+    "liter": "Litre",
+    "box": "Carton",
+    "pack": "Paquet",
+    "meter": "Mètre",
+    "square meter": "m²",
+    "cubic meter": "m³",
+    "ton": "Tonne",
+    "gram": "Gramme",
     "piece": "Pièce",
     "pièce": "Pièce",
     "mb": "Mo"
@@ -137,6 +146,13 @@
     }
   },
   "nav": {
+    "settingsSection": {
+      "company": "Entreprise & entrepôts",
+      "pdf-design": "Documents PDF",
+      "users": "Utilisateurs & profil",
+      "database": "Sauvegardes",
+      "notifications": "Notifications"
+    },
     "sectionStock": "Stock",
     "sectionCommercial": "Commercial",
     "sectionFinance": "Finance",
@@ -253,6 +269,10 @@
     "Dec": "Déc"
   },
   "status": {
+    "critical": "Critique",
+    "medium": "Moyen",
+    "good": "Bon",
+    "available": "disponible",
     "draft": "Brouillon",
     "pending": "En attente",
     "paid": "Payé",
@@ -283,6 +303,8 @@
     "confirmed": "Confirmé"
   },
   "documents": {
+    "paid": "Payées",
+    "unpaid": "Impayées",
     "invoice": "Facture",
     "duplicateInvoiceFromBL": "Une facture ({{documentId}}) existe déjà pour ce Bon de Livraison.",
     "estimate": "Devis",
@@ -594,6 +616,8 @@
     }
   },
   "inventory": {
+    "allWarehouses": "Tous les entrepôts",
+    "viewAllLocations": "Voir tous les sites",
     "title": "Tous les articles",
     "addProduct": "Ajouter un produit",
     "editProduct": "Modifier le produit",
@@ -651,6 +675,7 @@
     "warehouseAllocationHelp": "Répartissez le stock entre les différents entrepôts. Le stock total sera calculé automatiquement."
   },
   "sales": {
+    "totalInvoiceAmount": "Montant total des factures",
     "title": "Ventes",
     "description": "Gérer les bons de livraison, factures, devis, avoirs et relevés",
     "totalRevenue": "Revenus totaux",
@@ -1006,5 +1031,24 @@
         "purchaseInvoiceStats": "Statistiques Factures Fournisseurs"
       }
     }
+  },
+  "salesArchive": {
+    "tab": "Archives",
+    "supplier": "Fournisseur",
+    "explanation": "Documents terminés de cette page (payés, livrés, acceptés, annulés…) qui n'ont pas été créés ni modifiés depuis {{days}} jours. Les factures impayées ne sont jamais archivées. Modifier un document le remet dans la liste. Les statistiques et relevés comptent toujours ces documents.",
+    "search": "Rechercher par n° ou client…",
+    "allTypes": "Tous les types",
+    "type": "Type",
+    "number": "N°",
+    "client": "Client",
+    "date": "Date",
+    "lastActivity": "Dernière modification",
+    "total": "Total (TTC)",
+    "status": "Statut",
+    "actions": "Actions",
+    "empty": "Aucun document archivé : rien n’a été terminé il y a plus de {{days}} jours.",
+    "view": "Voir",
+    "edit": "Modifier (le remet dans sa page)",
+    "print": "Imprimer"
   }
 }

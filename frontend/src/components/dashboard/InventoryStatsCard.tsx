@@ -1,12 +1,14 @@
 import { Package, TrendingUp, AlertTriangle, Box } from 'lucide-react';
 import { formatMAD } from '@/lib/moroccan-utils';
 import { useProducts } from '@/contexts/ProductsContext';
+import { useWarehouse } from '@/contexts/WarehouseContext';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export const InventoryStatsCard = () => {
   const { t } = useTranslation();
   const { products, isLoading } = useProducts();
+  const { warehouseInfo, isAllWarehouses } = useWarehouse();
 
   // Calculate inventory stats from real product data
   const inventoryStats = useMemo(() => {
@@ -47,12 +49,14 @@ export const InventoryStatsCard = () => {
     : '0';
 
   return (
-    <div className="card-elevated p-6 animate-slide-up">
+    <div className="card-elevated p-5 animate-slide-up">
       <div className="mb-6">
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1 min-w-0">
             <h3 className="text-lg font-heading font-semibold text-foreground mb-1">{t('dashboard.inventoryStats')}</h3>
-            <p className="text-sm text-muted-foreground">{t('dashboard.atWarehouse')}</p>
+            <p className="text-sm text-muted-foreground">
+              {isAllWarehouses ? t('dashboard.acrossAllWarehouses') : `${t('dashboard.atWarehouse')} ${warehouseInfo?.name ?? ''}`}
+            </p>
           </div>
           <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0 ml-4">
             <Box className="w-5 h-5 text-primary" />

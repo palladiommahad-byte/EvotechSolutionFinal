@@ -22,14 +22,6 @@ DAILY_BACKUP_CRON=0 2 * * *
 
 The automatic backup needs Docker Desktop and the application to be running at its scheduled time. Keep the `backups` folder on a separate drive or cloud location as well, since a backup on the same computer cannot protect against disk loss.
 
-## Google Drive cloud copy
-
-An administrator or manager can connect a Google account from **Settings > Database > Connect Google Drive**. Once connected, every new regular database backup is stored locally first and then uploaded to that account's `EvoTech Backups` folder. A cloud upload failure never deletes or invalidates the local backup.
-
-Before the first connection, create a **Web application** OAuth client in Google Cloud, enable the Google Drive API, and add the callback URL shown in **Settings > Database** as an authorized redirect URI. Paste the client ID, client secret, callback URL, and application URL directly into that page, then click **Save Google Drive setup** and **Connect Google Drive**.
-
-For a deployed domain, use that domain instead of localhost for both URLs and register the exact callback URL in Google Cloud. The app requests only the `drive.file` scope and encrypts both the saved client secret and Google refresh token before writing them to the database.
-
 No command-line command or backup-file selection is required. Only administrators and managers can use these actions. The `backups` folder should still be copied to a separate disk or cloud location to protect against disk loss.
 
 ## Where backups are saved

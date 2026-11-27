@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Building2, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,6 +9,7 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { toast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_LOGO, DEFAULT_BRAND_NAME } from '@/lib/brand';
 
 export const Login = () => {
   const { t } = useTranslation();
@@ -86,16 +87,16 @@ export const Login = () => {
   return (
     <div className="min-h-screen bg-section flex">
       {/* Left Panel - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary p-12 flex-col justify-between relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-nav p-12 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-primary-foreground rounded-full -translate-x-1/2 -translate-y-1/2" />
-          <div className="absolute bottom-0 right-0 w-64 h-64 bg-primary-foreground rounded-full translate-x-1/2 translate-y-1/2" />
+          <div className="absolute top-0 left-0 w-96 h-96 bg-nav-foreground rounded-full -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute bottom-0 right-0 w-64 h-64 bg-nav-foreground rounded-full translate-x-1/2 translate-y-1/2" />
         </div>
 
         <div className="relative z-10">
           <div className="flex items-center gap-3">
             {companyInfo.logo ? (
-              <div className="w-16 h-16 rounded-xl bg-primary-foreground/10 flex items-center justify-center overflow-hidden border border-primary-foreground/20">
+              <div className="w-16 h-16 rounded-xl bg-nav-foreground/10 flex items-center justify-center overflow-hidden border border-nav-foreground/20">
                 <img
                   src={companyInfo.logo}
                   alt={companyInfo.name}
@@ -103,18 +104,20 @@ export const Login = () => {
                 />
               </div>
             ) : (
-              <div className="w-12 h-12 rounded-xl bg-primary-foreground/20 flex items-center justify-center">
-                <Building2 className="w-7 h-7 text-primary-foreground" />
+              <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
+                <img src={DEFAULT_LOGO} alt={DEFAULT_BRAND_NAME} className="h-10 w-auto" />
               </div>
             )}
-            <div>
-              <span className="text-2xl font-heading font-bold text-primary-foreground">{displayName}</span>
-            </div>
+            {companyInfo.logo && (
+              <div>
+                <span className="text-2xl font-heading font-bold text-nav-foreground">{displayName}</span>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="relative z-10">
-          <h1 className="text-4xl font-heading font-bold text-primary-foreground mb-4">
+          <h1 className="text-4xl font-heading font-bold text-nav-foreground mb-4">
             {t('auth.inventoryMadeForMorocco').split('\n').map((line, i, arr) => (
               <span key={i}>
                 {line}
@@ -122,14 +125,14 @@ export const Login = () => {
               </span>
             ))}
           </h1>
-          <p className="text-lg text-primary-foreground/80 max-w-md whitespace-pre-line">
+          <p className="text-lg text-nav-foreground/80 max-w-md whitespace-pre-line">
             {t('auth.manageInventoryDescription')}
           </p>
         </div>
 
         <div className="relative z-10">
-          <p className="text-sm text-primary-foreground/60">
-            © {new Date().getFullYear()} {displayName}. {t('auth.allRightsReserved')}
+          <p className="text-sm text-nav-foreground/60">
+            © {new Date().getFullYear()} {companyInfo.logo ? displayName : DEFAULT_BRAND_NAME}. {t('auth.allRightsReserved')}
           </p>
         </div>
       </div>
@@ -148,13 +151,13 @@ export const Login = () => {
                 />
               </div>
             ) : (
-              <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-                <Building2 className="w-6 h-6 text-primary-foreground" />
+              <img src={DEFAULT_LOGO} alt={DEFAULT_BRAND_NAME} className="h-9 w-auto" />
+            )}
+            {companyInfo.logo && (
+              <div>
+                <span className="text-xl font-heading font-bold text-foreground">{displayName}</span>
               </div>
             )}
-            <div>
-              <span className="text-xl font-heading font-bold text-foreground">{displayName}</span>
-            </div>
           </div>
 
           <div className="card-elevated p-8">

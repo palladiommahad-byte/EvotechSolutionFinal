@@ -20,6 +20,7 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { useWarehouse } from '@/contexts/WarehouseContext';
 import { usePurchases } from '@/contexts/PurchasesContext';
 import { usePurchasesPage } from './PurchasesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Bon de livraison (supplier delivery notes): create form + list.
@@ -59,6 +60,7 @@ export const PurchaseDeliveryNoteSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allDeliveryNotes')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -591,6 +593,9 @@ export const PurchaseDeliveryNoteSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

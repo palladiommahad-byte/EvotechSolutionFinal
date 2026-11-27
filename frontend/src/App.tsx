@@ -24,6 +24,7 @@ import { Settings } from "./pages/Settings";
 import { Login } from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import { salesDocPath, salesDocTypeFromSlug, SALES_DOC_SLUGS, SalesDocType, DEFAULT_SALES_DOC_TYPE } from "@/lib/sales-routes";
+import { settingsPath } from "@/lib/settings-routes";
 import { purchaseDocPath, purchaseDocTypeFromSlug, PURCHASE_DOC_SLUGS, PurchaseDocType, DEFAULT_PURCHASE_DOC_TYPE } from "@/lib/purchase-routes";
 
 // /sales has no page of its own: send it to a document type. Older links
@@ -41,6 +42,9 @@ const SalesTypeGuard = ({ children }: { children: React.ReactNode }) => {
   if (!salesDocTypeFromSlug(docType)) return <Navigate to={salesDocPath(DEFAULT_SALES_DOC_TYPE)} replace />;
   return <>{children}</>;
 };
+
+// /settings has no page of its own: go to the first section.
+const SettingsIndexRedirect = () => <Navigate to={settingsPath("company")} replace />;
 
 // Same for purchases: /purchases goes to a document type (honouring ?tab=),
 // unknown /purchases/<slug> falls back to the default type.
@@ -168,7 +172,8 @@ const App = () => (
                                           <Route path="/stock-tracking" element={<RoleBasedRoute><StockTracking /></RoleBasedRoute>} />
                                           <Route path="/tax-reports" element={<RoleBasedRoute><TaxReports /></RoleBasedRoute>} />
                                           <Route path="/treasury" element={<RoleBasedRoute><Treasury /></RoleBasedRoute>} />
-                                          <Route path="/settings" element={<RoleBasedRoute><Settings /></RoleBasedRoute>} />
+                                          <Route path="/settings" element={<RoleBasedRoute><SettingsIndexRedirect /></RoleBasedRoute>} />
+                                          <Route path="/settings/:section" element={<RoleBasedRoute><Settings /></RoleBasedRoute>} />
                                           <Route path="/rh" element={<RoleBasedRoute><RHDashboard /></RoleBasedRoute>} />
                                           <Route path="/rh/employes" element={<RoleBasedRoute><EmployeeList /></RoleBasedRoute>} />
                                           <Route path="/rh/employes/nouveau" element={<RoleBasedRoute><EmployeeForm /></RoleBasedRoute>} />

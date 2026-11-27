@@ -17,10 +17,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { useRH } from '@/contexts/RHContext';
 import { LeaveType } from '@/services/rh.service';
 import { useToast } from '@/hooks/use-toast';
+import { StatCard } from '@/components/ui/StatCard';
 
 const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString('fr-MA') : '—';
 
-const AVATAR_COLORS = ['bg-blue-500','bg-violet-500','bg-emerald-500','bg-orange-500','bg-pink-500','bg-teal-500','bg-indigo-500'];
+// Avatars use the app's single accent colour
+const AVATAR_COLORS = ['bg-primary'];
 const avatarColor = (name: string) => AVATAR_COLORS[(name || ' ').charCodeAt(0) % AVATAR_COLORS.length];
 const initials   = (name: string) => (name || '').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 
@@ -91,13 +93,7 @@ export const LeaveManagement: React.FC = () => {
           { label: 'Approuvés',  value: leaves.filter(l => l.status === 'approuvé').length, color: 'text-emerald-700', bg: 'bg-emerald-50', icon: CheckCircle },
           { label: 'Refusés',   value: leaves.filter(l => l.status === 'refusé').length,   color: 'text-red-700',     bg: 'bg-red-50',     icon: XCircle },
         ].map(({ label, value, color, bg, icon: Icon }) => (
-          <div key={label} className={`rounded-xl p-3 ${bg} flex items-center gap-3`}>
-            <Icon className={`w-5 h-5 ${color} flex-shrink-0`} />
-            <div>
-              <p className={`text-xl font-bold ${color}`}>{value}</p>
-              <p className="text-xs text-muted-foreground">{label}</p>
-            </div>
-          </div>
+          <StatCard key={label} label={label} value={value} />
         ))}
       </div>
 
@@ -122,7 +118,7 @@ export const LeaveManagement: React.FC = () => {
             <div className="space-y-3">
               {pending.map(l => (
                 <div key={l.id}
-                  className="flex items-center justify-between p-4 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-transparent">
+                  className="flex items-center justify-between p-4 rounded-xl border border-border bg-card">
                   <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 ${avatarColor(l.full_name || '')}`}>
                       {initials(l.full_name || '')}

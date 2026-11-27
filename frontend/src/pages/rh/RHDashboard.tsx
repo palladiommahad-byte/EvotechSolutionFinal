@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { rhService } from '@/services/rh.service';
+import { StatCard } from '@/components/ui/StatCard';
 
 const fmt = (n: number) => n.toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
@@ -23,7 +24,8 @@ const statusConfig: Record<string, { label: string; color: string; bg: string }>
 const initials = (name: string) =>
   (name || '').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 
-const AVATAR_COLORS = ['bg-blue-500','bg-violet-500','bg-emerald-500','bg-orange-500','bg-pink-500','bg-teal-500','bg-indigo-500'];
+// Avatars use the app's single accent colour
+const AVATAR_COLORS = ['bg-primary'];
 const avatarColor = (name: string) => AVATAR_COLORS[(name || ' ').charCodeAt(0) % AVATAR_COLORS.length];
 
 export const RHDashboard: React.FC = () => {
@@ -54,7 +56,6 @@ export const RHDashboard: React.FC = () => {
       title: 'Employés actifs',
       value: activeEmployees,
       icon: Users,
-      iconBg: 'bg-blue-100', iconColor: 'text-blue-600', border: 'border-l-blue-500',
       sub: `${employees.filter(e => e.contract_type === 'CDI').length} CDI · ${employees.filter(e => e.contract_type === 'CDD').length} CDD`,
       href: '/rh/employes',
     },
@@ -62,7 +63,6 @@ export const RHDashboard: React.FC = () => {
       title: 'Masse salariale',
       value: fmt(masseSalariale), unit: 'MAD',
       icon: Wallet,
-      iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', border: 'border-l-emerald-500',
       sub: `${months[now.getMonth()]} ${thisYear}`,
       href: '/rh/paie',
     },
@@ -70,7 +70,6 @@ export const RHDashboard: React.FC = () => {
       title: 'Congés en attente',
       value: pendingLeaves,
       icon: Clock,
-      iconBg: 'bg-amber-100', iconColor: 'text-amber-600', border: 'border-l-amber-500',
       sub: `${leaves.filter(l => l.status === 'approuvé').length} approuvé(s)`,
       href: '/rh/conges',
     },
@@ -78,16 +77,15 @@ export const RHDashboard: React.FC = () => {
       title: 'CDD expirant',
       value: expiringCDD,
       icon: AlertTriangle,
-      iconBg: 'bg-red-100', iconColor: 'text-red-600', border: 'border-l-red-500',
       sub: 'Dans les 30 jours',
       href: '/rh/employes',
     },
   ];
 
   const quickLinks = [
-    { label: 'Registre du personnel', desc: 'Document légal — tous employés', href: '/rh/registre',      icon: Users,     bg: 'bg-blue-50',   color: 'text-blue-600'   },
-    { label: 'Livre de paie',         desc: 'Fiches validées par mois',        href: '/rh/livre-de-paie', icon: TrendingUp, bg: 'bg-emerald-50', color: 'text-emerald-600'},
-    { label: 'Attestations',          desc: 'Travail, salaire, congé',          href: '/rh/attestations',  icon: Award,      bg: 'bg-violet-50',  color: 'text-violet-600' },
+    { label: 'Registre du personnel', desc: 'Document légal — tous employés', href: '/rh/registre',      icon: Users,     bg: 'bg-primary/10', color: 'text-primary' },
+    { label: 'Livre de paie',         desc: 'Fiches validées par mois',        href: '/rh/livre-de-paie', icon: TrendingUp, bg: 'bg-primary/10', color: 'text-primary' },
+    { label: 'Attestations',          desc: 'Travail, salaire, congé',          href: '/rh/attestations',  icon: Award,      bg: 'bg-primary/10', color: 'text-primary' },
   ];
 
   return (
@@ -109,26 +107,17 @@ export const RHDashboard: React.FC = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map(({ title, value, unit, icon: Icon, iconBg, iconColor, border, sub, href }) => (
-          <Card key={title}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {kpis.map(({ title, value, unit, sub, href }) => (
+          <StatCard
+            key={title}
+            label={title}
+            value={unit ? `${value} ${unit}` : value}
+            money={!!unit}
+            delta={sub}
+            deltaTone="neutral"
             onClick={() => navigate(href)}
-            className={`cursor-pointer hover:shadow-md transition-all duration-200 border-l-4 ${border} group`}>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between mb-4">
-                <div className={`p-2.5 rounded-xl ${iconBg} transition-transform group-hover:scale-110`}>
-                  <Icon className={`w-5 h-5 ${iconColor}`} />
-                </div>
-                <ArrowRight className="w-4 h-4 text-muted-foreground/30 mt-1 group-hover:text-muted-foreground transition-colors" />
-              </div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{title}</p>
-              <p className="text-2xl font-bold mt-1 tracking-tight">
-                {value}
-                {unit && <span className="text-sm font-normal text-muted-foreground ml-1">{unit}</span>}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1.5">{sub}</p>
-            </CardContent>
-          </Card>
+          />
         ))}
       </div>
 

@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, TrendingUp, FileText, Download, Users, Package, Receipt, FileCheck, Trash2, FileX, Edit, Check, FileSpreadsheet, ChevronDown, Printer, Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
+import { StatCard, percentDelta } from '@/components/ui/StatCard';
+import { isArchived } from '@/lib/sales-archive';
 import { SalesDocType, salesDocPath, salesDocTypeFromSlug, DEFAULT_SALES_DOC_TYPE } from '@/lib/sales-routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1091,6 +1093,7 @@ export const Sales = () => {
   // action), reset per-type state the same way switching tabs used to.
   useEffect(() => {
     setDocumentType(activeTab);
+    setStatusFilter('all');
     setSelectedDocuments(new Set()); // Clear selection when switching type
     setFormTaxEnabled(true); // Reset tax toggle to ON (default) when switching type
   }, [activeTab]);
@@ -1614,10 +1617,19 @@ export const Sales = () => {
   };
 
   const filteredDocuments = getCurrentDocuments().filter(doc => {
+    // Finished documents older than 60 days move to this page's "Archives" tab
+    if (isArchived(doc)) return false;
     const matchesSearch = doc.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.id.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || doc.status === statusFilter;
     return matchesSearch && matchesStatus;
+  });
+
+  // This page's archived documents (finished, not created/edited for 60 days), for its "Archives" tab
+  const archivedDocuments = getCurrentDocuments().filter(doc => {
+    if (!isArchived(doc)) return false;
+    const q = searchQuery.toLowerCase();
+    return doc.client.toLowerCase().includes(q) || doc.id.toLowerCase().includes(q);
   });
 
   const toggleSelectAll = () => {
@@ -1773,6 +1785,27 @@ export const Sales = () => {
     }, {} as Record<string, { total: number; paid: number; unpaid: number; count: number; paidCount: number; unpaidCount: number }>),
   };
 
+  // Stat cards: this month vs last month, and 6-month trends
+  const salesStats = useMemo(() => {
+    const amount = (o: SalesDocument) => (typeof o.total === 'number' ? o.total : parseFloat(String(o.total)) || 0);
+    const monthKey = (date: string) => String(date).slice(0, 7);
+    const now = new Date();
+    const keys = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    });
+    const revenueTrend = keys.map(k => invoices.filter(i => monthKey(i.date) === k).reduce((sum, i) => sum + amount(i), 0));
+    const invoiceCountTrend = keys.map(k => invoices.filter(i => monthKey(i.date) === k).length);
+    return {
+      revenueTrend,
+      invoiceCountTrend,
+      revenueThisMonth: revenueTrend[5],
+      revenueLastMonth: revenueTrend[4],
+      invoicesThisMonth: invoiceCountTrend[5],
+      unpaidCount: invoicesForStats.filter(o => o.status !== 'paid' && o.status !== 'cancelled').length,
+    };
+  }, [invoices, invoicesForStats]);
+
   // Shared with the per-type sections in ./sales/ (see SalesPageContext)
   const salesPageContext: SalesPageContextValue = {
     items, addItem, removeItem, updateItem, handleProductSelect,
@@ -1780,7 +1813,7 @@ export const Sales = () => {
     formWarehouse, setFormWarehouse, formTaxEnabled, setFormTaxEnabled,
     isManualId, setIsManualId, manualDocumentId, setManualDocumentId,
     renderSummaryTotals, handleCreateDocument, handlePreviewPDF,
-    filteredDocuments, searchQuery, setSearchQuery, statusFilter, setStatusFilter,
+    filteredDocuments, archivedDocuments, searchQuery, setSearchQuery, statusFilter, setStatusFilter,
     selectedDocuments, toggleDocumentSelection, toggleSelectAll, renderStatusSelect,
     highlightedDocId, formatDocumentId, getClientDisplayName, findLinkedDocument, handleSwitchView,
     handleViewDocument, handleEditDocument, handleDeleteDocument, handleDownloadPDF, handlePrintPDF,
@@ -1868,111 +1901,64 @@ export const Sales = () => {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {/* Card 1 — Monthly Revenue (emerald) */}
-        <div className="relative rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-emerald-200/70 dark:hover:border-emerald-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-emerald-500 rounded-l-xl" />
-          <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/[0.15] transition-colors shrink-0">
-              <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value stat-value-money text-foreground">
-                {formatMADFull(
-                  [...invoices]
-                    .filter(inv => {
-                      const invDate = new Date(inv.date);
-                      const now = new Date();
-                      return invDate.getMonth() === now.getMonth() && invDate.getFullYear() === now.getFullYear();
-                    })
-                    .reduce((sum, o) => {
-                      const amount = typeof o.total === 'number' ? o.total : parseFloat(String(o.total)) || 0;
-                      return sum + amount;
-                    }, 0)
-                )}
-              </p>
-              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1" title={t('sales.monthlyRevenue')}>{t('sales.monthlyRevenue')}</p>
-            </div>
-          </div>
+        {/* Monthly revenue (hover: breakdown by city) */}
+        <div className="relative group">
+          <StatCard
+            label={t('sales.monthlyRevenue')}
+            value={formatMADFull(salesStats.revenueThisMonth)}
+            money
+            {...percentDelta(salesStats.revenueThisMonth, salesStats.revenueLastMonth)}
+            trend={salesStats.revenueTrend}
+          />
+        {/* Warehouse Breakdown Tooltip/Dropdown */}
+        <div className="absolute top-full left-0 mt-2 w-64 bg-popover text-popover-foreground rounded-lg shadow-lg border border-border p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+          <p className="text-xs font-semibold mb-2 pb-1 border-b border-border">Répartition par Ville</p>
+          <div className="space-y-1">
+            {Object.entries(
+              [...invoices]
+                .filter(inv => {
+                  const invDate = new Date(inv.date);
+                  const now = new Date();
+                  return invDate.getMonth() === now.getMonth() && invDate.getFullYear() === now.getFullYear();
+                })
+                .reduce((acc, inv) => {
+                  // Get city from client data or fallback to 'Unknown'
+                  const city = inv.clientData?.city ||
+                    (clients.find(c => c.id === inv.client)?.city) ||
+                    'Autre';
+                  // Normalize city name matching warehouse logic if possible
+                  const normalizedCity = city.trim();
 
-          {/* Warehouse Breakdown Tooltip/Dropdown */}
-          <div className="absolute top-full left-0 mt-2 w-64 bg-popover text-popover-foreground rounded-lg shadow-lg border border-border p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-            <p className="text-xs font-semibold mb-2 pb-1 border-b border-border">Répartition par Ville</p>
-            <div className="space-y-1">
-              {Object.entries(
-                [...invoices]
-                  .filter(inv => {
-                    const invDate = new Date(inv.date);
-                    const now = new Date();
-                    return invDate.getMonth() === now.getMonth() && invDate.getFullYear() === now.getFullYear();
-                  })
-                  .reduce((acc, inv) => {
-                    // Get city from client data or fallback to 'Unknown'
-                    const city = inv.clientData?.city ||
-                      (clients.find(c => c.id === inv.client)?.city) ||
-                      'Autre';
-                    // Normalize city name matching warehouse logic if possible
-                    const normalizedCity = city.trim();
-
-                    acc[normalizedCity] = (acc[normalizedCity] || 0) + (Number(inv.total) || 0);
-                    return acc;
-                  }, {} as Record<string, number>)
-              ).map(([city, amount]) => (
-                <div key={city} className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">{city}</span>
-                  <span className="font-mono font-medium">{formatMADFull(amount)}</span>
-                </div>
-              ))}
-            </div>
+                  acc[normalizedCity] = (acc[normalizedCity] || 0) + (Number(inv.total) || 0);
+                  return acc;
+                }, {} as Record<string, number>)
+            ).map(([city, amount]) => (
+              <div key={city} className="flex justify-between text-xs">
+                <span className="text-muted-foreground">{city}</span>
+                <span className="font-mono font-medium">{formatMADFull(amount)}</span>
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* Card 2 — Invoice Count (blue) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-200/70 dark:hover:border-blue-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-blue-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-blue-500/10 group-hover:bg-blue-500/[0.15] transition-colors shrink-0">
-              <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value text-foreground">{invoices.length}</p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('documents.invoice')}>{t('documents.invoice')}</p>
-            </div>
-          </div>
         </div>
-
-        {/* Card 3 — Pending Revenue (amber) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-amber-200/70 dark:hover:border-amber-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-amber-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/[0.15] transition-colors shrink-0">
-              <TrendingUp className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value stat-value-money text-foreground">{formatMADFull(pendingRevenue)}</p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('sales.pendingRevenue')}>{t('sales.pendingRevenue')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4 — Active Clients (violet) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-violet-200/70 dark:hover:border-violet-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-violet-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-violet-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-violet-500/10 group-hover:bg-violet-500/[0.15] transition-colors shrink-0">
-              <Users className="w-5 h-5 text-violet-600 dark:text-violet-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value text-foreground">
-                {new Set([...invoices, ...deliveryNotes, ...estimates].map(o => o.client)).size}
-              </p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('sales.activeClients')}>{t('sales.activeClients')}</p>
-            </div>
-          </div>
-        </div>
+        <StatCard
+          label={t('documents.invoice')}
+          value={invoices.length}
+          delta={salesStats.invoicesThisMonth > 0 ? `+${salesStats.invoicesThisMonth}` : undefined}
+          deltaTone="positive"
+          trend={salesStats.invoiceCountTrend}
+        />
+        <StatCard
+          label={t('sales.pendingRevenue')}
+          value={formatMADFull(pendingRevenue)}
+          money
+          delta={`${salesStats.unpaidCount} ${t('documents.invoices')}`}
+          deltaTone={salesStats.unpaidCount > 0 ? 'negative' : 'neutral'}
+        />
+        <StatCard
+          label={t('sales.activeClients')}
+          value={new Set([...invoices, ...deliveryNotes, ...estimates].map(o => o.client)).size}
+        />
       </div>
 
       {/* Document type is chosen from the "Ventes" group in the sidebar (one URL per type) */}

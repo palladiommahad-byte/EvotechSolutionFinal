@@ -17,6 +17,7 @@ import { useContacts } from '@/contexts/ContactsContext';
 import { useProducts } from '@/contexts/ProductsContext';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useSalesPage } from './SalesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Devis (estimates): create form + list. Moved out of Sales.tsx so it is only
@@ -56,6 +57,7 @@ export const EstimateSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allEstimates')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -439,6 +441,9 @@ export const EstimateSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

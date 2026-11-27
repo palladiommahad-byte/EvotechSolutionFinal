@@ -18,6 +18,7 @@ import { useProducts } from '@/contexts/ProductsContext';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useWarehouse } from '@/contexts/WarehouseContext';
 import { useSalesPage } from './SalesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Divers: create form + list. Moved out of Sales.tsx so it is only
@@ -60,6 +61,7 @@ export const DiversSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allDivers')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -477,6 +479,9 @@ export const DiversSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

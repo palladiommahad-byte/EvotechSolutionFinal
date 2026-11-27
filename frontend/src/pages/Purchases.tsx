@@ -3,6 +3,8 @@ import { Plus, ShoppingCart, FileText, Download, Package, Receipt, FileCheck, Tr
 import { exportStyledExcel } from '@/lib/styled-export';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { StatCard } from '@/components/ui/StatCard';
+import { isPurchaseArchived } from '@/lib/sales-archive';
 import { PurchaseDocType, purchaseDocTypeFromSlug, DEFAULT_PURCHASE_DOC_TYPE } from '@/lib/purchase-routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1485,10 +1487,19 @@ export const Purchases = () => {
   };
 
   const filteredDocuments = getAllDocuments().filter(doc => {
+    // Finished documents older than 60 days move to this page's "Archives" tab
+    if (isPurchaseArchived(doc)) return false;
     const matchesSearch = doc.supplier.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.id.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || doc.status === statusFilter;
     return matchesSearch && matchesStatus;
+  });
+
+  // This page's archived documents (finished, not created/edited for 60 days), for its "Archives" tab
+  const archivedDocuments = getAllDocuments().filter(doc => {
+    if (!isPurchaseArchived(doc)) return false;
+    const q = searchQuery.toLowerCase();
+    return doc.supplier.toLowerCase().includes(q) || doc.id.toLowerCase().includes(q);
   });
 
   const toggleSelectAll = () => {
@@ -1551,8 +1562,22 @@ export const Purchases = () => {
     }, {} as Record<string, { total: number; paid: number; unpaid: number; count: number; paidCount: number; unpaidCount: number }>),
   };
 
+  // Stat cards: purchase orders over the last 6 months
+  const purchaseStats = useMemo(() => {
+    const now = new Date();
+    const keys = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    });
+    const inMonth = (k: string) => purchaseOrders.filter(o => String(o.date).slice(0, 7) === k);
+    const orderCountTrend = keys.map(k => inMonth(k).length);
+    const orderValueTrend = keys.map(k => inMonth(k).reduce((sum, o) => sum + (Number(o.total) || 0), 0));
+    return { orderCountTrend, orderValueTrend, ordersThisMonth: orderCountTrend[5] };
+  }, [purchaseOrders]);
+
   // Shared with the per-type sections in ./purchases/ (see PurchasesPageContext)
   const purchasesPageContext: PurchasesPageContextValue = {
+    archivedDocuments,
     items, addItem, removeItem, updateItem, handleProductSelect, formSupplier, setFormSupplier, formDate,
     setFormDate, formDueDate, setFormDueDate, formNote, setFormNote, formWarehouse, setFormWarehouse, formPaymentMethod,
     setFormPaymentMethod, formBankAccount, setFormBankAccount, formCheckNumber, setFormCheckNumber, formReferenceBC, setFormReferenceBC, bcSearchOpen,
@@ -1588,69 +1613,27 @@ export const Purchases = () => {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {/* Card 1 — Purchase Orders (sky) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-sky-200/70 dark:hover:border-sky-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-sky-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-sky-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-sky-500/10 group-hover:bg-sky-500/[0.15] transition-colors shrink-0">
-              <ShoppingCart className="w-5 h-5 text-sky-600 dark:text-sky-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value text-foreground">{purchaseOrders.length}</p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('documents.purchaseOrder')}>{t('documents.purchaseOrder')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 2 — Pending Orders (amber) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-amber-200/70 dark:hover:border-amber-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-amber-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/[0.15] transition-colors shrink-0">
-              <Package className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value text-foreground">
-                {purchaseOrders.filter(o => o.status === 'pending').length}
-              </p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('status.pending')}>{t('status.pending')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3 — Delivery Notes (indigo) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-indigo-200/70 dark:hover:border-indigo-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-indigo-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-indigo-500/10 group-hover:bg-indigo-500/[0.15] transition-colors shrink-0">
-              <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value text-foreground">
-                {deliveryNotes.length}
-              </p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('documents.allDeliveryNotes')}>{t('documents.allDeliveryNotes')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4 — Pending Value (emerald) */}
-        <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:border-emerald-200/70 dark:hover:border-emerald-800/40 group">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-emerald-500 rounded-l-xl" />
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] to-transparent pointer-events-none" />
-          <div className="flex items-center gap-3 pl-2">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/[0.15] transition-colors shrink-0">
-              <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <div className="stat-text">
-              <p className="stat-value stat-value-money text-foreground">{formatMADFull(totalPending)}</p>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 leading-snug mt-0.5" title={t('purchases.pendingValue')}>{t('purchases.pendingValue')}</p>
-            </div>
-          </div>
-        </div>
+        <StatCard
+          label={t('documents.purchaseOrder')}
+          value={purchaseOrders.length}
+          delta={purchaseStats.ordersThisMonth > 0 ? `+${purchaseStats.ordersThisMonth}` : undefined}
+          deltaTone="positive"
+          trend={purchaseStats.orderCountTrend}
+        />
+        <StatCard
+          label={t('status.pending')}
+          value={purchaseOrders.filter(o => o.status === 'pending').length}
+        />
+        <StatCard
+          label={t('documents.allDeliveryNotes')}
+          value={deliveryNotes.length}
+        />
+        <StatCard
+          label={t('purchases.pendingValue')}
+          value={formatMADFull(totalPending)}
+          money
+          trend={purchaseStats.orderValueTrend}
+        />
       </div>
 
       {/* Document type is chosen from the "Achats" group in the sidebar (one URL per type) */}

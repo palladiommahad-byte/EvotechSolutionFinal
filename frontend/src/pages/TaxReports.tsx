@@ -24,6 +24,7 @@ import { usePurchases } from '@/contexts/PurchasesContext';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts';
+import { StatCard } from '@/components/ui/StatCard';
 
 // Helper to filter documents by year and quarter
 const filterByPeriod = <T extends { date: string }>(
@@ -321,49 +322,35 @@ export const TaxReports = () => {
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="card-elevated p-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-muted-foreground">{t('taxReports.grossRevenue') || 'Revenus bruts'}</p>
-            <TrendingUp className="w-4 h-4 text-success" />
-          </div>
-          <p className="text-xl font-heading font-bold text-success">{formatMADFull(grossRevenue)}</p>
-          <p className="text-xs text-muted-foreground mt-1">{filteredSalesInvoices.length} factures</p>
-        </div>
-        <div className="card-elevated p-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-muted-foreground">{t('taxReports.totalExpenses') || 'Dépenses totales'}</p>
-            <TrendingDown className="w-4 h-4 text-destructive" />
-          </div>
-          <p className="text-xl font-heading font-bold text-destructive">{formatMADFull(expenses)}</p>
-          <p className="text-xs text-muted-foreground mt-1">{filteredPurchaseInvoices.length} achats</p>
-        </div>
-        <div className="card-elevated p-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-muted-foreground">{t('taxReports.netProfit') || 'Bénéfice net'}</p>
-            {netProfit >= 0
-              ? <TrendingUp className="w-4 h-4 text-primary" />
-              : <TrendingDown className="w-4 h-4 text-destructive" />}
-          </div>
-          <p className={`text-xl font-heading font-bold ${netProfit >= 0 ? 'text-primary' : 'text-destructive'}`}>
-            {netProfit < 0 && '-'}{formatMADFull(Math.abs(netProfit))}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {grossRevenue > 0 ? `${((netProfit / grossRevenue) * 100).toFixed(1)}% marge` : '—'}
-          </p>
-        </div>
-        <div className="card-elevated p-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-muted-foreground">{t('taxReports.vatDue') || 'TVA due'}</p>
-            <Minus className="w-4 h-4 text-muted-foreground" />
-          </div>
-          <p className={`text-xl font-heading font-bold ${vatDue >= 0 ? 'text-foreground' : 'text-success'}`}>
-            {vatDue >= 0 ? formatMADFull(vatDue) : `(${formatMADFull(Math.abs(vatDue))})`}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {vatDue >= 0 ? 'À payer à la DGI' : 'Crédit TVA récupérable'}
-          </p>
-        </div>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          label={t('taxReports.grossRevenue') || 'Revenus bruts'}
+          value={formatMADFull(grossRevenue)}
+          money
+          delta={`${filteredSalesInvoices.length} factures`}
+          deltaTone="neutral"
+        />
+        <StatCard
+          label={t('taxReports.totalExpenses') || 'Dépenses totales'}
+          value={formatMADFull(expenses)}
+          money
+          delta={`${filteredPurchaseInvoices.length} achats`}
+          deltaTone="neutral"
+        />
+        <StatCard
+          label={t('taxReports.netProfit') || 'Bénéfice net'}
+          value={`${netProfit < 0 ? '-' : ''}${formatMADFull(Math.abs(netProfit))}`}
+          money
+          delta={grossRevenue > 0 ? `${((netProfit / grossRevenue) * 100).toFixed(1)}% marge` : '—'}
+          deltaTone={netProfit > 0 ? 'positive' : netProfit < 0 ? 'negative' : 'neutral'}
+        />
+        <StatCard
+          label={t('taxReports.vatDue') || 'TVA due'}
+          value={vatDue >= 0 ? formatMADFull(vatDue) : `(${formatMADFull(Math.abs(vatDue))})`}
+          money
+          delta={vatDue >= 0 ? 'À payer à la DGI' : 'Crédit TVA récupérable'}
+          deltaTone={vatDue >= 0 ? 'neutral' : 'positive'}
+        />
       </div>
 
       {/* VAT Section */}

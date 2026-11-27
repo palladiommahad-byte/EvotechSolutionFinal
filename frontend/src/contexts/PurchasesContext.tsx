@@ -71,6 +71,9 @@ export interface PurchaseDocument {
   delivery_note_id?: string; // Link to BL
   // Additional fields for internal use
   _internalId?: string; // database ID
+  /** When the document was created / last edited (used for the 60-day archive) */
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface PurchasesContextType {
@@ -131,6 +134,8 @@ const purchaseOrderToPurchaseDocument = (po: PurchaseOrderWithItems): PurchaseDo
   total: po.subtotal,
   status: mapPurchaseOrderStatusToUI(po.status),
   type: 'purchase_order',
+  createdAt: (po as { created_at?: string }).created_at,
+  updatedAt: (po as { updated_at?: string }).updated_at,
   note: po.note || undefined,
   _internalId: po.id,
 });
@@ -155,6 +160,8 @@ const purchaseInvoiceToPurchaseDocument = (pi: PurchaseInvoiceWithItems): Purcha
   subtotal: (pi as any).subtotal,
   status: mapPurchaseInvoiceStatusToUI(pi.status),
   type: 'invoice',
+  createdAt: (pi as { created_at?: string }).created_at,
+  updatedAt: (pi as { updated_at?: string }).updated_at,
   paymentMethod: pi.payment_method || undefined,
   amount_paid: (pi as any).amount_paid || 0,
   checkNumber: (pi as any).check_number || undefined,
@@ -188,6 +195,8 @@ const deliveryNoteToPurchaseDocument = (dn: DeliveryNoteWithItems): PurchaseDocu
   total: dn.subtotal,
   status: mapDeliveryNoteStatusToUI(dn.status),
   type: 'delivery_note',
+  createdAt: (dn as { created_at?: string }).created_at,
+  updatedAt: (dn as { updated_at?: string }).updated_at,
   note: dn.note || undefined,
   warehouseId: dn.warehouse_id || undefined,
   billing_status: (dn as any).billing_status || 'not_invoiced',

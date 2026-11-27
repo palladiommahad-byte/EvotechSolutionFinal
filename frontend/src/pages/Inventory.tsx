@@ -69,6 +69,7 @@ import { generateInventoryExcel } from '@/lib/excel-generator';
 import { generateInventoryCSV } from '@/lib/csv-generator';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/lib/api-client';
+import { StatCard } from '@/components/ui/StatCard';
 
 const productUnits = ['Piece', 'kg', 'Liter', 'Box', 'Pack', 'Meter', 'Square Meter', 'Cubic Meter', 'Ton', 'Gram'] as const;
 
@@ -575,51 +576,16 @@ export const Inventory = () => {
       {/* Statistics */}
       <div className="space-y-4">
         {/* KPI row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card-elevated p-5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-primary/10 flex-shrink-0">
-                <Package className="w-5 h-5 text-primary" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold text-foreground leading-none">{products.length}</p>
-                <p className="text-xs text-muted-foreground mt-1">Total articles</p>
-              </div>
-            </div>
-          </div>
-          <div className="card-elevated p-5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-emerald-500/10 flex-shrink-0">
-                <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-base font-bold text-foreground leading-none truncate">{formatMAD(totalInventoryValue)}</p>
-                <p className="text-xs text-muted-foreground mt-1">Valeur du stock</p>
-              </div>
-            </div>
-          </div>
-          <div className="card-elevated p-5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-emerald-500/10 flex-shrink-0">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-none">{inStockCount}</p>
-                <p className="text-xs text-muted-foreground mt-1">En stock</p>
-              </div>
-            </div>
-          </div>
-          <div className="card-elevated p-5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-amber-500/10 flex-shrink-0">
-                <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 leading-none">{alertCount}</p>
-                <p className="text-xs text-muted-foreground mt-1">En alerte</p>
-              </div>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <StatCard label="Total articles" value={products.length} />
+          <StatCard label="Valeur du stock" value={formatMAD(totalInventoryValue)} money />
+          <StatCard label="En stock" value={inStockCount} />
+          <StatCard
+            label="En alerte"
+            value={alertCount}
+            delta={alertCount > 0 ? 'À réapprovisionner' : 'Stock OK'}
+            deltaTone={alertCount > 0 ? 'negative' : 'positive'}
+          />
         </div>
 
         {/* Charts row */}
@@ -701,8 +667,8 @@ export const Inventory = () => {
 
       {/* Filters */}
       <div className="card-elevated p-4">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative w-[300px]">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[260px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder={t('inventory.searchPlaceholder')}
@@ -711,13 +677,13 @@ export const Inventory = () => {
               className="pl-10"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Select value={activeWarehouse} onValueChange={(value) => setActiveWarehouse(value as Warehouse)}>
               <SelectTrigger className="w-[200px] bg-primary text-primary-foreground border-primary hover:bg-primary/90 [&>svg]:text-primary-foreground">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <MapPin className="w-4 h-4 text-primary-foreground flex-shrink-0" />
                   <SelectValue placeholder="Select warehouse" className="font-medium text-primary-foreground">
-                    {isAllWarehouses ? 'All Warehouses' : warehouseInfo?.city}
+                    {isAllWarehouses ? t('inventory.allWarehouses') : warehouseInfo?.city}
                   </SelectValue>
                 </div>
               </SelectTrigger>

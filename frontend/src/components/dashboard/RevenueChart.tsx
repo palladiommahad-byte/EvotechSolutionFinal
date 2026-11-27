@@ -66,9 +66,9 @@ export const RevenueChart = ({ data: externalData }: RevenueChartProps) => {
   const nonZeroMonths = displayData.filter(d => d.revenue > 0).length;
 
   return (
-    <div className="card-elevated p-6 animate-slide-up">
+    <div className="card-elevated p-5 animate-slide-up">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
+      <div className="flex flex-col 2xl:flex-row 2xl:items-start 2xl:justify-between gap-3 mb-5">
         <div>
           <h3 className="text-base font-heading font-semibold text-foreground">
             {t('dashboard.revenueChart')}
@@ -78,19 +78,19 @@ export const RevenueChart = ({ data: externalData }: RevenueChartProps) => {
           </p>
           <p className="text-xs text-muted-foreground mt-1">{t('dashboard.revenueTrends')}</p>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 2xl:flex-col 2xl:items-end">
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
             <span className="w-2.5 h-2.5 rounded-sm bg-primary inline-block opacity-90" />
             <span className="text-xs text-muted-foreground">{t('dashboard.totalEarnings')}</span>
           </div>
           {hasExpenses && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-0.5 bg-destructive inline-block" />
               <span className="text-xs text-muted-foreground">Dépenses</span>
             </div>
           )}
           {avgRevenue > 0 && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-0.5 bg-muted-foreground inline-block opacity-50" />
               <span className="text-xs text-muted-foreground">Moy. {yFmt(avgRevenue)}</span>
             </div>
@@ -99,7 +99,7 @@ export const RevenueChart = ({ data: externalData }: RevenueChartProps) => {
       </div>
 
       {/* Chart */}
-      <div className="h-[240px]">
+      <div className="h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={displayData}
@@ -139,7 +139,7 @@ export const RevenueChart = ({ data: externalData }: RevenueChartProps) => {
               tickLine={false}
               axisLine={false}
               tickFormatter={yFmt}
-              width={38}
+              width={48}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted-foreground))', fillOpacity: 0.06, radius: 4 }} />
 

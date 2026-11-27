@@ -12,6 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useRH } from '@/contexts/RHContext';
 import { EmployeeStatus } from '@/services/rh.service';
+import { StatCard } from '@/components/ui/StatCard';
 
 const fmt = (n: number) =>
   Number(n).toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -28,7 +29,8 @@ const contractBadge: Record<string, string> = {
   Intérim: 'bg-orange-100 text-orange-700',
 };
 
-const AVATAR_COLORS = ['bg-blue-500','bg-violet-500','bg-emerald-500','bg-orange-500','bg-pink-500','bg-teal-500','bg-indigo-500'];
+// Avatars use the app's single accent colour
+const AVATAR_COLORS = ['bg-primary'];
 const avatarColor = (name: string) => AVATAR_COLORS[(name || ' ').charCodeAt(0) % AVATAR_COLORS.length];
 const initials = (name: string) => (name || '').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 
@@ -88,10 +90,7 @@ export const EmployeeList: React.FC = () => {
           { label: 'Suspendus', value: counts.suspendu, color: 'text-amber-700',     bg: 'bg-amber-50'       },
           { label: 'Terminés',  value: counts.terminé,  color: 'text-red-700',       bg: 'bg-red-50'         },
         ].map(({ label, value, color, bg }) => (
-          <div key={label} className={`rounded-xl p-3 ${bg}`}>
-            <p className={`text-2xl font-bold ${color}`}>{value}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
-          </div>
+          <StatCard key={label} label={label} value={value} />
         ))}
       </div>
 

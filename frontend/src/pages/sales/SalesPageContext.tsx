@@ -66,6 +66,8 @@ export interface SalesPageContextValue {
 
   // Document list
   filteredDocuments: SalesDocument[];
+  /** This page's documents that moved to its "Archives" tab (see lib/sales-archive) */
+  archivedDocuments: SalesDocument[];
   searchQuery: string;
   setSearchQuery: Dispatch<SetStateAction<string>>;
   statusFilter: string;

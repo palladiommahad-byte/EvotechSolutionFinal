@@ -25,8 +25,8 @@ export const TopProductsChart = ({ data: productData = [] }: TopProductsChartPro
   const total = productData.reduce((sum, item) => sum + item[dataKey], 0);
 
   return (
-    <div className="card-elevated p-6 animate-slide-up flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+    <div className="card-elevated p-5 animate-slide-up flex flex-col">
+      <div className="flex flex-col 2xl:flex-row 2xl:items-start 2xl:justify-between gap-4 mb-4">
         <div className="min-w-0 overflow-visible">
           <h3 className="text-lg font-heading font-semibold text-foreground">{t('dashboard.topSoldProducts')}</h3>
           <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 break-words overflow-visible whitespace-normal leading-tight">
@@ -48,19 +48,19 @@ export const TopProductsChart = ({ data: productData = [] }: TopProductsChartPro
       <div className="flex items-center justify-between mb-4">
         <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ChevronLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">{t('common.previous')}</span>
+          <span className="hidden 2xl:inline">{t('common.previous')}</span>
         </button>
         <span className="text-xs sm:text-sm text-muted-foreground font-medium text-center px-2">
           {viewMode === 'quantity' ? t('dashboard.byQuantity') : t('dashboard.byRevenue')}: {t('dashboard.currentMonth')}
         </span>
         <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <span className="hidden sm:inline">{t('common.next')}</span>
+          <span className="hidden 2xl:inline">{t('common.next')}</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 flex-1 min-h-0">
-        <div className="h-[220px] xl:h-auto xl:min-h-[240px]">
+        <div className="h-[200px] xl:h-auto xl:min-h-[200px]">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -91,7 +91,7 @@ export const TopProductsChart = ({ data: productData = [] }: TopProductsChartPro
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="space-y-2 overflow-y-auto max-h-[240px] xl:max-h-none xl:h-auto pr-1">
+        <div className="space-y-2 overflow-y-auto max-h-[200px] xl:max-h-none xl:h-auto pr-1">
           {productData.map((product, index) => (
             <div key={index} className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-muted/50 transition-colors">
               <div

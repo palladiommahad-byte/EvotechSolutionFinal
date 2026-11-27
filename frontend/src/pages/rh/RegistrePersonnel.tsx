@@ -14,7 +14,8 @@ import { useRH } from '@/contexts/RHContext';
 const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString('fr-MA') : '—';
 const fmt = (n: number) => Number(n || 0).toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const AVATAR_COLORS = ['bg-blue-500','bg-violet-500','bg-emerald-500','bg-orange-500','bg-pink-500','bg-teal-500','bg-indigo-500'];
+// Avatars use the app's single accent colour
+const AVATAR_COLORS = ['bg-primary'];
 const avatarColor = (name: string) => AVATAR_COLORS[(name || ' ').charCodeAt(0) % AVATAR_COLORS.length];
 const initials   = (name: string) => (name || '').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 

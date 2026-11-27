@@ -90,7 +90,7 @@ export const SalesChart = ({ data = [] }: SalesChartProps) => {
     : null;
 
   return (
-    <div className="card-elevated p-6 animate-slide-up">
+    <div className="card-elevated p-5 animate-slide-up">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
         <div>
@@ -122,7 +122,7 @@ export const SalesChart = ({ data = [] }: SalesChartProps) => {
       </div>
 
       {/* Chart */}
-      <div className="h-[240px]">
+      <div className="h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={fullData}
@@ -161,7 +161,7 @@ export const SalesChart = ({ data = [] }: SalesChartProps) => {
               tickLine={false}
               axisLine={false}
               tickFormatter={yFmt}
-              width={38}
+              width={48}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted-foreground))', fillOpacity: 0.06, radius: 4 }} />
 

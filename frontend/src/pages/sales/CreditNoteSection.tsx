@@ -18,6 +18,7 @@ import { useProducts } from '@/contexts/ProductsContext';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useSales } from '@/contexts/SalesContext';
 import { useSalesPage } from './SalesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Avoir (credit notes): create form + list. Moved out of Sales.tsx so it is
@@ -61,6 +62,7 @@ export const CreditNoteSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allCreditNotes')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -462,6 +464,9 @@ export const CreditNoteSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

@@ -25,6 +25,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { NotificationDropdown } from '@/components/notifications/NotificationDropdown';
+import { settingsPath } from '@/lib/settings-routes';
+import { DEFAULT_LOGO_ICON } from '@/lib/brand';
 
 export const TopHeader = () => {
   const navigate = useNavigate();
@@ -95,7 +97,7 @@ export const TopHeader = () => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground relative rounded-full data-[state=open]:bg-primary data-[state=open]:text-primary-foreground">
                 <Avatar className="w-8 h-8 border-2 border-border hover:border-primary/50 transition-colors">
-                  <AvatarImage src={companyLogo || undefined} alt={displayName} />
+                  <AvatarImage src={companyLogo || DEFAULT_LOGO_ICON} alt={displayName} />
                   <AvatarFallback className="bg-primary/10 text-primary">
                     <User className="w-4 h-4" />
                   </AvatarFallback>
@@ -113,11 +115,11 @@ export const TopHeader = () => {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/settings')}>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate(settingsPath('users'))}>
                 <UserCircle className="mr-2 h-4 w-4" />
                 <span>Profile</span>
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/settings')}>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate(settingsPath('company'))}>
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Settings</span>
               </DropdownMenuItem>

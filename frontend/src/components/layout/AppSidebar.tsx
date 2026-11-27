@@ -27,9 +27,15 @@ import {
   Calculator,
   FileX,
   FileCheck,
+  Boxes,
+  BadgeCheck,
+  Database,
+  Bell,
 } from 'lucide-react';
 import { salesDocPath } from '@/lib/sales-routes';
+import { DEFAULT_LOGO, DEFAULT_LOGO_ICON, DEFAULT_BRAND_NAME } from '@/lib/brand';
 import { purchaseDocPath } from '@/lib/purchase-routes';
+import { settingsPath } from '@/lib/settings-routes';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -59,6 +65,14 @@ const getSalesSubItems = (t: (key: string) => string) => [
   { name: t('documents.statement'),    href: salesDocPath('statement'),     icon: FileCheck },
 ];
 
+const getSettingsSubItems = (t: (key: string) => string) => [
+  { name: t('nav.settingsSection.company'),       href: settingsPath('company'),       icon: Building2 },
+  { name: t('nav.settingsSection.pdf-design'),    href: settingsPath('pdf-design'),    icon: FileText },
+  { name: t('nav.settingsSection.users'),         href: settingsPath('users'),         icon: Users },
+  { name: t('nav.settingsSection.database'),      href: settingsPath('database'),      icon: Database },
+  { name: t('nav.settingsSection.notifications'), href: settingsPath('notifications'), icon: Bell },
+];
+
 const getPurchaseSubItems = (t: (key: string) => string) => [
   { name: t('documents.purchaseOrder'),   href: purchaseDocPath('purchase_order'), icon: ShoppingCart },
   { name: t('documents.deliveryNote'),    href: purchaseDocPath('delivery_note'),  icon: Package },
@@ -84,7 +98,7 @@ const getNavSections = (t: (key: string) => string): NavSection[] => [
     key: 'stock',
     title: t('nav.sectionStock'),
     items: [
-      { name: t('nav.allItems'), href: '/inventory', icon: Package, roles: ['admin', 'manager', 'staff'] },
+      { name: t('nav.allItems'), href: '/inventory', icon: Boxes, roles: ['admin', 'manager', 'staff'] },
       { name: t('nav.newStocksIn'), href: '/stock-tracking', icon: BarChart3, roles: ['admin', 'manager', 'staff'] },
     ],
   },
@@ -92,7 +106,7 @@ const getNavSections = (t: (key: string) => string): NavSection[] => [
     key: 'commercial',
     title: t('nav.sectionCommercial'),
     items: [
-      { name: t('nav.sales'), href: '/sales', icon: TrendingUp, roles: ['admin', 'manager'], subItems: getSalesSubItems(t) },
+      { name: t('nav.sales'), href: '/sales', icon: Receipt, roles: ['admin', 'manager'], subItems: getSalesSubItems(t) },
       { name: t('nav.purchase'), href: '/purchases', icon: ShoppingCart, roles: ['admin', 'manager'], subItems: getPurchaseSubItems(t) },
       { name: t('nav.crm'), href: '/crm', icon: Users, roles: ['admin', 'manager'] },
     ],
@@ -109,19 +123,19 @@ const getNavSections = (t: (key: string) => string): NavSection[] => [
     key: 'hr',
     title: t('nav.sectionHR'),
     items: [
-      { name: t('nav.rh'), href: '/rh', icon: UserRound, roles: ['admin', 'manager', 'accountant'], subItems: getRhSubItems(t) },
+      { name: t('nav.rh'), href: '/rh', icon: BadgeCheck, roles: ['admin', 'manager', 'accountant'], subItems: getRhSubItems(t) },
     ],
   },
   {
     key: 'system',
     title: t('nav.sectionSystem'),
     items: [
-      { name: t('nav.settings'), href: '/settings', icon: Settings, roles: ['admin', 'manager'] },
+      { name: t('nav.settings'), href: '/settings', icon: Settings, roles: ['admin', 'manager'], subItems: getSettingsSubItems(t) },
     ],
   },
 ];
 
-const GROUP_ROOTS = ['/sales', '/purchases', '/rh'];
+const GROUP_ROOTS = ['/sales', '/purchases', '/rh', '/settings'];
 
 export const AppSidebar = () => {
   const location = useLocation();
@@ -157,30 +171,27 @@ export const AppSidebar = () => {
   return (
     <aside
       className={cn(
-        "h-screen bg-primary flex flex-col transition-all duration-300 relative",
+        "h-screen bg-card border-r border-border flex flex-col transition-all duration-300 relative",
         collapsed ? "w-16" : "w-56"
       )}
     >
       {/* Logo */}
       <div className={cn("h-16 flex items-center min-w-0 relative", collapsed ? "justify-center px-2" : "justify-between px-4")}>
-        {!collapsed && (
+        {!collapsed && !companyLogo && (
+          <img src={DEFAULT_LOGO} alt={DEFAULT_BRAND_NAME} className="h-8 w-auto max-w-full object-contain" />
+        )}
+        {!collapsed && companyLogo && (
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-            {companyLogo ? (
-              <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-white/10 flex-shrink-0">
-                <img
-                  src={companyLogo}
-                  alt={companyName}
-                  className="w-full h-full object-contain p-0.5"
-                />
-              </div>
-            ) : (
-              <div className="w-8 h-8 rounded-lg bg-warning flex items-center justify-center flex-shrink-0">
-                <Package className="w-5 h-5 text-white" />
-              </div>
-            )}
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-muted flex-shrink-0">
+              <img
+                src={companyLogo}
+                alt={companyName}
+                className="w-full h-full object-contain p-0.5"
+              />
+            </div>
             <span
               className={cn(
-                "font-heading font-bold text-primary-foreground leading-tight truncate min-w-0 flex-1 block",
+                "font-heading font-bold text-foreground leading-tight truncate min-w-0 flex-1 block",
                 companyName.length > 25 ? "text-xs" : companyName.length > 18 ? "text-sm" : "text-base"
               )}
               title={companyName}
@@ -192,7 +203,7 @@ export const AppSidebar = () => {
         {collapsed && (
           <div className="relative group">
             {companyLogo ? (
-              <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-white/10">
+              <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-muted">
                 <img
                   src={companyLogo}
                   alt={companyName}
@@ -200,21 +211,19 @@ export const AppSidebar = () => {
                 />
               </div>
             ) : (
-              <div className="w-8 h-8 rounded-lg bg-warning flex items-center justify-center">
-                <Package className="w-5 h-5 text-white" />
-              </div>
+              <img src={DEFAULT_LOGO_ICON} alt={DEFAULT_BRAND_NAME} className="w-8 h-8 object-contain" />
             )}
             <span className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
               {companyName}
             </span>
           </div>
         )}
+        {/* Collapse / expand: a small round tab on the sidebar's right edge, same place in both states */}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className={cn(
-            "w-6 h-6 rounded-full bg-primary-foreground/20 flex items-center justify-center text-primary-foreground hover:bg-primary-foreground/30 transition-colors z-10",
-            collapsed ? "absolute top-2 right-1" : "flex-shrink-0"
-          )}
+          title={collapsed ? 'Agrandir le menu' : 'Réduire le menu'}
+          aria-label={collapsed ? 'Agrandir le menu' : 'Réduire le menu'}
+          className="absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-full bg-card border border-border shadow-sm flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
         >
           {collapsed ? (
             <ChevronRight className="w-4 h-4" />
@@ -230,9 +239,9 @@ export const AppSidebar = () => {
           <div key={section.key} className={cn(collapsed ? "px-2" : "px-3", sectionIndex > 0 && "mt-4")}>
             {section.title && (
               collapsed ? (
-                <div className="mx-1 mb-2 border-t border-primary-foreground/15" />
+                <div className="mx-1 mb-2 border-t border-border" />
               ) : (
-                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary-foreground/45 select-none">
+                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70 select-none">
                   {section.title}
                 </p>
               )
@@ -255,11 +264,11 @@ export const AppSidebar = () => {
                         onClick={() => { if (collapsed) navigate(item.href); else toggleGroup(item.href); }}
                         title={collapsed ? item.name : undefined}
                         className={cn(
-                          "flex items-center rounded-lg text-sm font-medium transition-all duration-200 w-full relative group",
+                          "flex items-center rounded-xl text-[15px] font-medium transition-all duration-200 w-full relative group",
                           collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5",
                           groupActive
-                            ? "bg-primary-foreground text-primary shadow-sm"
-                            : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
                       >
                         <item.icon className="flex-shrink-0 w-5 h-5" />
@@ -273,7 +282,7 @@ export const AppSidebar = () => {
                       </button>
 
                       {!collapsed && open && (
-                        <div className="mt-1 ml-3 space-y-0.5 border-l border-primary-foreground/20 pl-3">
+                        <div className="mt-1 ml-3 space-y-0.5 border-l border-border pl-3">
                           {item.subItems.map(sub => {
                             const subActive = location.pathname === sub.href ||
                               (sub.href !== item.href && location.pathname.startsWith(sub.href + '/'));
@@ -284,8 +293,8 @@ export const AppSidebar = () => {
                                 className={cn(
                                   "flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium transition-all duration-200",
                                   subActive
-                                    ? "bg-primary-foreground text-primary"
-                                    : "text-primary-foreground/60 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                                    ? "bg-primary/10 text-primary"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                                 )}
                               >
                                 <sub.icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -307,11 +316,11 @@ export const AppSidebar = () => {
                     to={item.href}
                     title={collapsed ? item.name : undefined}
                     className={cn(
-                      "flex items-center rounded-lg text-sm font-medium transition-all duration-200 relative group",
+                      "flex items-center rounded-xl text-[15px] font-medium transition-all duration-200 relative group",
                       collapsed ? "justify-center px-2 py-2.5 w-full" : "gap-3 px-3 py-2.5",
                       isActive
-                        ? "bg-primary-foreground text-primary shadow-sm"
-                        : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
                   >
                     <item.icon className="flex-shrink-0 w-5 h-5" />
@@ -326,12 +335,12 @@ export const AppSidebar = () => {
       </nav>
 
       {/* User Section */}
-      <div className={cn("border-t border-primary-foreground/20", collapsed ? "p-2" : "p-3")}>
+      <div className={cn("border-t border-border", collapsed ? "p-2" : "p-3")}>
         {collapsed ? (
           <div className="relative group flex justify-center">
-            <Avatar className="w-8 h-8 border-2 border-primary-foreground/20">
-              <AvatarImage src={companyLogo || undefined} alt={displayName} />
-              <AvatarFallback className="bg-primary-foreground/20 text-primary-foreground">
+            <Avatar className="w-8 h-8 border-2 border-border">
+              <AvatarImage src={companyLogo || DEFAULT_LOGO_ICON} alt={displayName} />
+              <AvatarFallback className="bg-muted text-muted-foreground">
                 <User className="w-4 h-4" />
               </AvatarFallback>
             </Avatar>
@@ -341,16 +350,16 @@ export const AppSidebar = () => {
             </span>
           </div>
         ) : (
-          <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-primary-foreground/80">
-            <Avatar className="w-8 h-8 border-2 border-primary-foreground/20 flex-shrink-0">
-              <AvatarImage src={companyLogo || undefined} alt={displayName} />
-              <AvatarFallback className="bg-primary-foreground/20 text-primary-foreground">
+          <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-muted-foreground">
+            <Avatar className="w-8 h-8 border-2 border-border flex-shrink-0">
+              <AvatarImage src={companyLogo || DEFAULT_LOGO_ICON} alt={displayName} />
+              <AvatarFallback className="bg-muted text-muted-foreground">
                 <User className="w-4 h-4" />
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-primary-foreground truncate">{displayName}</p>
-              <p className="text-xs text-primary-foreground/60 truncate capitalize">{displayRole}</p>
+              <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
+              <p className="text-xs text-muted-foreground truncate capitalize">{displayRole}</p>
             </div>
           </div>
         )}

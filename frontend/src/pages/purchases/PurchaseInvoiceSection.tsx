@@ -19,6 +19,7 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { useTreasury } from '@/contexts/TreasuryContext';
 import { usePurchases } from '@/contexts/PurchasesContext';
 import { usePurchasesPage } from './PurchasesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Facture d'achat (supplier invoices): create form, attached file + list.
@@ -60,6 +61,7 @@ export const PurchaseInvoiceSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allPurchaseInvoices')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -651,6 +653,9 @@ export const PurchaseInvoiceSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

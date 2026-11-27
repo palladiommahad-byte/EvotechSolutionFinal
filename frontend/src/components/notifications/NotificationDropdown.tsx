@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { settingsPath } from '@/lib/settings-routes';
 
 const getNotificationIcon = (type: NotificationType) => {
   switch (type) {
@@ -224,7 +225,7 @@ export const NotificationDropdown = ({ children }: NotificationDropdownProps) =>
                 variant="ghost"
                 size="sm"
                 className="w-full justify-center text-xs"
-                onClick={() => navigate('/settings')}
+                onClick={() => navigate(settingsPath('notifications'))}
               >
                 View all notifications
               </Button>

@@ -20,7 +20,7 @@ export const StockAlertCard = ({ data: stockItems = [] }: StockAlertCardProps) =
   const criticalCount = stockItems.filter(item => item.stock / (item.min_stock || 1) <= 0.2).length;
 
   return (
-    <div className="card-elevated p-6 animate-slide-up">
+    <div className="card-elevated p-5 animate-slide-up">
       <div className="flex items-start justify-between mb-4">
         <div className="min-w-0 overflow-visible">
           <h3 className="text-lg font-heading font-semibold text-foreground">{t('dashboard.stockAlerts')}</h3>
@@ -38,10 +38,10 @@ export const StockAlertCard = ({ data: stockItems = [] }: StockAlertCardProps) =
         <table className="w-full table-fixed">
           <thead>
             <tr className="border-b border-border">
-              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[40%]">{t('dashboard.products')}</th>
-              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[25%]">{t('inventory.sku')}</th>
-              <th className="text-center text-xs font-medium text-muted-foreground pb-3 w-[20%]">{t('inventory.stockQuantity')}</th>
-              <th className="text-right text-xs font-medium text-muted-foreground pb-3 w-[15%]">{t('common.status')}</th>
+              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[36%]">{t('dashboard.products')}</th>
+              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[20%]">{t('inventory.sku')}</th>
+              <th className="text-center text-xs font-medium text-muted-foreground pb-3 w-[18%]">{t('inventory.stockQuantity')}</th>
+              <th className="text-right text-xs font-medium text-muted-foreground pb-3 w-[26%]">{t('common.status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

@@ -11,6 +11,7 @@ import { formatDate } from '@/lib/utils';
 import { useContacts } from '@/contexts/ContactsContext';
 import { useProducts } from '@/contexts/ProductsContext';
 import { useSalesPage } from './SalesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Prélèvement: create form (PrelevementForm) + list. Moved out of Sales.tsx so
@@ -45,6 +46,7 @@ export const PrelevementSection = () => {
           <FileText className="w-4 h-4" />
           All Prélèvements
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -218,6 +220,9 @@ export const PrelevementSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

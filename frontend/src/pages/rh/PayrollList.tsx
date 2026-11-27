@@ -13,13 +13,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useRH } from '@/contexts/RHContext';
 import { rhService, PayrollStatus } from '@/services/rh.service';
 import { useToast } from '@/hooks/use-toast';
+import { StatCard } from '@/components/ui/StatCard';
 
 const fmt = (n: number) => Number(n || 0).toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const monthsShort = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
 
-const AVATAR_COLORS = ['bg-blue-500','bg-violet-500','bg-emerald-500','bg-orange-500','bg-pink-500','bg-teal-500','bg-indigo-500'];
+// Avatars use the app's single accent colour
+const AVATAR_COLORS = ['bg-primary'];
 const avatarColor = (name: string) => AVATAR_COLORS[(name || ' ').charCodeAt(0) % AVATAR_COLORS.length];
 const initials   = (name: string) => (name || '').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 
@@ -110,10 +112,7 @@ export const PayrollList: React.FC = () => {
             { label: 'Validées',     value: filtered.filter(p => p.status === 'validé').length,               color: 'text-blue-700',    bg: 'bg-blue-50'  },
             { label: 'Masse nette',  value: `${fmt(totalNet)} MAD`,                                           color: 'text-emerald-700', bg: 'bg-emerald-50' },
           ] as const).map(({ label, value, color, bg }) => (
-            <div key={label} className={`rounded-xl p-3 ${bg}`}>
-              <p className={`text-lg font-bold ${color} truncate`}>{value}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
-            </div>
+            <StatCard key={label} label={label} value={value} money={typeof value === 'string'} />
           ))}
         </div>
       )}

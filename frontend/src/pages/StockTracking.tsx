@@ -180,7 +180,7 @@ export const StockTracking = () => {
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <MapPin className="w-4 h-4 text-primary flex-shrink-0" />
                 <SelectValue placeholder="Select warehouse">
-                  {isAllWarehouses ? 'All Warehouses' : warehouseInfo?.city}
+                  {isAllWarehouses ? t('inventory.allWarehouses') : warehouseInfo?.city}
                 </SelectValue>
               </div>
             </SelectTrigger>
@@ -195,8 +195,8 @@ export const StockTracking = () => {
                   </div>
                   <div className="flex items-center justify-between flex-1 gap-2">
                     <div className="flex flex-col">
-                      <span className={cn('font-semibold text-sm', isAllWarehouses ? 'text-primary' : 'text-foreground')}>All Warehouses</span>
-                      <span className="text-xs text-muted-foreground">View all locations</span>
+                      <span className={cn('font-semibold text-sm', isAllWarehouses ? 'text-primary' : 'text-foreground')}>{t('inventory.allWarehouses')}</span>
+                      <span className="text-xs text-muted-foreground">{t('inventory.viewAllLocations')}</span>
                     </div>
                     {isAllWarehouses && <Check className="w-4 h-4 text-primary flex-shrink-0" />}
                   </div>
@@ -267,7 +267,7 @@ export const StockTracking = () => {
                       {item.movement === 'up' && <TrendingUp className="w-4 h-4 text-success" />}
                       {item.movement === 'down' && <TrendingDown className="w-4 h-4 text-destructive" />}
                     </div>
-                    <h4 className="font-medium text-foreground mb-1 line-clamp-1">{item.name}</h4>
+                    <h4 className="font-medium text-foreground mb-1 truncate" title={item.name}>{item.name}</h4>
                     <p className="text-xs text-muted-foreground mb-3">{item.sku} • {item.category}</p>
                     {(isAllWarehouses || viewMode === 'all') ? (
                       <div className="space-y-2">

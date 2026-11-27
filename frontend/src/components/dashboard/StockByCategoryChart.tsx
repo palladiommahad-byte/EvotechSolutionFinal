@@ -18,12 +18,12 @@ interface StockByCategoryChartProps {
 export const StockByCategoryChart = ({ data = [] }: StockByCategoryChartProps) => {
   const { t } = useTranslation();
   return (
-    <div className="card-elevated p-6 animate-slide-up">
+    <div className="card-elevated p-5 animate-slide-up">
       <div className="mb-6">
         <h3 className="text-lg font-heading font-semibold text-foreground">{t('dashboard.stockByCategory')}</h3>
         <p className="text-sm text-muted-foreground mt-1">{t('dashboard.currentInventoryDistribution')}</p>
       </div>
-      <div className="h-[280px] min-h-[240px]">
+      <div className="h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical" margin={{ left: 0, right: 20 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 32%, 91%)" horizontal={false} />

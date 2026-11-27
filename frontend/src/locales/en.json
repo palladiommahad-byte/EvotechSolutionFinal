@@ -131,10 +131,26 @@
     }
   },
   "unit": {
+    "kg": "kg",
+    "liter": "Liter",
+    "box": "Box",
+    "pack": "Pack",
+    "meter": "Meter",
+    "square meter": "m²",
+    "cubic meter": "m³",
+    "ton": "Ton",
+    "gram": "Gram",
     "piece": "Piece",
     "mb": "MB"
   },
   "nav": {
+    "settingsSection": {
+      "company": "Company & warehouses",
+      "pdf-design": "PDF documents",
+      "users": "Users & profile",
+      "database": "Backups",
+      "notifications": "Notifications"
+    },
     "sectionStock": "Inventory",
     "sectionCommercial": "Commercial",
     "sectionFinance": "Finance",
@@ -251,6 +267,10 @@
     "Dec": "Dec"
   },
   "status": {
+    "critical": "Critical",
+    "medium": "Medium",
+    "good": "Good",
+    "available": "available",
     "draft": "Draft",
     "pending": "Pending",
     "paid": "Paid",
@@ -286,6 +306,8 @@
     "bankTransfer": "Bank Transfer"
   },
   "documents": {
+    "paid": "Paid",
+    "unpaid": "Unpaid",
     "invoice": "Invoice",
     "duplicateInvoiceFromBL": "An invoice ({{documentId}}) already exists for this Delivery Note.",
     "estimate": "Estimate",
@@ -545,6 +567,8 @@
     }
   },
   "inventory": {
+    "allWarehouses": "All warehouses",
+    "viewAllLocations": "View all locations",
     "title": "All Items",
     "addProduct": "Add Product",
     "editProduct": "Edit Product",
@@ -602,6 +626,7 @@
     "warehouseAllocationHelp": "Allocate stock to specific warehouses. Total stock will be calculated automatically."
   },
   "sales": {
+    "totalInvoiceAmount": "Total invoice amount",
     "title": "Sales",
     "description": "Manage delivery notes, invoices, estimates, credit notes, and statements",
     "totalRevenue": "Total Revenue",
@@ -618,6 +643,7 @@
     "overdueAmount": "Overdue Amount"
   },
   "purchases": {
+    "totalInvoiceAmount": "Total invoice amount",
     "vat": "VAT",
     "totalTTC": "Total (incl. tax)",
     "title": "Purchases",
@@ -946,5 +972,24 @@
         "purchaseInvoiceStats": "Purchase Invoice Statistics"
       }
     }
+  },
+  "salesArchive": {
+    "tab": "Archives",
+    "supplier": "Supplier",
+    "explanation": "Finished documents of this page (paid, delivered, accepted, cancelled…) not created or edited for {{days}} days. Unpaid invoices are never archived. Editing a document moves it back to the list. Statistics and statements still include these documents.",
+    "search": "Search by number or client…",
+    "allTypes": "All types",
+    "type": "Type",
+    "number": "No.",
+    "client": "Client",
+    "date": "Date",
+    "lastActivity": "Last edited",
+    "total": "Total (incl. tax)",
+    "status": "Status",
+    "actions": "Actions",
+    "empty": "No archived documents: nothing was finished more than {{days}} days ago.",
+    "view": "View",
+    "edit": "Edit (moves it back to its page)",
+    "print": "Print"
   }
 }

@@ -17,6 +17,7 @@ import { useProducts } from '@/contexts/ProductsContext';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useTreasury } from '@/contexts/TreasuryContext';
 import { useSalesPage } from './SalesPageContext';
+import { ArchiveList, ArchiveTabTrigger } from './ArchiveList';
 
 /**
  * Facture (invoices): create form + list. Moved out of Sales.tsx so it is
@@ -61,6 +62,7 @@ export const InvoiceSection = () => {
           <FileText className="w-4 h-4" />
           {t('documents.allInvoices')}
         </TabsTrigger>
+        <ArchiveTabTrigger />
       </TabsList>
 
       <TabsContent value="create" className="space-y-6 animate-fade-in">
@@ -528,6 +530,9 @@ export const InvoiceSection = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
+      <TabsContent value="archive" className="animate-fade-in">
+        <ArchiveList />
       </TabsContent>
     </Tabs>
   );

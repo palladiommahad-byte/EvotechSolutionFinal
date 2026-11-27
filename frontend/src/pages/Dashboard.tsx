@@ -103,9 +103,11 @@ export const Dashboard = () => {
   const formattedSalesData = useMemo(() => {
     if (!salesChartData || salesChartData.length === 0) return undefined;
 
+    // The API sends amounts as strings (PostgreSQL numeric): convert, or the
+    // charts concatenate them ("0" + "16200.00") instead of adding.
     return salesChartData.map(item => ({
       label: item.label,
-      value: item.value,
+      value: Number(item.value) || 0,
       originalDate: item.label
     }));
   }, [salesChartData]);
@@ -115,10 +117,14 @@ export const Dashboard = () => {
 
     return revenueChartData.map(item => ({
       month: item.month,
-      revenue: item.revenue,
-      expenses: item.expenses
+      revenue: Number(item.revenue) || 0,
+      expenses: Number(item.expenses) || 0,
     }));
   }, [revenueChartData]);
+
+  // Trend lines for the KPI cards: last 6 months of revenue / revenue - expenses
+  const revenueTrend = formattedRevenueData?.slice(-6).map(m => m.revenue);
+  const earningsTrend = formattedRevenueData?.slice(-6).map(m => m.revenue - m.expenses);
 
   return (
     <div className="space-y-6 pb-6">
@@ -131,13 +137,14 @@ export const Dashboard = () => {
       </div>
 
       {/* KPI Cards - Optimized grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <KPICard
           title={t('dashboard.totalSales')}
           value={kpiData.totalSales.value}
           valueAsNumber={kpiData.totalSales.numericValue}
           change={kpiData.totalSales.change}
           changeLabel={kpiData.totalSales.label}
+          trend={revenueTrend}
           icon={<TrendingUp className="w-5 h-5 text-primary" />}
           iconBg="bg-primary/10"
         />
@@ -147,6 +154,7 @@ export const Dashboard = () => {
           valueAsNumber={kpiData.totalEarnings.numericValue}
           change={kpiData.totalEarnings.change}
           changeLabel={kpiData.totalEarnings.label}
+          trend={earningsTrend}
           icon={<DollarSign className="w-5 h-5 text-success" />}
           iconBg="bg-success/10"
         />
@@ -169,14 +177,10 @@ export const Dashboard = () => {
         />
       </div>
 
-      {/* Charts Row - Main Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Analytics: 6 cards, 3 per row on wide screens so everything fits in one view */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
         <SalesChart data={formattedSalesData} />
         <RevenueChart data={formattedRevenueData} />
-      </div>
-
-      {/* Charts Row - Secondary Analytics - 2 columns per row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <StockByCategoryChart data={stockByCategory} />
         <TopProductsChart data={topProducts} />
         <StockAlertCard data={stockAlerts} />

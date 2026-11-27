@@ -98,19 +98,21 @@ router.get('/stats', asyncHandler(async (req, res) => {
 
 /**
  * GET /api/dashboard/sales-chart
- * Get daily sales for current month
+ * Get monthly sales (paid invoices) for the current year.
+ * label is the month number "01".."12", which the dashboard's 12-month
+ * "Ventes totales" chart matches on. (It used to return days of the current
+ * month, so a sale on the 5th showed up under May.)
  */
 router.get('/sales-chart', asyncHandler(async (req, res) => {
-    const today = new Date();
-    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+    const year = new Date().getFullYear();
 
     const result = await query(
-        `SELECT TO_CHAR(date, 'DD') as label, COALESCE(SUM(total), 0) as value
-     FROM invoices 
-     WHERE status = 'paid' AND date >= $1
-     GROUP BY date
-     ORDER BY date`,
-        [startOfMonth]
+        `SELECT TO_CHAR(date, 'MM') as label, COALESCE(SUM(total), 0)::float as value
+     FROM invoices
+     WHERE status = 'paid' AND date >= $1 AND date < $2
+     GROUP BY 1
+     ORDER BY 1`,
+        [`${year}-01-01`, `${year + 1}-01-01`]
     );
 
     res.json(result.rows);

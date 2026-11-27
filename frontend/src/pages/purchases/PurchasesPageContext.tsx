@@ -83,6 +83,8 @@ export interface PurchasesPageContextValue {
 
   // Document list
   filteredDocuments: PurchaseDocument[];
+  /** This page's documents that moved to its "Archives" tab (see lib/sales-archive) */
+  archivedDocuments: PurchaseDocument[];
   searchQuery: string;
   setSearchQuery: State<string>;
   statusFilter: string;

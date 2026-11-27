@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CurrencyDisplay } from '@/components/ui/CurrencyDisplay';
 import { cn, formatDate } from '@/lib/utils';
 import { usePurchases } from '@/contexts/PurchasesContext';
+import { StatCard } from '@/components/ui/StatCard';
 import { usePurchasesPage } from './PurchasesPageContext';
 
 /**
@@ -54,98 +55,18 @@ export const PurchaseStatementSection = () => {
       <TabsContent value="statistics" className="space-y-6 animate-fade-in">
         {/* Statistics KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="kpi-card">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <Receipt className="w-5 h-5 text-primary" />
-              </div>
-              <div className="stat-text">
-                <p className="stat-value text-foreground">
-                  {purchaseInvoiceStats.totalInvoices}
-                </p>
-                <p className="text-sm text-muted-foreground">{t('sales.totalInvoices')}</p>
-              </div>
-            </div>
-          </div>
-          <div className="kpi-card">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-success/10">
-                <CheckSquare className="w-5 h-5 text-success" />
-              </div>
-              <div className="stat-text">
-                <p className="stat-value text-foreground">
-                  {purchaseInvoiceStats.paidInvoices}
-                </p>
-                <p className="text-sm text-muted-foreground">{t('sales.paidInvoices')}</p>
-              </div>
-            </div>
-          </div>
-          <div className="kpi-card">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-warning/10">
-                <FileX className="w-5 h-5 text-warning" />
-              </div>
-              <div className="stat-text">
-                <p className="stat-value text-foreground">
-                  {purchaseInvoiceStats.unpaidInvoices}
-                </p>
-                <p className="text-sm text-muted-foreground">{t('sales.unpaidInvoices')}</p>
-              </div>
-            </div>
-          </div>
-          <div className="kpi-card">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-destructive/10">
-                <TrendingUp className="w-5 h-5 text-destructive" />
-              </div>
-              <div className="stat-text">
-                <p className="stat-value text-foreground">
-                  {purchaseInvoiceStats.overdueInvoices}
-                </p>
-                <p className="text-sm text-muted-foreground">{t('sales.overdueInvoices')}</p>
-              </div>
-            </div>
-          </div>
+          <StatCard label={t('sales.totalInvoices')} value={purchaseInvoiceStats.totalInvoices} />
+          <StatCard label={t('sales.paidInvoices')} value={purchaseInvoiceStats.paidInvoices} />
+          <StatCard label={t('sales.unpaidInvoices')} value={purchaseInvoiceStats.unpaidInvoices} />
+          <StatCard label={t('sales.overdueInvoices')} value={purchaseInvoiceStats.overdueInvoices} />
         </div>
 
         {/* Amount Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="card-elevated p-6 stat-box">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-muted-foreground">{t('sales.totalAmount')}</p>
-              <TrendingUp className="w-4 h-4 text-primary" />
-            </div>
-            <p className="stat-value stat-value-money text-foreground">
-              <CurrencyDisplay amount={purchaseInvoiceStats.totalAmount} />
-            </p>
-          </div>
-          <div className="card-elevated p-6 stat-box">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-muted-foreground">{t('sales.paidAmount')}</p>
-              <CheckSquare className="w-4 h-4 text-success" />
-            </div>
-            <p className="stat-value stat-value-money text-success">
-              <CurrencyDisplay amount={purchaseInvoiceStats.paidAmount} />
-            </p>
-          </div>
-          <div className="card-elevated p-6 stat-box">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-muted-foreground">{t('sales.unpaidAmount')}</p>
-              <FileX className="w-4 h-4 text-warning" />
-            </div>
-            <p className="stat-value stat-value-money text-warning">
-              <CurrencyDisplay amount={purchaseInvoiceStats.unpaidAmount} />
-            </p>
-          </div>
-          <div className="card-elevated p-6 stat-box">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-muted-foreground">{t('sales.overdueAmount')}</p>
-              <TrendingUp className="w-4 h-4 text-destructive" />
-            </div>
-            <p className="stat-value stat-value-money text-destructive">
-              <CurrencyDisplay amount={purchaseInvoiceStats.overdueAmount} />
-            </p>
-          </div>
+          <StatCard label={t('sales.totalAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.totalAmount} />} money />
+          <StatCard label={t('sales.paidAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.paidAmount} />} money />
+          <StatCard label={t('sales.unpaidAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.unpaidAmount} />} money />
+          <StatCard label={t('sales.overdueAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.overdueAmount} />} money />
         </div>
 
         {/* Payment Method Breakdown */}
@@ -216,7 +137,7 @@ export const PurchaseStatementSection = () => {
               ) : (
                 purchaseInvoices.map((invoice) => (
                   <TableRow key={invoice.id} className="hover:bg-section/50">
-                    <TableCell className="font-mono font-medium">{invoice.id}</TableCell>
+                    <TableCell className="font-mono font-medium max-w-none whitespace-nowrap">{invoice.id}</TableCell>
                     <TableCell>{invoice.supplier}</TableCell>
                     <TableCell>{formatDate(invoice.date)}</TableCell>
                     <TableCell className="text-right font-medium">

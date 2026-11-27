@@ -50,6 +50,9 @@ export interface SalesDocument {
   subtotal?: number;    // HT (tax-exclusive subtotal) — populated for invoices
   status: string;
   type: 'delivery_note' | 'divers' | 'invoice' | 'estimate' | 'credit_note' | 'statement' | 'prelevement';
+  /** When the document was created / last edited (used for the 60-day archive) */
+  createdAt?: string;
+  updatedAt?: string;
   paymentMethod?: 'cash' | 'check' | 'bank_transfer';
   checkNumber?: string;
   bankAccountId?: string; // For invoices with check/bank_transfer payment
@@ -173,6 +176,8 @@ const invoiceToSalesDocument = (invoice: InvoiceWithItems): SalesDocument => {
     amount_paid: invoice.amount_paid,
     status: mapInvoiceStatusToUI(invoice.status),
     type: 'invoice',
+    createdAt: (invoice as { created_at?: string }).created_at,
+    updatedAt: (invoice as { updated_at?: string }).updated_at,
     paymentMethod: invoice.payment_method || undefined,
     checkNumber: (invoice as any).check_number || (invoice as any).checkNumber || undefined,
     bankAccountId: (invoice as any).bank_account_id || undefined,
@@ -225,6 +230,8 @@ const estimateToSalesDocument = (estimate: EstimateWithItems): SalesDocument => 
     total: estimate.total,
     status: mapEstimateStatusToUI(estimate.status),
     type: 'estimate',
+    createdAt: (estimate as { created_at?: string }).created_at,
+    updatedAt: (estimate as { updated_at?: string }).updated_at,
     note: estimate.note || undefined,
     _internalId: estimate.id,
     discountType: (estimate as any).discount_type as 'percentage' | 'fixed' | undefined,
@@ -267,6 +274,8 @@ const deliveryNoteToSalesDocument = (deliveryNote: DeliveryNoteWithItems): Sales
     total: deliveryNote.subtotal, // Delivery notes use subtotal
     status: mapDeliveryNoteStatusToUI(deliveryNote.status),
     type: deliveryNote.document_type === 'divers' ? 'divers' : 'delivery_note',
+    createdAt: (deliveryNote as { created_at?: string }).created_at,
+    updatedAt: (deliveryNote as { updated_at?: string }).updated_at,
     note: deliveryNote.note || undefined,
     _internalId: deliveryNote.id,
     // Tax flag — DB column defaults to true; undefined/null also treated as true
@@ -314,6 +323,8 @@ const creditNoteToSalesDocument = (creditNote: CreditNoteWithItems): SalesDocume
     total: creditNote.total,
     status: mapCreditNoteStatusToUI(creditNote.status),
     type: 'credit_note',
+    createdAt: (creditNote as { created_at?: string }).created_at,
+    updatedAt: (creditNote as { updated_at?: string }).updated_at,
     note: creditNote.note || undefined,
     _internalId: creditNote.id,
     originalInvoice: (creditNote as any).invoice_document_id || undefined,
@@ -354,6 +365,8 @@ const prelevementToSalesDocument = (prelevement: PrelevementWithItems): SalesDoc
     total: prelevement.subtotal,
     status: prelevement.status, // Use status directly or map if needed
     type: 'prelevement',
+    createdAt: (prelevement as { created_at?: string }).created_at,
+    updatedAt: (prelevement as { updated_at?: string }).updated_at,
     note: prelevement.note || undefined,
     _internalId: prelevement.id,
   };
