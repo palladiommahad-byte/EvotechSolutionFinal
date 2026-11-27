@@ -323,29 +323,29 @@ export const PurchaseStatementSection = () => {
 
           {/* ── Smart Filters ──────────────────────────────────────────── */}
           <div className="card-elevated p-4 space-y-3">
-            <h4 className="text-sm font-semibold text-foreground">Filtres</h4>
+            <h4 className="text-sm font-semibold text-foreground">{t('ui.filters')}</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Date début</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.startDate')}</Label>
                 <Input type="date" value={stmtDateFrom} onChange={e => setStmtDateFrom(e.target.value)} className="h-8 text-sm" />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Date fin</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.endDate')}</Label>
                 <Input type="date" value={stmtDateTo} onChange={e => setStmtDateTo(e.target.value)} className="h-8 text-sm" />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Fournisseur</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.supplier')}</Label>
                 <Popover open={stmtSupplierOpen} onOpenChange={setStmtSupplierOpen}>
                   <PopoverTrigger asChild>
                     <Button variant="outline" size="sm" className="w-full h-8 text-sm font-normal justify-between px-3">
-                      <span className="truncate">{stmtSupplierFilter === 'all' ? 'Tous les fournisseurs' : stmtSupplierFilter}</span>
+                      <span className="truncate">{stmtSupplierFilter === 'all' ? t('ui.allSuppliers') : stmtSupplierFilter}</span>
                       <ChevronDown className="w-3.5 h-3.5 opacity-50 shrink-0 ml-1" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-0" align="start">
                     <div className="p-2 border-b">
                       <Input
-                        placeholder="Rechercher un fournisseur..."
+                        placeholder={t('ui.searchSupplier')}
                         value={stmtSupplierSearch}
                         onChange={e => setStmtSupplierSearch(e.target.value)}
                         className="h-7 text-sm"
@@ -362,24 +362,24 @@ export const PurchaseStatementSection = () => {
                           className={cn('px-3 py-2 text-sm cursor-pointer hover:bg-accent', stmtSupplierFilter === val && 'bg-primary/10 font-medium')}
                           onClick={() => { setStmtSupplierFilter(val); setStmtSupplierOpen(false); setStmtSupplierSearch(''); }}
                         >
-                          {val === 'all' ? 'Tous les fournisseurs' : val}
+                          {val === 'all' ? t('ui.allSuppliers') : val}
                         </div>
                       ))}
                       {stmtSupplierSearch && statementSuppliers.filter(s => s.name.toLowerCase().includes(stmtSupplierSearch.toLowerCase())).length === 0 && (
-                        <p className="px-3 py-4 text-sm text-muted-foreground text-center">Aucun fournisseur trouvé</p>
+                        <p className="px-3 py-4 text-sm text-muted-foreground text-center">{t('ui.noSupplier')}</p>
                       )}
                     </div>
                   </PopoverContent>
                 </Popover>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Type de mouvement</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.movementType')}</Label>
                 <Select value={stmtTypeFilter} onValueChange={(v: any) => setStmtTypeFilter(v)}>
                   <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Débit &amp; Crédit</SelectItem>
-                    <SelectItem value="debit">Débit uniquement</SelectItem>
-                    <SelectItem value="credit">Crédit uniquement</SelectItem>
+                    <SelectItem value="all">{t('ui.debitAndCredit')}</SelectItem>
+                    <SelectItem value="debit">{t('ui.debitOnly')}</SelectItem>
+                    <SelectItem value="credit">{t('ui.creditOnly')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -387,7 +387,7 @@ export const PurchaseStatementSection = () => {
             {(stmtDateFrom || stmtDateTo || stmtSupplierFilter !== 'all' || stmtTypeFilter !== 'all') && (
               <Button variant="ghost" size="sm" className="text-xs h-7 text-muted-foreground"
                 onClick={() => { setStmtDateFrom(''); setStmtDateTo(''); setStmtSupplierFilter('all'); setStmtTypeFilter('all'); }}>
-                Réinitialiser les filtres
+                {t('ui.resetFilters')}
               </Button>
             )}
           </div>
@@ -396,7 +396,7 @@ export const PurchaseStatementSection = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="card-elevated p-6">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('ledger.debit')} (Total)</p>
+                <p className="text-sm text-muted-foreground">{t('ledger.debit')}</p>
                 <TrendingUp className="w-4 h-4 text-primary" />
               </div>
               <p className="text-2xl font-heading font-bold text-foreground">
@@ -405,7 +405,7 @@ export const PurchaseStatementSection = () => {
             </div>
             <div className="card-elevated p-6">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('ledger.credit')} (Versé)</p>
+                <p className="text-sm text-muted-foreground">{t('ledger.credit')}</p>
                 <CheckSquare className="w-4 h-4 text-success" />
               </div>
               <p className="text-2xl font-heading font-bold text-success">
@@ -414,7 +414,7 @@ export const PurchaseStatementSection = () => {
             </div>
             <div className="card-elevated p-6">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">Solde (Reste)</p>
+                <p className="text-sm text-muted-foreground">{t('ui.balanceDue')}</p>
                 <FileX className="w-4 h-4 text-destructive" />
               </div>
               <p className="text-2xl font-heading font-bold text-destructive">
@@ -429,18 +429,18 @@ export const PurchaseStatementSection = () => {
               <div>
                 <h3 className="font-heading font-semibold text-foreground">{t('ledger.title')}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {filteredStatementInvoices.length} facture{filteredStatementInvoices.length !== 1 ? 's' : ''}
-                  {selectedStatementDocs.size > 0 && ` · ${selectedStatementDocs.size} sélectionnée${selectedStatementDocs.size !== 1 ? 's' : ''}`}
+                  {t('ui.invoiceCount', { count: filteredStatementInvoices.length })}
+                  {selectedStatementDocs.size > 0 && ` · ${t('ui.selectedCount', { count: selectedStatementDocs.size })}`}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={handleExportStatementPDF} disabled={selectedStatementDocs.size === 0} className="gap-2">
                   <FileText className="w-4 h-4" />
-                  Exporter PDF
+                  {t('ui.exportPdfShort')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleExportSelected} disabled={selectedStatementDocs.size === 0} className="gap-2">
                   <FileSpreadsheet className="w-4 h-4" />
-                  Exporter Excel
+                  {t('ui.exportExcelShort')}
                 </Button>
               </div>
             </div>
@@ -459,8 +459,8 @@ export const PurchaseStatementSection = () => {
                     <TableHead>{t('common.date')}</TableHead>
                     <TableHead>{t('documents.supplier')}</TableHead>
                     <TableHead>{t('documents.invoiceNumber')}</TableHead>
-                    <TableHead className="text-right font-bold">{t('ledger.debit')} (TTC)</TableHead>
-                    <TableHead className="text-right">Total HT</TableHead>
+                    <TableHead className="text-right font-bold">{t('ui.debitInclTax')}</TableHead>
+                    <TableHead className="text-right">{t('ui.totalExclTax')}</TableHead>
                     <TableHead className="text-right">{t('ledger.credit')}</TableHead>
                     <TableHead className="text-right">{t('ledger.balance')}</TableHead>
                     <TableHead className="text-center">{t('common.status')}</TableHead>

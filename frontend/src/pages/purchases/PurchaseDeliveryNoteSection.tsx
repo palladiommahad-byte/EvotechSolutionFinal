@@ -180,7 +180,6 @@ export const PurchaseDeliveryNoteSection = () => {
                         <CommandList>
                           <CommandEmpty>
                             {t('purchases.noBCFound', { defaultValue: 'Aucun BC trouvé.' })}
-                            {' '}({purchaseOrders.length} BCs total, {purchaseOrders.filter(bc => !formSupplier || bc.supplierData?.id === formSupplier || bc.supplier === formSupplier).length} for this supplier)
                           </CommandEmpty>
                           <CommandGroup>
                             {formReferenceBC && (
@@ -405,7 +404,7 @@ export const PurchaseDeliveryNoteSection = () => {
           {selectedDocuments.size > 0 && (
             <div className="card-elevated p-4 flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">
-                {selectedDocuments.size} BL{selectedDocuments.size > 1 ? 's' : ''} sélectionné{selectedDocuments.size > 1 ? 's' : ''}
+                {t('ui.notesSelected', { count: selectedDocuments.size })}
               </span>
               <div className="flex items-center gap-2">
                 {/* Créer Facture Achat */}
@@ -416,7 +415,7 @@ export const PurchaseDeliveryNoteSection = () => {
                   onClick={() => setShowCreateInvoiceModal(true)}
                 >
                   <Receipt className="w-4 h-4" />
-                  Créer Facture
+                  {t('ui.createInvoice')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
                   <Copy className="w-4 h-4" />
@@ -473,7 +472,7 @@ export const PurchaseDeliveryNoteSection = () => {
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('documents.items')}</TableHead>
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-right">{t('documents.totalTTC')}</TableHead>
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.status')}</TableHead>
-                  <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">Facturation</TableHead>
+                  <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('ui.billing')}</TableHead>
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -564,7 +563,7 @@ export const PurchaseDeliveryNoteSection = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                              title="Créer Facture pour ce BL"
+                              title={t('ui.createInvoiceForNote')}
                               onClick={() => {
                                 setSelectedDocuments(new Set([doc.id]));
                                 setShowCreateInvoiceModal(true);

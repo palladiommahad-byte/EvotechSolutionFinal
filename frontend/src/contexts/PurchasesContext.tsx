@@ -284,39 +284,8 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
         })),
       });
     },
-    onSuccess: async (purchaseOrder: PurchaseOrderWithItems, variables: Omit<PurchaseDocument, 'id' | 'type'>) => {
+    onSuccess: (purchaseOrder: PurchaseOrderWithItems) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_orders'] });
-
-      // Automatically create treasury payment entry for the purchase order
-      try {
-        const supplierName = variables.supplierData?.company || variables.supplierData?.name || variables.supplier || 'Unknown Supplier';
-        const paymentMethod = variables.paymentMethod || 'cash';
-
-        // Determine initial status based on payment method
-        let initialStatus: 'in-hand' | 'pending_bank' | 'cleared' = 'in-hand';
-        if (paymentMethod === 'bank_transfer') {
-          initialStatus = 'pending_bank';
-        }
-
-        await treasuryService.createPayment({
-          invoice_id: purchaseOrder.document_id,
-          invoice_number: purchaseOrder.document_id,
-          entity: supplierName,
-          amount: purchaseOrder.subtotal, // Purchase orders don't have tax, use subtotal
-          payment_method: paymentMethod,
-          status: initialStatus,
-          date: purchaseOrder.date,
-          payment_type: 'purchase',
-          notes: `Auto-created from purchase order ${purchaseOrder.document_id}`,
-        });
-
-        // Invalidate treasury queries to refresh the data
-        queryClient.invalidateQueries({ queryKey: ['treasury', 'payments'] });
-      } catch (treasuryError) {
-        // Log error but don't fail the purchase order creation
-        console.error('Error creating treasury payment entry:', treasuryError);
-        // Still show success for purchase order creation
-      }
 
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast({ title: 'Purchase order created successfully', description: `Order ${purchaseOrder.document_id} created.`, variant: 'success' });
@@ -470,40 +439,8 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
         })),
       });
     },
-    onSuccess: async (purchaseInvoice: PurchaseInvoiceWithItems, variables: Omit<PurchaseDocument, 'id' | 'type'>) => {
+    onSuccess: (purchaseInvoice: PurchaseInvoiceWithItems) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_invoices'] });
-
-      // Automatically create treasury payment entry for the purchase invoice
-      try {
-        const supplierName = variables.supplierData?.company || variables.supplierData?.name || variables.supplier || 'Unknown Supplier';
-        const paymentMethod = variables.paymentMethod || 'cash';
-
-        // Determine initial status based on payment method
-        let initialStatus: 'in-hand' | 'pending_bank' | 'cleared' = 'in-hand';
-        if (paymentMethod === 'bank_transfer') {
-          initialStatus = 'pending_bank';
-        }
-
-        await treasuryService.createPayment({
-          invoice_id: purchaseInvoice.document_id,
-          invoice_number: purchaseInvoice.document_id,
-          entity: supplierName,
-          amount: purchaseInvoice.total, // Purchase invoices include tax in total
-          payment_method: paymentMethod,
-          status: initialStatus,
-          date: purchaseInvoice.date,
-          payment_type: 'purchase',
-          bank_account_id: purchaseInvoice.bank_account_id,
-          notes: `Auto-created from purchase invoice ${purchaseInvoice.document_id} (VAT: ${purchaseInvoice.vat_amount})`,
-        });
-
-        // Invalidate treasury queries to refresh the data
-        queryClient.invalidateQueries({ queryKey: ['treasury', 'payments'] });
-      } catch (treasuryError) {
-        // Log error but don't fail the purchase invoice creation
-        console.error('Error creating treasury payment entry:', treasuryError);
-        // Still show success for purchase invoice creation
-      }
 
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast({ title: 'Purchase invoice created successfully', description: `Invoice ${purchaseInvoice.document_id} created.`, variant: 'success' });

@@ -250,7 +250,7 @@ router.post('/', asyncHandler(async (req, res) => {
                             [
                                 'Low Stock Alert',
                                 `Product "${p.name}" is running low after Delivery Note #${document_id}.Current: ${p.stock}, Min: ${p.min_stock}`,
-                                `/ inventory / products / ${p.id}`
+                                '/inventory'
                             ]
                         );
                     }
@@ -438,7 +438,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
                                 [
                                     'Low Stock Alert',
                                     `Product "${p.name}" is running low after Update to Delivery Note #${updatedNote.document_id}. Current: ${p.stock}, Min: ${p.min_stock}`,
-                                    `/inventory/products/${p.id}`
+                                    '/inventory'
                                 ]
                             );
                         }

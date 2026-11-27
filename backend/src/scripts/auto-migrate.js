@@ -108,7 +108,8 @@ async function runAutoMigrations() {
 
     } catch (error) {
         console.error('❌ [Auto-Migrate] Error during migration check:', error.message);
-        // Don't crash the server - let it start anyway
+        // Let the caller know, so it can retry once the database is reachable
+        throw error;
     } finally {
         await pool.end();
     }

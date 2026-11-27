@@ -936,7 +936,7 @@ router.patch('/:id/status', asyncHandler(async (req, res) => {
                 [
                     'Payment Received',
                     `Invoice ${invoice.document_id} has been marked as PAID.`,
-                    `/sales/invoices/${id}`
+                    '/sales/factures'
                 ]
             );
         }

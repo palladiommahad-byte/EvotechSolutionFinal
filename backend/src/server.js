@@ -88,8 +88,9 @@ app.use((req, res) => {
 
 // Start server with auto-migrations
 async function startServer() {
-    // Wait for database to be ready (Docker containers may start at different times)
-    const MAX_RETRIES = 10;
+    // Wait for database to be ready (Docker containers may start at different times).
+    // A first install can take a while to create the database: allow 2 minutes.
+    const MAX_RETRIES = 40;
     const RETRY_DELAY_MS = 3000;
     
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
@@ -99,8 +100,10 @@ async function startServer() {
         } catch (error) {
             if (attempt === MAX_RETRIES) {
                 console.error('❌ Could not connect to database after multiple attempts.');
-                console.error('   The server will start anyway, but some features may not work.');
-                break;
+                console.error('   Stopping so that the server is restarted and tries again.');
+                // Starting without migrations would leave the app on an outdated
+                // (or empty) database. Docker restarts the server automatically.
+                process.exit(1);
             }
             console.log(`⏳ Database not ready yet (attempt ${attempt}/${MAX_RETRIES}). Retrying in ${RETRY_DELAY_MS / 1000}s...`);
             await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));

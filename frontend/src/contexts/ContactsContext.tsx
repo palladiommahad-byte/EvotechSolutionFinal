@@ -104,7 +104,6 @@ export const ContactsProvider = ({ children }: { children: ReactNode }) => {
       ...client,
       contact_type: 'client',
       if_number: client.ifNumber,
-      total_transactions: 0,
     };
     await addMutation.mutateAsync(contactToCreate);
   }, [addMutation]);
@@ -114,7 +113,6 @@ export const ContactsProvider = ({ children }: { children: ReactNode }) => {
       ...supplier,
       contact_type: 'supplier',
       if_number: supplier.ifNumber,
-      total_transactions: 0,
     };
     await addMutation.mutateAsync(contactToCreate);
   }, [addMutation]);

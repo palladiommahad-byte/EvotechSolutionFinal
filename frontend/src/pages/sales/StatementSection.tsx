@@ -303,10 +303,10 @@ export const StatementSection = () => {
 
           {/* ── Smart Filters ─────────────────────────────────────────── */}
           <div className="card-elevated p-4 space-y-3">
-            <h4 className="text-sm font-semibold text-foreground">Filtres</h4>
+            <h4 className="text-sm font-semibold text-foreground">{t('ui.filters')}</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Date début</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.startDate')}</Label>
                 <Input
                   type="date"
                   value={stmtDateFrom}
@@ -315,7 +315,7 @@ export const StatementSection = () => {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Date fin</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.endDate')}</Label>
                 <Input
                   type="date"
                   value={stmtDateTo}
@@ -324,7 +324,7 @@ export const StatementSection = () => {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Client</Label>
+                <Label className="text-xs text-muted-foreground">{t('ui.client')}</Label>
                 <Popover open={stmtClientOpen} onOpenChange={setStmtClientOpen}>
                   <PopoverTrigger asChild>
                     <Button
@@ -333,7 +333,7 @@ export const StatementSection = () => {
                       className="w-full h-8 text-sm font-normal justify-between px-3"
                     >
                       <span className="truncate">
-                        {stmtClientFilter === 'all' ? 'Tous les clients' : stmtClientFilter}
+                        {stmtClientFilter === 'all' ? t('ui.allClients') : stmtClientFilter}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 opacity-50 shrink-0 ml-1" />
                     </Button>
@@ -341,7 +341,7 @@ export const StatementSection = () => {
                   <PopoverContent className="w-64 p-0" align="start">
                     <div className="p-2 border-b">
                       <Input
-                        placeholder="Rechercher un client..."
+                        placeholder={t('ui.searchClient')}
                         value={stmtClientSearch}
                         onChange={e => setStmtClientSearch(e.target.value)}
                         className="h-7 text-sm"
@@ -365,28 +365,28 @@ export const StatementSection = () => {
                             setStmtClientSearch('');
                           }}
                         >
-                          {val === 'all' ? 'Tous les clients' : val}
+                          {val === 'all' ? t('ui.allClients') : val}
                         </div>
                       ))}
                       {stmtClientSearch && statementClients.filter(c =>
                         c.name.toLowerCase().includes(stmtClientSearch.toLowerCase())
                       ).length === 0 && (
-                        <p className="px-3 py-4 text-sm text-muted-foreground text-center">Aucun client trouvé</p>
+                        <p className="px-3 py-4 text-sm text-muted-foreground text-center">{t('ui.noClient')}</p>
                       )}
                     </div>
                   </PopoverContent>
                 </Popover>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Type de mouvement</Label>
-                <Select value={stmtTypeFilter} onValueChange={(v) => setStmtTypeFilter(v)}>
+                <Label className="text-xs text-muted-foreground">{t('ui.movementType')}</Label>
+                <Select value={stmtTypeFilter} onValueChange={(v) => setStmtTypeFilter(v as 'all' | 'debit' | 'credit')}>
                   <SelectTrigger className="h-8 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Débit &amp; Crédit</SelectItem>
-                    <SelectItem value="debit">Débit uniquement</SelectItem>
-                    <SelectItem value="credit">Crédit uniquement</SelectItem>
+                    <SelectItem value="all">{t('ui.debitAndCredit')}</SelectItem>
+                    <SelectItem value="debit">{t('ui.debitOnly')}</SelectItem>
+                    <SelectItem value="credit">{t('ui.creditOnly')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -398,7 +398,7 @@ export const StatementSection = () => {
                 className="text-xs h-7 text-muted-foreground"
                 onClick={() => { setStmtDateFrom(''); setStmtDateTo(''); setStmtClientFilter('all'); setStmtTypeFilter('all'); }}
               >
-                Réinitialiser les filtres
+                {t('ui.resetFilters')}
               </Button>
             )}
           </div>
@@ -440,8 +440,8 @@ export const StatementSection = () => {
               <div>
                 <h3 className="font-heading font-semibold text-foreground">{t('ledger.globalLedger')}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {filteredStatementInvoices.length} facture{filteredStatementInvoices.length !== 1 ? 's' : ''}
-                  {selectedStatementDocs.size > 0 && ` · ${selectedStatementDocs.size} sélectionnée${selectedStatementDocs.size !== 1 ? 's' : ''}`}
+                  {t('ui.invoiceCount', { count: filteredStatementInvoices.length })}
+                  {selectedStatementDocs.size > 0 && ` · ${t('ui.selectedCount', { count: selectedStatementDocs.size })}`}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -453,7 +453,7 @@ export const StatementSection = () => {
                   className="gap-2"
                 >
                   <FileText className="w-4 h-4" />
-                  Exporter PDF
+                  {t('ui.exportPdfShort')}
                 </Button>
                 <Button
                   variant="outline"
@@ -463,7 +463,7 @@ export const StatementSection = () => {
                   className="gap-2"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
-                  Exporter Excel
+                  {t('ui.exportExcelShort')}
                 </Button>
               </div>
             </div>
@@ -482,8 +482,8 @@ export const StatementSection = () => {
                     <TableHead>{t('common.date')}</TableHead>
                     <TableHead>{t('documents.client')}</TableHead>
                     <TableHead>{t('documents.invoiceNumber')}</TableHead>
-                    <TableHead className="text-right font-bold">{t('ledger.debit')} (TTC)</TableHead>
-                    <TableHead className="text-right">Total HT</TableHead>
+                    <TableHead className="text-right font-bold">{t('ui.debitInclTax')}</TableHead>
+                    <TableHead className="text-right">{t('ui.totalExclTax')}</TableHead>
                     <TableHead className="text-right">{t('ledger.credit')}</TableHead>
                     <TableHead className="text-right">{t('ledger.balance')}</TableHead>
                     <TableHead className="text-center">{t('common.status')}</TableHead>

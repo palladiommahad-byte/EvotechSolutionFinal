@@ -140,7 +140,10 @@ export const treasuryService = {
     try {
       return await apiClient.get<TreasuryPayment>(`/treasury/payments/invoice/${invoiceNumber}?paymentType=${paymentType}`);
     } catch (error) {
-      console.error('Error fetching payment by invoice number:', error);
+      // "Not found" just means no payment has been recorded for this document yet
+      if (!/not found/i.test((error as Error)?.message ?? '')) {
+        console.error('Error fetching payment by invoice number:', error);
+      }
       return null;
     }
   },

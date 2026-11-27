@@ -247,7 +247,7 @@ router.post('/', asyncHandler(async (req, res) => {
             [
                 'Low Stock Alert',
                 `New Product "${name}" (${sku}) created with low stock. Current: ${stock}, Min: ${actualMinStock}`,
-                '/inventory/products'
+                '/inventory'
             ]
         );
     }
@@ -320,7 +320,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
                 [
                     'Low Stock Alert',
                     `Product "${name || current.name}" is running low. Current: ${newStock}, Min: ${newMinStock}`,
-                    `/inventory/products/${id}`
+                    '/inventory'
                 ]
             );
         }
@@ -391,7 +391,7 @@ router.put('/:id/stock', asyncHandler(async (req, res) => {
                 [
                     'Low Stock Alert',
                     `Product "${product.name}" stock manually updated. Current: ${product.stock}, Min: ${minStock}`,
-                    `/inventory/products/${id}`
+                    '/inventory'
                 ]
             );
         }

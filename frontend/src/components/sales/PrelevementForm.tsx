@@ -109,7 +109,7 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
         }
 
         if (items.length === 0) {
-            toast({ title: 'Validation Error', description: 'At least one item is required', variant: 'destructive' });
+            toast({ title: 'Validation Error', description: t('ui.oneItemRequired'), variant: 'destructive' });
             return;
         }
 
@@ -184,12 +184,12 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Date du prélèvement</Label>
+                                <Label>{t('ui.prelevementDate')}</Label>
                                 <Input type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <Label>Numéro de prélèvement</Label>
+                                    <Label>{t('ui.prelevementNumber')}</Label>
                                     {isManualId ? (
                                         companyInfo?.autoNumberDocuments !== false && (
                                             <Button
@@ -243,18 +243,18 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                     <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
                                         <div className="grid grid-cols-12 gap-4">
                                             <div className="col-span-12 md:col-span-5">
-                                                <Label className="text-xs font-medium mb-1.5 block">Product (Optional)</Label>
+                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.productOptional')}</Label>
                                                 <ProductSearch
                                                     products={products as any}
                                                     value={item.productId}
                                                     onSelect={(product) => handleProductSelect(item.id, product as any)}
-                                                    placeholder="Search product..."
+                                                    placeholder={t('ui.searchProduct')}
                                                 />
                                             </div>
                                             <div className="col-span-12 md:col-span-7">
-                                                <Label className="text-xs font-medium mb-1.5 block">Description</Label>
+                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.description')}</Label>
                                                 <Input
-                                                    placeholder="Description"
+                                                    placeholder={t('ui.description')}
                                                     value={item.description}
                                                     onChange={(e) => updateItem(item.id, 'description', e.target.value)}
                                                     className="w-full"
@@ -263,7 +263,7 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                         </div>
                                         <div className="grid grid-cols-12 gap-4 items-end">
                                             <div className="col-span-4 md:col-span-2">
-                                                <Label className="text-xs font-medium mb-1.5 block">Quantity</Label>
+                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.quantity')}</Label>
                                                 <Input
                                                     type="number"
                                                     min="1"
@@ -273,7 +273,7 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                                 />
                                             </div>
                                             <div className="col-span-4 md:col-span-4">
-                                                <Label className="text-xs font-medium mb-1.5 block">Unit Price (MAD)</Label>
+                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.unitPrice')}</Label>
                                                 <Input
                                                     type="number"
                                                     min="0"
@@ -284,7 +284,7 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                                 />
                                             </div>
                                             <div className="col-span-4 md:col-span-4">
-                                                <Label className="text-xs font-medium mb-1.5 block">Total (MAD)</Label>
+                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.totalMad')}</Label>
                                                 <Input value={item.total.toFixed(2)} disabled className="w-full font-medium" />
                                             </div>
                                             <div className="col-span-12 md:col-span-2 flex justify-end">
@@ -294,7 +294,7 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                                     className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
                                                     onClick={() => removeItem(item.id)}
                                                     disabled={items.length === 1}
-                                                    title="Remove item"
+                                                    title={t('ui.removeItem')}
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </Button>
@@ -326,11 +326,11 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                     <div className="card-elevated p-6 sticky top-6">
                         <div className="flex items-center gap-2 mb-4">
                             <FileText className="w-5 h-5 text-primary" />
-                            <h3 className="font-heading font-semibold text-foreground text-lg sm:text-base leading-tight">Résumé du prélèvement</h3>
+                            <h3 className="font-heading font-semibold text-foreground text-lg sm:text-base leading-tight">{t('ui.prelevementSummary')}</h3>
                         </div>
                         <div className="space-y-3 overflow-visible">
                             <div className="flex justify-between py-3 text-lg gap-4 overflow-visible">
-                                <span className="font-semibold text-foreground flex-shrink-0">Total</span>
+                                <span className="font-semibold text-foreground flex-shrink-0">{t('ui.total')}</span>
                                 <span className="font-heading font-bold text-primary break-words overflow-visible whitespace-normal text-right min-w-0">
                                     <CurrencyDisplay amount={total} />
                                 </span>
@@ -339,11 +339,11 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                         <div className="mt-6 space-y-2">
                             <Button className="w-full gap-2 btn-primary-gradient" onClick={handleSubmit} disabled={isSubmitting}>
                                 <Send className="w-4 h-4" />
-                                {isSubmitting ? 'Creating...' : 'Create & Send Prélèvement'}
+                                {isSubmitting ? t('ui.creating') : t('ui.createSendPrelevement')}
                             </Button>
                             <Button variant="outline" className="w-full gap-2" disabled>
                                 <Download className="w-4 h-4" />
-                                Download PDF
+                                {t('ui.downloadPdf')}
                             </Button>
                         </div>
                     </div>

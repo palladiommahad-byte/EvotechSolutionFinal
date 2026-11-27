@@ -228,7 +228,6 @@ export const PurchaseInvoiceSection = () => {
                         <CommandList>
                           <CommandEmpty>
                             {t('purchases.noBLFound', { defaultValue: 'Aucun BL trouvé.' })}
-                            {' '}({deliveryNotes.length} BLs total, {deliveryNotes.filter(bl => !formSupplier || bl.supplierData?.id === formSupplier || bl.supplier === formSupplier).length} for this supplier)
                           </CommandEmpty>
                           <CommandGroup>
                             {formReferenceBL && (
@@ -311,7 +310,7 @@ export const PurchaseInvoiceSection = () => {
                 <div className="space-y-2 md:col-span-2 p-4 bg-muted/40 rounded-lg border border-border">
                   <Label className="font-medium flex items-center gap-2 mb-2">
                     <Paperclip className="w-4 h-4 text-primary" />
-                    {t('common.attachment')} (Image/PDF)
+                    {t('common.attachment')}{' '}{t('ui.imageOrPdf')}
                   </Label>
                   <div className="flex items-center gap-2">
                     <Input

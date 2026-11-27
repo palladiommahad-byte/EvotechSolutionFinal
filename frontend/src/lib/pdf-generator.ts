@@ -296,7 +296,8 @@ export const generateDeliveryNotePDF = async (document: {
     : createFallbackItems(document.items, document.total);
 
   await generatePDFFromTemplate({
-    type: document.type || 'delivery_note',
+    // "divers" uses the delivery note layout and keeps its own type name
+    type: (document.type || 'delivery_note') as 'delivery_note',
     documentId: document.id,
     date: document.date,
     client: document.client,

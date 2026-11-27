@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
 const { spawn } = require('child_process');
+const { runAutoMigrations } = require('../scripts/auto-migrate');
 
 const BACKUP_ROOT = path.resolve(process.env.BACKUP_DIR || '/app/backups');
 const CONFIG_ROOT = path.resolve(process.env.BACKUP_CONFIG_DIR || '/app/backup-config');
@@ -150,8 +151,15 @@ async function restoreLatestBackup() {
     ]);
     await run('pg_restore', [
         '--host', DATABASE_HOST, '--port', DATABASE_PORT, '--username', DATABASE_USER,
-        '--dbname', DATABASE, '--clean', '--if-exists', '--no-owner', '--no-privileges', '--exit-on-error', latest.path,
+        '--dbname', DATABASE, '--clean', '--if-exists', '--no-owner', '--no-privileges',
+        // All or nothing: a failed restore leaves the current data as it was
+        '--single-transaction', '--exit-on-error', latest.path,
     ]);
+    // The backup may predate the current version: bring its schema up to date
+    await runAutoMigrations().catch(() => {
+        // The data is restored; pending migrations run at the next server start
+        console.error('Database restored, but migrations did not run. Restart the server to apply them.');
+    });
     return { restored: latest, safetyBackup };
 }
 

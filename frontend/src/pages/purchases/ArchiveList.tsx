@@ -67,7 +67,7 @@ export const ArchiveList = () => {
             ) : (
               rows.map((doc) => {
                 const last = lastActivityDate(doc);
-                const supplierName = doc.supplierData?.name || doc.supplier;
+                const supplierName = doc.supplier; // same name as the page's own list
                 return (
                   <TableRow key={doc.id}>
                     <TableCell className="py-2.5">

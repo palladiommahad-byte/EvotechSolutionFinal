@@ -47,7 +47,7 @@ async function checkOverdueInvoices() {
                 [
                     'Overdue Invoice',
                     `Invoice ${invoice.document_id} for ${clientName} is overdue by ${daysOverdue} days.`,
-                    `/sales/invoices/${invoice.id}`
+                    '/sales/factures'
                 ]
             );
         }
@@ -79,7 +79,7 @@ async function checkUpcomingDueDates() {
                 [
                     'Upcoming Due Date',
                     `Invoice ${invoice.document_id} for ${clientName} is due in 3 days.`,
-                    `/sales/invoices/${invoice.id}`
+                    '/sales/factures'
                 ]
             );
         }
@@ -115,7 +115,7 @@ async function checkLowStock() {
                     [
                         'Low Stock Alert',
                         `Product "${product.name}" (${product.sku}) is running low. Current: ${product.stock}, Min: ${product.min_stock}`,
-                        `/inventory/products/${product.id}`
+                        '/inventory'
                     ]
                 );
             }

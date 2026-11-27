@@ -55,6 +55,15 @@ const isValidUUID = (str: string | undefined | null): boolean => {
   return uuidRegex.test(str);
 };
 
+/** Older server notifications link to addresses that have no page: map them to the right one */
+const normalizeActionUrl = (url?: string) => {
+  if (!url) return url;
+  const clean = url.replace(/\s+/g, '');
+  if (clean.startsWith('/sales/invoices')) return '/sales/factures';
+  if (clean.startsWith('/inventory/products')) return '/inventory';
+  return clean;
+};
+
 export const NotificationProvider = ({ children }: NotificationProviderProps) => {
   const { user } = useAuth();
   
@@ -81,7 +90,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
       type: n.type as NotificationType,
       timestamp: n.created_at ? new Date(n.created_at) : new Date(),
       read: n.read,
-      actionUrl: n.action_url,
+      actionUrl: normalizeActionUrl(n.action_url),
       actionLabel: n.action_label,
     }));
   }, [dbNotifications]);

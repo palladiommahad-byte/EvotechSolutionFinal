@@ -9,13 +9,21 @@ const pool = new Pool({
 });
 
 // Test database connection
-pool.on('connect', () => {
+pool.on('connect', (client) => {
     console.log('✅ Connected to PostgreSQL database');
+    // A connection that drops while checked out must not crash the server;
+    // the query using it fails on its own.
+    client.on('error', (err) => {
+        console.error('❌ Database connection error:', err.message);
+    });
 });
 
+// An idle connection can be closed by the database (a restore terminates all
+// connections, or Postgres restarts). The pool discards it and opens a new one
+// on the next query, so the server keeps running. Exiting here used to kill the
+// server in the middle of a restore, before any data was restored.
 pool.on('error', (err) => {
-    console.error('❌ Unexpected error on idle client', err);
-    process.exit(-1);
+    console.error('❌ Unexpected error on idle client:', err.message);
 });
 
 // Helper function to execute queries

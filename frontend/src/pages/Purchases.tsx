@@ -473,7 +473,7 @@ export const Purchases = () => {
           ...item,
           id: crypto.randomUUID(),
           quantity: parseFloat(String(item.quantity)) || 0,
-          unitPrice: parseFloat(String(item.unitPrice || item.unit_price)) || 0,
+          unitPrice: parseFloat(String(item.unitPrice || (item as { unit_price?: number }).unit_price)) || 0,
           total: parseFloat(String(item.total)) || 0,
         }))
       : [{ id: `new-${Date.now()}`, description: '', quantity: 1, unitPrice: 0, total: 0 }];
@@ -1514,6 +1514,8 @@ export const Purchases = () => {
   // same way switching tabs used to.
   useEffect(() => {
     setDocumentType(activeTab);
+    setSearchQuery('');
+    setStatusFilter('all');
     setSelectedDocuments(new Set()); // Clear selection when switching type
     // Reset manual ID state when switching type
     setIsManualId(false);
@@ -1888,7 +1890,7 @@ export const Purchases = () => {
                     <Label>Date</Label>
                     <Input
                       type="date"
-                      value={editFormData.date || ''}
+                      value={String(editFormData.date || '').slice(0, 10)}
                       onChange={(e) => setEditFormData({ ...editFormData, date: e.target.value })}
                     />
                   </div>

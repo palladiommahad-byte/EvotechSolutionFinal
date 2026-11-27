@@ -81,7 +81,7 @@ export const DeliveryNoteSection = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <div className="card-elevated p-6">
-              <h3 className="font-heading font-semibold text-foreground mb-4">Client Information</h3>
+              <h3 className="font-heading font-semibold text-foreground mb-4">{t('ui.clientInformation')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>{t('documents.selectClient')}</Label>
@@ -195,9 +195,9 @@ export const DeliveryNoteSection = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Bon de commande client</Label>
+                  <Label>{t('ui.clientPo')}</Label>
                   <Input
-                    placeholder="N° bon de commande client..."
+                    placeholder={t('ui.clientPoPlaceholder')}
                     value={formClientPoNumber}
                     onChange={(e) => setFormClientPoNumber(e.target.value)}
                   />
@@ -287,9 +287,9 @@ export const DeliveryNoteSection = () => {
                         />
                       </div>
                       <div className="col-span-2">
-                        <Label className="text-xs font-medium mb-1.5 block">Unité</Label>
+                        <Label className="text-xs font-medium mb-1.5 block">{t('ui.unit')}</Label>
                         <Input
-                          placeholder="pcs, kg..."
+                          placeholder={t('ui.unitExample')}
                           value={item.unit || ''}
                           onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
                           className="w-full"
@@ -394,7 +394,7 @@ export const DeliveryNoteSection = () => {
           {selectedDocuments.size > 0 && (
             <div className="card-elevated p-4 flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">
-                {selectedDocuments.size} BL{selectedDocuments.size > 1 ? 's' : ''} sélectionné{selectedDocuments.size > 1 ? 's' : ''}
+                {t('ui.notesSelected', { count: selectedDocuments.size })}
               </span>
               <div className="flex items-center gap-2">
                 {/* Créer Facture — only shown on the BL list tab */}
@@ -406,36 +406,36 @@ export const DeliveryNoteSection = () => {
                   onClick={() => setShowCreateInvoiceModal(true)}
                 >
                   <Receipt className="w-4 h-4" />
-                  Créer Facture
+                  {t('ui.createInvoice')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
                   <Copy className="w-4 h-4" />
-                  Duplicate Selected
+                  {t('ui.duplicateSelected')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleBulkDelete} className="gap-2">
                   <Trash2 className="w-4 h-4" />
-                  Delete Selected
+                  {t('ui.deleteSelected')}
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="gap-2">
                       <Download className="w-4 h-4" />
-                      Export Selected
+                      {t('ui.exportSelected')}
                       <ChevronDown className="w-3 h-3" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={handleBulkExportPDF} disabled={selectedDocuments.size === 0}>
                       <FileText className="w-4 h-4 mr-2" />
-                      Export as PDF
+                      {t('ui.exportPdf')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleBulkExportExcel} disabled={selectedDocuments.size === 0}>
                       <FileSpreadsheet className="w-4 h-4 mr-2" />
-                      Export as Excel
+                      {t('ui.exportExcel')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleBulkExportCSV} disabled={selectedDocuments.size === 0}>
                       <FileSpreadsheet className="w-4 h-4 mr-2" />
-                      Export as CSV
+                      {t('ui.exportCsv')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -465,7 +465,7 @@ export const DeliveryNoteSection = () => {
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-right">{t('documents.totalTTC')}</TableHead>
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.status')}</TableHead>
                   {activeTab === 'delivery_note' && (
-                    <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">Facturation</TableHead>
+                    <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('ui.billing')}</TableHead>
                   )}
                   <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">{t('common.actions')}</TableHead>
                 </TableRow>
@@ -474,7 +474,7 @@ export const DeliveryNoteSection = () => {
                 {filteredDocuments.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8 text-muted-foreground" align="center">
-                      No documents found
+                      {t('ui.noDocuments')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -538,7 +538,7 @@ export const DeliveryNoteSection = () => {
                             size="icon"
                             className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40"
                             onClick={() => handleViewDocument(doc)}
-                            title="View"
+                            title={t('ui.view')}
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -547,7 +547,7 @@ export const DeliveryNoteSection = () => {
                             size="icon"
                             className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40"
                             onClick={() => handleEditDocument(doc)}
-                            title="Edit"
+                            title={t('ui.edit')}
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -556,7 +556,7 @@ export const DeliveryNoteSection = () => {
                             size="icon"
                             className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
                             onClick={() => handleDownloadPDF(doc)}
-                            title="Download PDF"
+                            title={t('ui.downloadPdf')}
                           >
                             <Download className="w-4 h-4" />
                           </Button>
@@ -565,7 +565,7 @@ export const DeliveryNoteSection = () => {
                             size="icon"
                             className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
                             onClick={() => handlePrintPDF(doc)}
-                            title="Print"
+                            title={t('ui.print')}
                           >
                             <Printer className="w-4 h-4" />
                           </Button>
@@ -575,7 +575,7 @@ export const DeliveryNoteSection = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                              title="Créer Facture pour ce BL"
+                              title={t('ui.createInvoiceForNote')}
                               onClick={() => {
                                 setSelectedDocuments(new Set([doc.id]));
                                 setShowCreateInvoiceModal(true);
@@ -599,7 +599,7 @@ export const DeliveryNoteSection = () => {
                               size="icon"
                               className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                               onClick={() => handleSwitchView(doc)}
-                              title="View Associated Invoice"
+                              title={t('ui.viewInvoice')}
                             >
                               <Receipt className="w-4 h-4" />
                             </Button>
@@ -634,7 +634,7 @@ export const DeliveryNoteSection = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Receipt className="w-5 h-5 text-emerald-600" />
-              Créer une Facture
+              {t('ui.newInvoiceTitle')}
             </DialogTitle>
             <DialogDescription>
               {selectedDocuments.size === 1
@@ -645,7 +645,7 @@ export const DeliveryNoteSection = () => {
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="invoice-modal-date">Date de facturation</Label>
+              <Label htmlFor="invoice-modal-date">{t('ui.invoiceDate')}</Label>
               <Input
                 id="invoice-modal-date"
                 type="date"
@@ -654,7 +654,7 @@ export const DeliveryNoteSection = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="invoice-modal-due-date">Échéance (optionnel)</Label>
+              <Label htmlFor="invoice-modal-due-date">{t('ui.dueDateOptional')}</Label>
               <Input
                 id="invoice-modal-due-date"
                 type="date"
@@ -663,7 +663,7 @@ export const DeliveryNoteSection = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Mode de paiement</Label>
+              <Label>{t('ui.paymentMethod')}</Label>
               <Select
                 value={invoiceModalPaymentMethod}
                 onValueChange={(v) => setInvoiceModalPaymentMethod(v as 'cash' | 'check' | 'bank_transfer')}
@@ -680,10 +680,10 @@ export const DeliveryNoteSection = () => {
             </div>
             {invoiceModalPaymentMethod === 'bank_transfer' && (
               <div className="space-y-1.5">
-                <Label>Compte bancaire</Label>
+                <Label>{t('ui.bankAccount')}</Label>
                 <Select value={invoiceModalBankAccount} onValueChange={setInvoiceModalBankAccount}>
                   <SelectTrigger id="invoice-modal-bank-account">
-                    <SelectValue placeholder="Sélectionner un compte" />
+                    <SelectValue placeholder={t('ui.selectAccount')} />
                   </SelectTrigger>
                   <SelectContent>
                     {bankAccounts.map((acc) => (
@@ -696,10 +696,10 @@ export const DeliveryNoteSection = () => {
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="invoice-modal-note">Note (optionnel)</Label>
+              <Label htmlFor="invoice-modal-note">{t('ui.noteOptional')}</Label>
               <Textarea
                 id="invoice-modal-note"
-                placeholder="Note interne ou mention sur la facture..."
+                placeholder={t('ui.invoiceNotePlaceholder')}
                 value={invoiceModalNote}
                 onChange={(e) => setInvoiceModalNote(e.target.value)}
                 rows={2}
@@ -714,7 +714,7 @@ export const DeliveryNoteSection = () => {
               onClick={() => setShowCreateInvoiceModal(false)}
               disabled={isCreatingInvoice}
             >
-              Annuler
+              {t('ui.cancel')}
             </Button>
             <Button
               id="btn-confirm-creer-facture"
@@ -723,11 +723,11 @@ export const DeliveryNoteSection = () => {
               disabled={isCreatingInvoice || !invoiceModalDate}
             >
               {isCreatingInvoice ? (
-                <>Création en cours…</>
+                <>{t('ui.creating')}</>
               ) : (
                 <>
                   <Receipt className="w-4 h-4" />
-                  Créer la Facture
+                  {t('ui.createTheInvoice')}
                 </>
               )}
             </Button>

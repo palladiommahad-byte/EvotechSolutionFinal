@@ -23,6 +23,10 @@ export const ArchiveList = () => {
     handleViewDocument, handleEditDocument, handleDownloadPDF, handlePrintPDF,
   } = useSalesPage();
 
+  // Same name as the page's own list: only Divers and Prélèvement show the company name
+  const clientName = (doc: (typeof archivedDocuments)[number]) =>
+    doc.type === 'divers' || doc.type === 'prelevement' ? getClientDisplayName(doc) : doc.client;
+
   const rows = [...archivedDocuments].sort(
     (a, b) => (lastActivityDate(b)?.getTime() ?? 0) - (lastActivityDate(a)?.getTime() ?? 0),
   );
@@ -76,8 +80,8 @@ export const ArchiveList = () => {
                         {formatDocumentId(doc.id, doc.type)}
                       </span>
                     </TableCell>
-                    <TableCell className="max-w-[220px] truncate text-sm font-medium" title={getClientDisplayName(doc)}>
-                      {getClientDisplayName(doc)}
+                    <TableCell className="max-w-[220px] truncate text-sm font-medium" title={clientName(doc)}>
+                      {clientName(doc)}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{formatDate(doc.date)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{last ? formatDate(last.toISOString()) : '—'}</TableCell>

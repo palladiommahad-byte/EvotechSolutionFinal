@@ -130,10 +130,10 @@ export const DiversSection = () => {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label>Inventory Source ({t('common.warehouse')})</Label>
+                  <Label>{t('ui.inventorySource')}{t('common.warehouse')})</Label>
                   <Select value={formWarehouse} onValueChange={setFormWarehouse}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Warehouse" />
+                      <SelectValue placeholder={t('ui.selectWarehouse')} />
                     </SelectTrigger>
                     <SelectContent>
                       {warehouses.map((w) => (
@@ -173,18 +173,18 @@ export const DiversSection = () => {
                   <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-5">
-                        <Label className="text-xs font-medium mb-1.5 block">Product (Optional)</Label>
+                        <Label className="text-xs font-medium mb-1.5 block">{t('ui.productOptional')}</Label>
                         <ProductSearch
                           products={products}
                           value={item.productId}
                           onSelect={(product) => handleProductSelect(item.id, product)}
-                          placeholder="Search product..."
+                          placeholder={t('ui.searchProduct')}
                         />
                       </div>
                       <div className="col-span-7">
-                        <Label className="text-xs font-medium mb-1.5 block">Description</Label>
+                        <Label className="text-xs font-medium mb-1.5 block">{t('ui.description')}</Label>
                         <Input
-                          placeholder="Product or service description"
+                          placeholder={t('ui.itemDescription')}
                           value={item.description}
                           onChange={(e) => updateItem(item.id, 'description', e.target.value)}
                           className="w-full"
@@ -193,7 +193,7 @@ export const DiversSection = () => {
                     </div>
                     <div className="grid grid-cols-12 gap-4 items-end">
                       <div className="col-span-2">
-                        <Label className="text-xs font-medium mb-1.5 block">Quantity</Label>
+                        <Label className="text-xs font-medium mb-1.5 block">{t('ui.quantity')}</Label>
                         <Input
                           type="number"
                           min="1"
@@ -203,7 +203,7 @@ export const DiversSection = () => {
                         />
                       </div>
                       <div className="col-span-4">
-                        <Label className="text-xs font-medium mb-1.5 block">Unit Price (MAD)</Label>
+                        <Label className="text-xs font-medium mb-1.5 block">{t('ui.unitPrice')}</Label>
                         <Input
                           type="number"
                           min="0"
@@ -214,7 +214,7 @@ export const DiversSection = () => {
                         />
                       </div>
                       <div className="col-span-4">
-                        <Label className="text-xs font-medium mb-1.5 block">Total (MAD)</Label>
+                        <Label className="text-xs font-medium mb-1.5 block">{t('ui.totalMad')}</Label>
                         <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
                       </div>
                       <div className="col-span-2 flex justify-end">
@@ -224,7 +224,7 @@ export const DiversSection = () => {
                           className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
                           onClick={() => removeItem(item.id)}
                           disabled={items.length === 1}
-                          title="Remove item"
+                          title={t('ui.removeItem')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -238,9 +238,9 @@ export const DiversSection = () => {
             {/* Note Section */}
             <div className="card-elevated p-6">
               <div className="space-y-2">
-                <Label>Note (Optional)</Label>
+                <Label>{t('ui.noteOptional')}</Label>
                 <Textarea
-                  placeholder="Add any additional notes or comments..."
+                  placeholder={t('ui.notePlaceholder')}
                   value={formNote}
                   onChange={(e) => setFormNote(e.target.value)}
                   rows={3}
@@ -254,17 +254,17 @@ export const DiversSection = () => {
             <div className="card-elevated p-6 sticky top-6">
               <div className="flex items-center gap-2 mb-4">
                 <FileText className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-semibold text-foreground">Divers Summary</h3>
+                <h3 className="font-heading font-semibold text-foreground">{t('ui.diversSummary')}</h3>
               </div>
 {renderSummaryTotals('Subtotal (HT)', formTaxEnabled)}
               <div className="mt-6 space-y-2">
                 <Button className="w-full gap-2 btn-primary-gradient" onClick={handleCreateDocument}>
                   <Send className="w-4 h-4" />
-                  Create Divers
+                  {t('ui.createDivers')}
                 </Button>
                 <Button variant="outline" className="w-full gap-2" onClick={handlePreviewPDF}>
                   <Download className="w-4 h-4" />
-                  Download PDF
+                  {t('ui.downloadPdf')}
                 </Button>
               </div>
             </div>
@@ -279,7 +279,7 @@ export const DiversSection = () => {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by divers # or client..."
+                  placeholder={t('ui.searchDivers')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -287,14 +287,14 @@ export const DiversSection = () => {
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-[150px]">
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder={t('ui.status')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="sent">Sent</SelectItem>
-                  <SelectItem value="delivered">Delivered</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="all">{t('ui.allStatuses')}</SelectItem>
+                  <SelectItem value="draft">{t('ui.draft')}</SelectItem>
+                  <SelectItem value="sent">{t('ui.sent')}</SelectItem>
+                  <SelectItem value="delivered">{t('ui.delivered')}</SelectItem>
+                  <SelectItem value="cancelled">{t('ui.cancelled')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -303,37 +303,37 @@ export const DiversSection = () => {
           {selectedDocuments.size > 0 && (
             <div className="card-elevated p-4 flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">
-                {selectedDocuments.size} document{selectedDocuments.size > 1 ? 's' : ''} selected
+                {t('ui.documentsSelected', { count: selectedDocuments.size })}
               </span>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
                   <Copy className="w-4 h-4" />
-                  Duplicate Selected
+                  {t('ui.duplicateSelected')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleBulkDelete} className="gap-2">
                   <Trash2 className="w-4 h-4" />
-                  Delete Selected
+                  {t('ui.deleteSelected')}
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="gap-2">
                       <Download className="w-4 h-4" />
-                      Export Selected
+                      {t('ui.exportSelected')}
                       <ChevronDown className="w-3 h-3" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={handleBulkExportPDF} disabled={selectedDocuments.size === 0}>
                       <FileText className="w-4 h-4 mr-2" />
-                      Export as PDF
+                      {t('ui.exportPdf')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleBulkExportExcel} disabled={selectedDocuments.size === 0}>
                       <FileSpreadsheet className="w-4 h-4 mr-2" />
-                      Export as Excel
+                      {t('ui.exportExcel')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleBulkExportCSV} disabled={selectedDocuments.size === 0}>
                       <FileSpreadsheet className="w-4 h-4 mr-2" />
-                      Export as CSV
+                      {t('ui.exportCsv')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -368,7 +368,7 @@ export const DiversSection = () => {
                 {filteredDocuments.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={9} className="text-center py-8 text-muted-foreground" align="center">
-                      No documents found
+                      {t('ui.noDocuments')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -403,9 +403,9 @@ export const DiversSection = () => {
                       </TableCell>
                       <TableCell className="text-center py-2.5">
                         {doc.taxEnabled ? (
-                          <span className="text-xs font-medium text-success">Yes</span>
+                          <span className="text-xs font-medium text-success">{t('ui.yes')}</span>
                         ) : (
-                          <span className="text-xs font-medium text-muted-foreground">No</span>
+                          <span className="text-xs font-medium text-muted-foreground">{t('ui.no')}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-center py-2.5">
@@ -418,7 +418,7 @@ export const DiversSection = () => {
                             size="icon"
                             className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/40"
                             onClick={() => handleViewDocument(doc)}
-                            title="View"
+                            title={t('ui.view')}
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -427,7 +427,7 @@ export const DiversSection = () => {
                             size="icon"
                             className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40"
                             onClick={() => handleEditDocument(doc)}
-                            title="Edit"
+                            title={t('ui.edit')}
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -436,7 +436,7 @@ export const DiversSection = () => {
                             size="icon"
                             className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
                             onClick={() => handleDownloadPDF(doc)}
-                            title="Download PDF"
+                            title={t('ui.downloadPdf')}
                           >
                             <Download className="w-4 h-4" />
                           </Button>
@@ -445,7 +445,7 @@ export const DiversSection = () => {
                             size="icon"
                             className="h-8 w-8 text-slate-500 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/40"
                             onClick={() => handlePrintPDF(doc)}
-                            title="Print"
+                            title={t('ui.print')}
                           >
                             <Printer className="w-4 h-4" />
                           </Button>
@@ -464,7 +464,7 @@ export const DiversSection = () => {
                               size="icon"
                               className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10"
                               onClick={() => handleSwitchView(doc)}
-                              title="View Linked Invoice"
+                              title={t('ui.viewInvoice')}
                             >
                               <ArrowRightLeft className="w-4 h-4" />
                             </Button>

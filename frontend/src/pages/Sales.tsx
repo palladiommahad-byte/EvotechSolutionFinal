@@ -195,6 +195,7 @@ export const Sales = () => {
   const [stmtClientOpen, setStmtClientOpen] = useState(false);
   const [stmtClientSearch, setStmtClientSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const linkedSearchRef = React.useRef('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
   /* Duplicate declarations removed */
@@ -244,13 +245,12 @@ export const Sales = () => {
     if (doc.type === 'delivery_note') {
       const idBase = doc.id.replace('BL-', '').replace('FC-', '');
       // Try finding Invoice with FC- prefix
-      linked = invoices.find(inv => inv.id === `FC-${idBase}` || inv.documentId === `FC-${idBase}`);
-
-      // Fallback: Check if there's an invoice explicitly linked in DB (if we had that field in frontend model)
-      // Since we don't strictly have the new column in frontend types yet, trust the ID convention first
+      linked = invoices.find(inv => !!doc.invoice_id && inv._internalId === doc.invoice_id)
+        ?? invoices.find(inv => inv.id === `FC-${idBase}` || inv.documentId === `FC-${idBase}`);
     } else if (doc.type === 'invoice') {
       const idBase = doc.id.replace('FC-', '').replace('BL-', '');
-      linked = deliveryNotes.find(bl => bl.id === `BL-${idBase}` || bl.documentId === `BL-${idBase}`);
+      linked = deliveryNotes.find(bl => doc.linked_bls?.some(l => l.id === bl._internalId))
+        ?? deliveryNotes.find(bl => bl.id === `BL-${idBase}` || bl.documentId === `BL-${idBase}`);
     }
 
     return linked;
@@ -262,13 +262,17 @@ export const Sales = () => {
     return creditNotes.find(cn => cn.originalInvoice === invoice.id || cn.originalInvoice === invoice.documentId);
   };
 
+  /** Inner tab that shows a document: old finished documents are only in "Archives" */
+  const innerTabFor = (doc: SalesDocument) => (isArchived(doc) ? 'archive' : 'list');
+
   /** Switch to credit_note tab and highlight the linked avoir */
   const handleSwitchToAvoir = (invoice: SalesDocument) => {
     const creditNote = findLinkedCreditNote(invoice);
     if (!creditNote) return;
     setActiveTab('credit_note');
     setDocumentType('credit_note');
-    setCreditNoteTab('list');
+    setCreditNoteTab(innerTabFor(creditNote));
+    linkedSearchRef.current = creditNote.id;
     setSearchQuery(creditNote.id);
     setHighlightedDocId(creditNote.id);
     setTimeout(() => setHighlightedDocId(null), 2000);
@@ -291,7 +295,8 @@ export const Sales = () => {
     if (!invoice) return;
     setActiveTab('invoice');
     setDocumentType('invoice');
-    setInvoiceTab('list');
+    setInvoiceTab(innerTabFor(invoice));
+    linkedSearchRef.current = invoice.id;
     setSearchQuery(invoice.id);
     setHighlightedDocId(invoice.id);
     setTimeout(() => setHighlightedDocId(null), 2000);
@@ -361,14 +366,15 @@ export const Sales = () => {
       setActiveTab(linkedDoc.type);
       setDocumentType(linkedDoc.type);
 
-      // Smart Redirection: Switch inner tab to list
+      // Smart Redirection: Switch inner tab to the list (or archive) holding the document
       if (linkedDoc.type === 'delivery_note') {
-        setDeliveryNoteTab('list');
+        setDeliveryNoteTab(innerTabFor(linkedDoc));
       } else if (linkedDoc.type === 'invoice') {
-        setInvoiceTab('list');
+        setInvoiceTab(innerTabFor(linkedDoc));
       }
 
       // Smart Redirection: Filter to show only this document
+      linkedSearchRef.current = linkedDoc.id;
       setSearchQuery(linkedDoc.id);
 
       // Visual Highlight: Trigger glow effect
@@ -502,7 +508,7 @@ export const Sales = () => {
           ...item,
           id: crypto.randomUUID(),
           quantity: parseFloat(String(item.quantity)) || 0,
-          unitPrice: parseFloat(String(item.unitPrice || item.unit_price)) || 0,
+          unitPrice: parseFloat(String(item.unitPrice || (item as { unit_price?: number }).unit_price)) || 0,
           total: parseFloat(String(item.total)) || 0,
         }))
       : [{ id: `new-${Date.now()}`, description: '', quantity: 1, unitPrice: 0, total: 0 }];
@@ -862,7 +868,7 @@ export const Sales = () => {
           await generateCreditNotePDF({ ...d, companyInfo, originalInvoice: d.originalInvoice || d.original_invoice });
           break;
         case 'statement':
-          generateStatementPDF(doc);
+          generateStatementPDF(doc as unknown as Parameters<typeof generateStatementPDF>[0]);
           break;
       }
     } catch (error) {
@@ -1093,6 +1099,9 @@ export const Sales = () => {
   // action), reset per-type state the same way switching tabs used to.
   useEffect(() => {
     setDocumentType(activeTab);
+    // Keep the search only when a "go to linked document" button set it for this page
+    setSearchQuery(linkedSearchRef.current);
+    linkedSearchRef.current = '';
     setStatusFilter('all');
     setSelectedDocuments(new Set()); // Clear selection when switching type
     setFormTaxEnabled(true); // Reset tax toggle to ON (default) when switching type
@@ -1335,23 +1344,25 @@ export const Sales = () => {
         originalInvoice: documentType === 'credit_note' ? (formOriginalInvoice || undefined) : undefined,
       };
 
+      const payload = newDocumentData as unknown as Omit<SalesDocument, 'type' | 'id'>;
+
       // Create in database (except statements which are mock)
       let createdDoc: SalesDocument | undefined;
       switch (documentType) {
         case 'delivery_note':
-          createdDoc = await createDeliveryNote(newDocumentData);
+          createdDoc = await createDeliveryNote(payload);
           break;
         case 'divers':
-          createdDoc = await createDivers(newDocumentData);
+          createdDoc = await createDivers(payload);
           break;
         case 'invoice':
-          createdDoc = await createInvoice(newDocumentData);
+          createdDoc = await createInvoice(payload);
           break;
         case 'estimate':
-          createdDoc = await createEstimate(newDocumentData);
+          createdDoc = await createEstimate(payload);
           break;
         case 'credit_note':
-          createdDoc = await createCreditNote(newDocumentData);
+          createdDoc = await createCreditNote(payload);
           break;
         case 'statement':
           // Statements feature not implemented yet
@@ -1365,7 +1376,7 @@ export const Sales = () => {
 
       // If document was auto-generated by backend, update documentNumber for the success message
       if (!documentNumber && createdDoc) {
-        documentNumber = createdDoc.document_id || createdDoc.documentId || createdDoc.id;
+        documentNumber = (createdDoc as { document_id?: string }).document_id || createdDoc.documentId || createdDoc.id;
       }
 
       // Reset form
@@ -2174,8 +2185,10 @@ export const Sales = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-2">
                     <Label className="font-medium">Client</Label>
+                    {/* The client of a saved document cannot be changed; it can when duplicating */}
                     <Select
-                      value={editFormData.client || editingDocument.clientData?.id || editingDocument.client || ''}
+                      disabled={!isDuplicating}
+                      value={editFormData.clientData?.id || editingDocument.clientData?.id || ''}
                       onValueChange={(val) => {
                         const found = clients.find(c => c.id === val);
                         setEditFormData({
@@ -2202,7 +2215,7 @@ export const Sales = () => {
                     <Label className="font-medium">Date</Label>
                     <Input
                       type="date"
-                      value={editFormData.date || editingDocument.date || ''}
+                      value={String(editFormData.date || editingDocument.date || '').slice(0, 10)}
                       onChange={(e) => setEditFormData({ ...editFormData, date: e.target.value })}
                     />
                   </div>
