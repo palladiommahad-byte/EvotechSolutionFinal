@@ -502,7 +502,8 @@
     "addValidLineItem": "Please add at least one valid line item before creating the document.",
     "selectSupplier": "Please select a supplier.",
     "supplierNotFound": "Supplier not found. Please select a valid supplier.",
-    "idAlreadyExists": "This document number already exists. Please use a unique number."
+    "idAlreadyExists": "This document number already exists. Please use a unique number.",
+    "clientNotFound": "Client not found. Please select a valid client."
   },
   "settings": {
     "title": "Settings",

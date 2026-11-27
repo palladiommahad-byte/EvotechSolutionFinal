@@ -1,3 +1,5 @@
+import { toast } from '@/hooks/use-toast';
+import i18n from '@/i18n/config';
 import { format } from 'date-fns';
 
 interface ExportItem {
@@ -77,6 +79,6 @@ export const exportStyledExcel = async (data: ExportData) => {
         console.error('Export error:', error);
         // Ideally trigger a toast here, but this is a lib function
         // We can rely on the caller or just log for now
-        alert('Failed to export. Please try again.');
+        toast({ title: i18n.t('common.error'), description: i18n.t('documents.exportFailed'), variant: 'destructive' });
     }
 };

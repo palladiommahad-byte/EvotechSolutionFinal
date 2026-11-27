@@ -316,7 +316,9 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       const updatedOrder = await purchaseOrdersService.update(po._internalId, {
         date: data.date,
         subtotal: data.total,
-        status: data.status ? mapPurchaseOrderStatus(data.status) : undefined,
+        // Send the status only when it was changed: several stored statuses share one
+        // label (draft and sent both show "pending"), so re-sending it would alter it
+        status: data.status && data.status !== po.status ? mapPurchaseOrderStatus(data.status) : undefined,
         note: data.note,
         items: data.items?.map(item => ({
           product_id: item.productId,
@@ -474,7 +476,8 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
         due_date: data.dueDate,
         payment_method: data.paymentMethod,
         amount_paid: data.amount_paid,
-        status: data.status ? mapPurchaseInvoiceStatus(data.status) : undefined,
+        // Only when changed (draft and received both show "pending")
+        status: data.status && data.status !== pi.status ? mapPurchaseInvoiceStatus(data.status) : undefined,
         note: data.note,
         attachment_url: data.attachment_url,
       };

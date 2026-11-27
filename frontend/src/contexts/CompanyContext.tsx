@@ -62,7 +62,7 @@ const defaultCompanyInfo: CompanyInfo = {
   patente: '',
   cnss: '',
   logo: null,
-  footerText: 'Merci pour votre confiance. Paiement à 30 jours. TVA 20%.',
+  footerText: '', // printed as the city ("Lieu") on documents: empty until the user sets it
   autoNumberDocuments: true,
   showLogo: true,
   ...PDF_DESIGN_DEFAULTS,

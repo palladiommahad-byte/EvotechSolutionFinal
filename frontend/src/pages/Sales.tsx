@@ -873,7 +873,7 @@ export const Sales = () => {
       }
     } catch (error) {
       console.error('Error generating PDF:', error);
-      alert('Error generating PDF. Please check the console for details.');
+      toast({ title: t('common.error'), description: t('documents.errorGeneratingPDF'), variant: 'destructive' });
     }
   };
 
@@ -1235,19 +1235,19 @@ export const Sales = () => {
 
   const handleCreateDocument = async () => {
     if (items.length === 0 || items.every(item => !item.description || item.quantity === 0 || item.unitPrice === 0)) {
-      alert('Please add at least one valid line item before creating the document.');
+      toast({ title: t('common.error'), description: t('documents.addValidLineItem'), variant: 'destructive' });
       return;
     }
 
     if (!formClient) {
-      alert('Please select a client.');
+      toast({ title: t('common.error'), description: t('documents.selectClient'), variant: 'destructive' });
       return;
     }
 
     // Get full client data from CRM
     const clientData = getClientById(formClient);
     if (!clientData) {
-      alert('Client not found. Please select a valid client.');
+      toast({ title: t('common.error'), description: t('documents.clientNotFound'), variant: 'destructive' });
       return;
     }
 
@@ -1431,7 +1431,7 @@ export const Sales = () => {
 
   const handlePreviewPDF = async () => {
     if (!formClient) {
-      alert('Please select a client.');
+      toast({ title: t('common.error'), description: t('documents.selectClient'), variant: 'destructive' });
       return;
     }
 

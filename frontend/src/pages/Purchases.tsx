@@ -1881,7 +1881,9 @@ export const Purchases = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Supplier</Label>
+                    {/* The supplier of a saved document cannot be changed; it can when duplicating */}
                     <Input
+                      disabled={!isDuplicating}
                       value={editFormData.supplier || ''}
                       onChange={(e) => setEditFormData({ ...editFormData, supplier: e.target.value })}
                     />

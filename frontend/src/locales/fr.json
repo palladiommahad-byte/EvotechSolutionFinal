@@ -496,7 +496,8 @@
     "prelevement": "Prélèvement",
     "statementsFeatureSoon": "Les relevés seront bientôt disponibles.",
     "noDocumentsFound": "Aucun document trouvé",
-    "document": "Document"
+    "document": "Document",
+    "clientNotFound": "Client introuvable. Veuillez sélectionner un client valide."
   },
   "invoice": {
     "amount_paid": "Montant Versé",
