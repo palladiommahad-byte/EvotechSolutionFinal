@@ -92,6 +92,21 @@ const REPORT_CONFIGS = {
             { header: 'Created At', key: 'created_at', width: 20 }
         ]
     },
+    'sales-prelevement': {
+        title: 'Prelevements Report',
+        sql: `SELECT p.document_id, c.name as client_name, p.date, p.subtotal as total, p.status, p.created_at
+              FROM prelevements p
+              LEFT JOIN contacts c ON p.client_id = c.id
+              ORDER BY p.date DESC`,
+        columns: [
+            { header: 'Prélèvement #', key: 'document_id', width: 18 },
+            { header: 'Client', key: 'client_name', width: 25 },
+            { header: 'Date', key: 'date', width: 15 },
+            { header: 'Total', key: 'total', width: 18 },
+            { header: 'Status', key: 'status', width: 15 },
+            { header: 'Created At', key: 'created_at', width: 20 }
+        ]
+    },
     'purchases-purchase_order': {
         title: 'Purchase Orders Report',
         sql: `SELECT po.document_id, c.name as supplier_name, po.date, po.status, po.created_at 

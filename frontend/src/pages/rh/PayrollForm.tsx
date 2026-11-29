@@ -138,7 +138,7 @@ export const PayrollForm: React.FC = () => {
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="flex-shrink-0">
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <div>
+        <div className="min-w-0">
           <h1 className="page-title">Générer une fiche de paie</h1>
           <p className="page-subtitle">Calcul et enregistrement du bulletin mensuel</p>
         </div>

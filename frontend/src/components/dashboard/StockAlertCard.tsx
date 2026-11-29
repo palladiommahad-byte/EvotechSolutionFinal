@@ -38,10 +38,10 @@ export const StockAlertCard = ({ data: stockItems = [] }: StockAlertCardProps) =
         <table className="w-full table-fixed">
           <thead>
             <tr className="border-b border-border">
-              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[36%]">{t('dashboard.products')}</th>
-              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[20%]">{t('inventory.sku')}</th>
-              <th className="text-center text-xs font-medium text-muted-foreground pb-3 w-[18%]">{t('inventory.stockQuantity')}</th>
-              <th className="text-right text-xs font-medium text-muted-foreground pb-3 w-[26%]">{t('common.status')}</th>
+              <th className="text-left text-xs font-medium text-muted-foreground pb-3 w-[46%] sm:w-[36%]">{t('dashboard.products')}</th>
+              <th className="hidden sm:table-cell text-left text-xs font-medium text-muted-foreground pb-3 sm:w-[20%]">{t('inventory.sku')}</th>
+              <th className="!whitespace-normal text-center text-xs font-medium text-muted-foreground pb-3 w-[24%] sm:w-[18%]">{t('inventory.stockQuantity')}</th>
+              <th className="text-right text-xs font-medium text-muted-foreground pb-3 w-[30%] sm:w-[26%]">{t('common.status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -57,10 +57,13 @@ export const StockAlertCard = ({ data: stockItems = [] }: StockAlertCardProps) =
                           item.stock / (item.min_stock || 1) <= 0.5 ? 'bg-warning' :
                             item.stock / (item.min_stock || 1) <= 0.8 ? 'bg-info' : 'bg-success'
                       )} />
-                      <span className="text-sm font-medium text-foreground truncate">{item.name}</span>
+                      <span className="min-w-0 text-sm font-medium text-foreground break-words sm:truncate">
+                        {item.name}
+                        <span className="block text-xs font-normal text-muted-foreground break-all sm:hidden">{item.sku}</span>
+                      </span>
                     </div>
                   </td>
-                  <td className="py-3 text-sm text-muted-foreground truncate">{item.sku}</td>
+                  <td className="hidden sm:table-cell py-3 text-sm text-muted-foreground truncate">{item.sku}</td>
                   <td className="py-3 text-center overflow-hidden">
                     <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted rounded text-sm whitespace-nowrap">
                       <span className="font-medium text-foreground">{item.stock}</span>

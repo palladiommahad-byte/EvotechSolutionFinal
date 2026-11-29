@@ -229,7 +229,7 @@ export const EmployeeDetail: React.FC = () => {
                         <TableCell className="text-right font-mono text-sm font-bold">{fmt(Number(p.net_a_payer))} MAD</TableCell>
                         <TableCell><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${cfg.bg} ${cfg.color}`}>{cfg.label}</span></TableCell>
                         <TableCell className="text-right">
-                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleDownloadBulletin(p.id, p.month, p.year)}>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" title="Télécharger PDF" onClick={() => handleDownloadBulletin(p.id, p.month, p.year)}>
                             <Download className="w-3.5 h-3.5" />
                           </Button>
                         </TableCell>
@@ -308,7 +308,7 @@ export const EmployeeDetail: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Date de début</Label>
                 <Input type="date" value={leaveForm.start_date} onChange={e => setLeaveForm(f => ({ ...f, start_date: e.target.value }))} />

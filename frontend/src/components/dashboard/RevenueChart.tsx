@@ -187,7 +187,7 @@ export const RevenueChart = ({ data: externalData }: RevenueChartProps) => {
       </div>
 
       {/* Footer summary */}
-      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-3 pt-3 border-t border-border/50">
         <span className="text-xs text-muted-foreground">
           {nonZeroMonths} mois avec revenus
         </span>

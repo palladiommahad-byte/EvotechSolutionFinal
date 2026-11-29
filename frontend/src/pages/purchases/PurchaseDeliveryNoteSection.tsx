@@ -45,20 +45,22 @@ export const PurchaseDeliveryNoteSection = () => {
 
   return (
     <Tabs defaultValue="create" className="space-y-6">
-      <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
+      <TabsList className="doc-tabs bg-section border border-border rounded-lg p-1.5 gap-1.5">
         <TabsTrigger
           value="create"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <Plus className="w-4 h-4" />
-          {t('documents.createDeliveryNote')}
+          <span className="sm:hidden">{t('documents.tabCreate')}</span>
+          <span className="hidden sm:inline">{t('documents.createDeliveryNote')}</span>
         </TabsTrigger>
         <TabsTrigger
           value="list"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <FileText className="w-4 h-4" />
-          {t('documents.allDeliveryNotes')}
+          <span className="sm:hidden">{t('documents.tabList')}</span>
+          <span className="hidden sm:inline">{t('documents.allDeliveryNotes')}</span>
         </TabsTrigger>
         <ArchiveTabTrigger />
       </TabsList>
@@ -66,7 +68,7 @@ export const PurchaseDeliveryNoteSection = () => {
       <TabsContent value="create" className="space-y-6 animate-fade-in">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <div className="card-elevated p-6">
+            <div className="card-elevated doc-card p-6">
               <h3 className="font-heading font-semibold text-foreground mb-4">{t('purchases.deliveryInformation')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -170,7 +172,7 @@ export const PurchaseDeliveryNoteSection = () => {
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[400px] p-0" align="start">
+                    <PopoverContent className="w-[min(400px,calc(100vw-2rem))] p-0" align="start" collisionPadding={12}>
                       <Command>
                         <CommandInput
                           placeholder={t('purchases.searchBC', { defaultValue: 'Rechercher un BC...' })}
@@ -224,7 +226,7 @@ export const PurchaseDeliveryNoteSection = () => {
                                     setBcSearchOpen(false);
                                     setBcSearchQuery('');
                                   }}
-                                  className="flex items-start gap-3 py-3"
+                                  className="flex items-start gap-2.5 rounded-none border-b border-border px-2.5 py-2.5 last:border-b-0 data-[selected=true]:shadow-[inset_3px_0_0_hsl(var(--primary))]"
                                 >
                                   <Check
                                     className={cn(
@@ -241,15 +243,13 @@ export const PurchaseDeliveryNoteSection = () => {
                                         {formatDate(bc.date)}
                                       </span>
                                     </div>
-                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                      <span className="truncate">{bc.supplierData?.company || bc.supplier}</span>
-                                      <span>•</span>
-                                      <span className="font-medium text-foreground">
-                                        {formatMADFull(bc.total)}
+                                    <p className="break-words text-xs text-slate-600">{bc.supplierData?.company || bc.supplier}</p>
+                                    <p className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                                      <span className="whitespace-nowrap text-sm font-bold text-primary">{formatMADFull(bc.total)}</span>
+                                      <span className="whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                                        {bc.items?.length || 0} {t('documents.items', { defaultValue: 'articles' })}
                                       </span>
-                                      <span>•</span>
-                                      <span>{bc.items?.length || 0} {t('documents.items', { defaultValue: 'articles' })}</span>
-                                    </div>
+                                    </p>
                                   </div>
                                 </CommandItem>
                               ))}
@@ -277,19 +277,19 @@ export const PurchaseDeliveryNoteSection = () => {
               </div>
             </div>
 
-            <div className="card-elevated p-6">
-              <div className="flex items-center justify-between mb-4">
+            <div className="card-elevated doc-card p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h3 className="font-heading font-semibold text-foreground">{t('purchases.receivedItems', { defaultValue: 'Received Items' })}</h3>
-                <Button variant="outline" size="sm" onClick={addItem} className="gap-2">
+                <Button variant="default" size="sm" onClick={addItem} className="gap-2">
                   <Plus className="w-4 h-4" />
                   {t('documents.addItem')}
                 </Button>
               </div>
               <div className="space-y-4">
                 {items.map((item) => (
-                  <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
-                    <div className="grid grid-cols-12 gap-4">
-                      <div className="col-span-12 md:col-span-5">
+                  <div key={item.id} className="doc-item p-4 border border-border rounded-lg space-y-4 bg-card">
+                    <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 sm:gap-4">
+                      <div className="col-span-2 sm:col-span-5">
                         <Label className="text-xs font-medium mb-1.5 block">{t('documents.productOptional')}</Label>
                         <ProductSearch
                           products={products}
@@ -298,7 +298,7 @@ export const PurchaseDeliveryNoteSection = () => {
                           placeholder={t('documents.searchProduct')}
                         />
                       </div>
-                      <div className="col-span-12 md:col-span-7">
+                      <div className="col-span-2 sm:col-span-7">
                         <Label className="text-xs font-medium mb-1.5 block">{t('common.description')}</Label>
                         <Input
                           placeholder={t('documents.itemDescription')}
@@ -308,8 +308,8 @@ export const PurchaseDeliveryNoteSection = () => {
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-12 gap-4 items-end">
-                      <div className="col-span-3 md:col-span-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
+                      <div className="col-span-1 sm:col-span-2">
                         <Label className="text-xs font-medium mb-1.5 block">{t('common.quantity')}</Label>
                         <Input
                           type="number"
@@ -319,7 +319,7 @@ export const PurchaseDeliveryNoteSection = () => {
                           className="w-full"
                         />
                       </div>
-                      <div className="col-span-4 md:col-span-4">
+                      <div className="col-span-1 sm:col-span-4">
                         <Label className="text-xs font-medium mb-1.5 block">{t('documents.unitPriceMAD')}</Label>
                         <Input
                           type="number"
@@ -330,11 +330,11 @@ export const PurchaseDeliveryNoteSection = () => {
                           className="w-full"
                         />
                       </div>
-                      <div className="col-span-3 md:col-span-4">
+                      <div className="col-span-1 sm:col-span-4">
                         <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
                         <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
                       </div>
-                      <div className="col-span-2 md:col-span-2 flex justify-end">
+                      <div className="col-span-2 sm:col-span-2 flex justify-end">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -354,7 +354,7 @@ export const PurchaseDeliveryNoteSection = () => {
           </div>
 
           <div className="space-y-6">
-            <div className="card-elevated p-6 sticky top-6">
+            <div className="card-elevated doc-summary p-6 sticky top-6">
               <div className="flex items-center gap-2 mb-4">
                 <Package className="w-5 h-5 text-primary" />
                 <h3 className="font-heading font-semibold text-foreground">{t('documents.documentSummary', { documentType: t('documents.deliveryNote') })}</h3>
@@ -377,7 +377,7 @@ export const PurchaseDeliveryNoteSection = () => {
 
       <TabsContent value="list" className="animate-fade-in">
         <div className="space-y-4">
-          <div className="card-elevated p-4">
+          <div className="card-elevated doc-filter p-4">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -389,7 +389,7 @@ export const PurchaseDeliveryNoteSection = () => {
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[150px]">
+                <SelectTrigger className="w-full sm:w-[150px]">
                   <SelectValue placeholder={t('common.status')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -402,11 +402,11 @@ export const PurchaseDeliveryNoteSection = () => {
           </div>
 
           {selectedDocuments.size > 0 && (
-            <div className="card-elevated p-4 flex items-center justify-between">
+            <div className="card-elevated doc-selection p-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm font-medium text-foreground">
                 {t('ui.notesSelected', { count: selectedDocuments.size })}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {/* Créer Facture Achat */}
                 <Button
                   variant="default"
@@ -427,7 +427,7 @@ export const PurchaseDeliveryNoteSection = () => {
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2">
+                    <Button variant="default" size="sm" className="gap-2">
                       <Download className="w-4 h-4" />
                       {t('documents.exportSelected')}
                       <ChevronDown className="w-3 h-3" />
@@ -452,8 +452,8 @@ export const PurchaseDeliveryNoteSection = () => {
             </div>
           )}
 
-          <div className="card-elevated overflow-hidden">
-            <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+          <div className="card-elevated doc-list overflow-hidden">
+            <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
             <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border">
@@ -519,7 +519,7 @@ export const PurchaseDeliveryNoteSection = () => {
                       <TableCell className="text-center py-2.5">
                         {getBillingStatusBadge(doc)}
                       </TableCell>
-                      <TableCell className="w-[240px] py-2.5">
+                      <TableCell className="py-2.5">
                         <div className="flex items-center justify-center gap-0.5">
                           <Button
                             variant="ghost"

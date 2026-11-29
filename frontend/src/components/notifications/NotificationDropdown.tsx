@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   CheckCheck,
@@ -59,6 +60,7 @@ interface NotificationDropdownProps {
 
 export const NotificationDropdown = ({ children }: NotificationDropdownProps) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const {
     notifications,
     unreadCount,
@@ -103,11 +105,11 @@ export const NotificationDropdown = ({ children }: NotificationDropdownProps) =>
       <DropdownMenuTrigger asChild>
         {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0" sideOffset={8}>
+      <DropdownMenuContent align="end" className="w-[min(20rem,calc(100vw-1rem))] p-0" sideOffset={8}>
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-muted-foreground" />
-            <DropdownMenuLabel className="p-0 font-semibold">Notifications</DropdownMenuLabel>
+            <DropdownMenuLabel className="p-0 font-semibold">{t('texts.notifications')}</DropdownMenuLabel>
             {unreadCount > 0 && (
               <Badge variant="destructive" className="h-5 min-w-5 px-1.5 text-xs">
                 {unreadCount}
@@ -126,7 +128,7 @@ export const NotificationDropdown = ({ children }: NotificationDropdownProps) =>
                 }}
               >
                 <CheckCheck className="w-3 h-3 mr-1" />
-                Mark all read
+                {t('texts.markAllRead')}
               </Button>
             )}
             {notifications.length > 0 && (
@@ -149,8 +151,8 @@ export const NotificationDropdown = ({ children }: NotificationDropdownProps) =>
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
               <Bell className="w-12 h-12 text-muted-foreground/30 mb-3" />
-              <p className="text-sm font-medium text-foreground mb-1">No notifications</p>
-              <p className="text-xs text-muted-foreground">You're all caught up!</p>
+              <p className="text-sm font-medium text-foreground mb-1">{t('texts.noNotifications')}</p>
+              <p className="text-xs text-muted-foreground">{t('texts.youReAllCaughtUp')}</p>
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -227,7 +229,7 @@ export const NotificationDropdown = ({ children }: NotificationDropdownProps) =>
                 className="w-full justify-center text-xs"
                 onClick={() => navigate(settingsPath('notifications'))}
               >
-                View all notifications
+                {t('texts.viewAllNotifications')}
               </Button>
             </div>
           </>

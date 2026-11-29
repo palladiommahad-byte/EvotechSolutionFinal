@@ -88,13 +88,13 @@ export const PayrollList: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="page-title">Fiches de Paie</h1>
           <p className="page-subtitle">Gestion de la paie et bulletins</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleCnssExport} className="gap-2">
+        <div className="page-actions flex flex-wrap gap-2">
+          <Button variant="default" onClick={handleCnssExport} className="gap-2">
             <FileDown className="w-4 h-4" /> CNSS
           </Button>
           <Button onClick={() => navigate('/rh/paie/generer')} className="gap-2 shadow-sm">
@@ -120,22 +120,22 @@ export const PayrollList: React.FC = () => {
       <Card>
         <CardContent className="pt-4 space-y-4">
           {/* Filters */}
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>*:last-child]:col-span-2">
             <Select value={filterMonth} onValueChange={setFilterMonth}>
-              <SelectTrigger className="w-40"><SelectValue placeholder="Tous les mois" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Tous les mois" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tous les mois</SelectItem>
                 {months.map((m, i) => <SelectItem key={i+1} value={String(i+1)}>{m}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterYear} onValueChange={setFilterYear}>
-              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-28"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-36"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-36"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tous les statuts</SelectItem>
                 <SelectItem value="brouillon">Brouillon</SelectItem>

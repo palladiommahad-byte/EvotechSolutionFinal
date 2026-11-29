@@ -98,7 +98,7 @@ export const TopProductsChart = ({ data: productData = [] }: TopProductsChartPro
                 className="w-3 h-3 rounded-full flex-shrink-0"
                 style={{ backgroundColor: product.color }}
               />
-              <span className="text-sm text-foreground flex-1 truncate">{product.name}</span>
+              <span className="text-sm text-foreground flex-1 min-w-0 break-words sm:truncate">{product.name}</span>
               <span className="text-sm font-medium text-foreground whitespace-nowrap">
                 {viewMode === 'revenue' ? `${(product.revenue / 1000).toFixed(1)}K` : product.quantity}
               </span>

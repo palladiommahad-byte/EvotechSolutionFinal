@@ -203,7 +203,7 @@ export const Treasury = () => {
       console.error('Export error details:', err);
       toast({
         title: "Erreur",
-        description: `Erreur lors de l'export: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        description: `Erreur lors de l'export: ${err instanceof Error ? err.message : t('texts.unknownError')}`,
         variant: "destructive"
       });
     }
@@ -301,7 +301,7 @@ export const Treasury = () => {
       console.error('Export error details:', err);
       toast({
         title: "Erreur",
-        description: `Erreur lors de l'export: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        description: `Erreur lors de l'export: ${err instanceof Error ? err.message : t('texts.unknownError')}`,
         variant: "destructive"
       });
     }
@@ -400,7 +400,7 @@ export const Treasury = () => {
       console.error('Export error details:', err);
       toast({
         title: "Erreur",
-        description: `Erreur lors de l'export: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        description: `Erreur lors de l'export: ${err instanceof Error ? err.message : t('texts.unknownError')}`,
         variant: "destructive"
       });
     }
@@ -671,8 +671,8 @@ export const Treasury = () => {
   const handleAddPayment = async () => {
     if (!formInvoiceId || !formClient || !formAmount) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
+        title: t('texts.validationError'),
+        description: t('texts.pleaseFillInAllRequiredFields'),
         variant: "destructive",
       });
       return;
@@ -680,8 +680,8 @@ export const Treasury = () => {
 
     if (formPaymentMethod === 'check' && (!formBank || !formCheckNumber || !formMaturityDate)) {
       toast({
-        title: "Validation Error",
-        description: "Check payments require Bank, Check Number, and Maturity Date.",
+        title: t('texts.validationError'),
+        description: t('texts.checkPaymentsRequireBankCheckNumberAnd'),
         variant: "destructive",
       });
       return;
@@ -689,8 +689,8 @@ export const Treasury = () => {
 
     if (formPaymentMethod === 'cash' && !formWarehouse) {
       toast({
-        title: "Validation Error",
-        description: "Cash payments require a warehouse selection.",
+        title: t('texts.validationError'),
+        description: t('texts.cashPaymentsRequireAWarehouseSelection'),
         variant: "destructive",
       });
       return;
@@ -727,15 +727,15 @@ export const Treasury = () => {
       setIsAddPaymentOpen(false);
 
       toast({
-        title: "Payment Recorded",
-        description: `${paymentType === 'sales' ? 'Sales' : 'Purchase'} payment of ${formatMADFull(parseFloat(formAmount))} has been recorded successfully.`,
+        title: t('texts.paymentRecorded'),
+        description: t('texts.paymentRecordedAmount', { amount: formatMADFull(parseFloat(formAmount)) }),
         variant: "success",
       });
     } catch (error) {
       console.error('Error adding payment:', error);
       toast({
-        title: "Error",
-        description: "Failed to record payment. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToRecordPaymentPleaseTryAgain'),
         variant: "destructive",
       });
     }
@@ -747,8 +747,8 @@ export const Treasury = () => {
 
     if (!bankNameFinal || !formBankAccountName || !formAccountNumber) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields (Bank, Account Name, and Account Number).",
+        title: t('texts.validationError'),
+        description: t('texts.pleaseFillInAllRequiredFields2'),
         variant: "destructive",
       });
       return;
@@ -756,8 +756,8 @@ export const Treasury = () => {
 
     if (formBankName === 'Other' && !formCustomBankName) {
       toast({
-        title: "Validation Error",
-        description: "Please enter a custom bank name.",
+        title: t('texts.validationError'),
+        description: t('texts.pleaseEnterACustomBankName'),
         variant: "destructive",
       });
       return;
@@ -784,15 +784,15 @@ export const Treasury = () => {
       setIsAddBankOpen(false);
 
       toast({
-        title: "Bank Account Added",
-        description: `${formBankAccountName} account has been added successfully.`,
+        title: t('texts.bankAccountAdded'),
+        description: t('texts.bankAccountAddedNamed', { name: formBankAccountName }),
         variant: "success",
       });
     } catch (error) {
       console.error('Error adding bank account:', error);
       toast({
-        title: "Error",
-        description: "Failed to add bank account. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToAddBankAccountPleaseTry'),
         variant: "destructive",
       });
     }
@@ -804,15 +804,15 @@ export const Treasury = () => {
       await invoicesService.updateStatus(invoiceId, 'paid');
 
       toast({
-        title: "Invoice Marked as Paid",
-        description: `Invoice ${invoiceId} has been marked as paid.`,
+        title: t('texts.invoiceMarkedAsPaid'),
+        description: t('texts.invoiceMarkedPaidNamed', { id: invoiceId }),
         variant: "success",
       });
     } catch (error) {
       console.error('Error marking invoice as paid:', error);
       toast({
-        title: "Error",
-        description: "Failed to update invoice status.",
+        title: t('texts.error'),
+        description: t('texts.failedToUpdateInvoiceStatus'),
         variant: "destructive",
       });
     }
@@ -823,8 +823,8 @@ export const Treasury = () => {
   // This function is kept for compatibility but should be handled in Purchases page
   const markPurchaseOrderAsSettled = async (orderId: string) => {
     toast({
-      title: "Info",
-      description: "Purchase orders are managed in the Purchases page.",
+      title: t('texts.info'),
+      description: t('texts.purchaseOrdersAreManagedInThePurchases'),
     });
   };
 
@@ -833,15 +833,15 @@ export const Treasury = () => {
     try {
       await updatePaymentStatus(paymentId, newStatus, type);
       toast({
-        title: "Status Updated",
-        description: `Payment status updated to ${newStatus === 'in-hand' ? 'In-Hand' : newStatus === 'pending_bank' ? 'Pending Bank' : 'Cleared'}.`,
+        title: t('texts.statusUpdated'),
+        description: t('texts.paymentStatusUpdatedTo', { status: t(newStatus === 'in-hand' ? 'texts.inHand' : newStatus === 'pending_bank' ? 'texts.pendingBank' : 'texts.cleared') }),
         variant: "success",
       });
     } catch (error) {
       console.error('Error updating payment status:', error);
       toast({
-        title: "Error",
-        description: "Failed to update payment status. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToUpdatePaymentStatusPleaseTry'),
         variant: "destructive",
       });
     }
@@ -850,9 +850,9 @@ export const Treasury = () => {
   const getStatusBadge = (status: Payment['status']) => {
     switch (status) {
       case 'in-hand':
-        return <StatusBadge status="warning">In-Hand</StatusBadge>;
+        return <StatusBadge status="warning">{t('texts.inHand')}</StatusBadge>;
       case 'pending_bank':
-        return <StatusBadge status="info">Pending Bank</StatusBadge>;
+        return <StatusBadge status="info">{t('texts.pendingBank')}</StatusBadge>;
       case 'cleared':
         return <StatusBadge status="success">Cleared</StatusBadge>;
     }
@@ -892,7 +892,7 @@ export const Treasury = () => {
       if (!token) {
         toast({
           title: t('common.error', { defaultValue: 'Error' }),
-          description: 'Authentication required',
+          description: t('texts.authenticationRequired'),
           variant: 'destructive',
         });
         return;
@@ -938,7 +938,7 @@ export const Treasury = () => {
           <h1 className="page-title">{t('treasury.title')}</h1>
           <p className="page-subtitle">{t('treasury.subtitle')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="page-actions flex flex-wrap items-center gap-2 [&>*:first-child]:col-span-2 [&>*:last-child]:!col-span-1">
           <Select value={dateFilterRange} onValueChange={setDateFilterRange}>
             <SelectTrigger className="w-[160px] h-9">
               <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -962,7 +962,7 @@ export const Treasury = () => {
             <Plus className="w-4 h-4" />
             {t('treasury.addBankAccount', { defaultValue: 'Add Bank Account' })}
           </Button>
-          <Button variant="outline" onClick={handleExportExcel} className="gap-2">
+          <Button variant="default" onClick={handleExportExcel} className="gap-2">
             <FileSpreadsheet className="w-4 h-4" />
             {t('treasury.exportToExcel', { defaultValue: 'Styled Export (Beta)' })}
           </Button>
@@ -997,7 +997,7 @@ export const Treasury = () => {
 
       {isLoading && (
         <div className="text-center py-8 text-muted-foreground">
-          Loading treasury data...
+          {t('texts.loadingTreasuryData')}
         </div>
       )}
 
@@ -1007,8 +1007,8 @@ export const Treasury = () => {
         {/* Bank Statement */}
         {/* Bank Statement */}
         <div className="card-elevated p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
               <h2 className="text-base font-heading font-semibold text-foreground">
                 {t('treasury.bankStatement.title')}
               </h2>
@@ -1018,7 +1018,7 @@ export const Treasury = () => {
             </div>
             {selectedTransactions.size > 0 && (
               <Button
-                variant="outline"
+                variant="default"
                 size="sm"
                 onClick={handleExportSelected}
                 className="h-8 text-xs gap-2"
@@ -1028,7 +1028,7 @@ export const Treasury = () => {
               </Button>
             )}
           </div>
-          <div className="border rounded-t-md overflow-y-auto h-[450px] relative">
+          <div className="border rounded-t-md overflow-y-auto max-h-[70dvh] lg:max-h-none lg:h-[450px] relative">
             <Table>
               <TableHeader className="sticky top-0 bg-card z-20 shadow-sm ring-1 ring-border/50">
                 <TableRow className="data-table-header hover:bg-card">
@@ -1091,27 +1091,14 @@ export const Treasury = () => {
             </Table>
           </div>
           {filteredBankStatementData.length > 0 && (
-            <div className="border border-t-0 rounded-b-md px-4 py-3">
-              <div className="grid grid-cols-3 gap-4">
-                <div className="p-3 bg-section/50 rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">Crédit</div>
-                  <div className="text-lg font-semibold text-success">
-                    {formatMADFull(filteredBankStatementData.filter(d => d.transactionType === 'credit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))}
-                  </div>
-                </div>
-                <div className="p-3 bg-section/50 rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">Débit</div>
-                  <div className="text-lg font-semibold text-red-600">
-                    {formatMADFull(filteredBankStatementData.filter(d => d.transactionType === 'debit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))}
-                  </div>
-                </div>
-                <div className="p-3 bg-section/50 rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">{t('common.total')}</div>
-                  <div className="text-lg font-semibold text-foreground">
-                    <CurrencyDisplay amount={filteredBankStatementData.reduce((acc, curr) => curr.transactionType === 'credit' ? acc + (Number(curr.amount) || 0) : acc - (Number(curr.amount) || 0), 0)} />
-                  </div>
-                </div>
-              </div>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+              <StatCard label="Crédit" value={formatMADFull(filteredBankStatementData.filter(d => d.transactionType === 'credit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))} money />
+              <StatCard label="Débit" value={formatMADFull(filteredBankStatementData.filter(d => d.transactionType === 'debit').reduce((sum, i) => sum + (Number(i.amount) || 0), 0))} money />
+              <StatCard
+                label={t('common.total')}
+                value={<CurrencyDisplay amount={filteredBankStatementData.reduce((acc, curr) => curr.transactionType === 'credit' ? acc + (Number(curr.amount) || 0) : acc - (Number(curr.amount) || 0), 0)} />}
+                money
+              />
             </div>
           )}
         </div>
@@ -1162,7 +1149,7 @@ export const Treasury = () => {
 
       {/* Invoice Insights with Tax Breakdown */}
       <div className="card-elevated p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-primary/10">
               <CreditCard className="w-5 h-5 text-primary" />
@@ -1178,7 +1165,7 @@ export const Treasury = () => {
           </div>
           {selectedInvoices.size > 0 && (
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               onClick={handleExportSelectedInvoices}
               className="h-8 text-xs gap-2"
@@ -1188,7 +1175,7 @@ export const Treasury = () => {
             </Button>
           )}
         </div>
-        <div className="overflow-y-auto h-[450px] border rounded-md relative">
+        <div className="overflow-y-auto max-h-[70dvh] lg:max-h-none lg:h-[450px] border rounded-md relative">
           <Table>
             <TableHeader className="sticky top-0 bg-card z-20 shadow-sm ring-1 ring-border/50">
               <TableRow className="data-table-header hover:bg-card">
@@ -1306,39 +1293,30 @@ export const Treasury = () => {
         </div>
 
         <div className="mt-4 pt-4 border-t border-border">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-3 bg-section/50 rounded-lg">
-              <div className="text-xs text-muted-foreground mb-1">{t('treasury.tax.totalInvoices', { defaultValue: 'Total Documents' })}</div>
-              <div className="text-lg font-semibold text-foreground">{invoicesForTaxTable.length + creditNotesForTaxTable.length}</div>
-              {creditNotesForTaxTable.length > 0 && (
-                <div className="text-[11px] text-orange-600 mt-0.5">{creditNotesForTaxTable.length} avoir(s)</div>
-              )}
-            </div>
-            <div className="p-3 bg-section/50 rounded-lg">
-              <div className="text-xs text-muted-foreground mb-1">{t('treasury.tax.totalVatCollected', { defaultValue: 'Total VAT' })}</div>
-              <div className="text-lg font-semibold text-warning">
-                <CurrencyDisplay amount={
-                  invoicesForTaxTable.reduce((sum, inv) => sum + (Number(inv.vat_amount) || 0), 0) +
-                  creditNotesForTaxTable.reduce((sum: number, cn: any) => sum + (Number(cn.vat_amount) || 0), 0)
-                } />
-              </div>
-            </div>
-            <div className="p-3 bg-section/50 rounded-lg">
-              <div className="text-xs text-muted-foreground mb-1">{t('treasury.tax.totalInvoiceValue', { defaultValue: 'Total TTC' })}</div>
-              <div className="text-lg font-semibold text-success">
-                <CurrencyDisplay amount={
-                  invoicesForTaxTable.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0) +
-                  creditNotesForTaxTable.reduce((sum: number, cn: any) => sum + (Number(cn.total) || 0), 0)
-                } />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <StatCard
+              label={t('treasury.tax.totalInvoices', { defaultValue: 'Total Documents' })}
+              value={invoicesForTaxTable.length + creditNotesForTaxTable.length}
+              delta={creditNotesForTaxTable.length > 0 ? `${creditNotesForTaxTable.length} avoir(s)` : undefined}
+              deltaTone="neutral"
+            />
+            <StatCard
+              label={t('treasury.tax.totalVatCollected', { defaultValue: 'Total VAT' })}
+              value={<CurrencyDisplay amount={invoicesForTaxTable.reduce((sum, inv) => sum + (Number(inv.vat_amount) || 0), 0) + creditNotesForTaxTable.reduce((sum: number, cn: any) => sum + (Number(cn.vat_amount) || 0), 0)} />}
+              money
+            />
+            <StatCard
+              label={t('treasury.tax.totalInvoiceValue', { defaultValue: 'Total TTC' })}
+              value={<CurrencyDisplay amount={invoicesForTaxTable.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0) + creditNotesForTaxTable.reduce((sum: number, cn: any) => sum + (Number(cn.total) || 0), 0)} />}
+              money
+            />
           </div>
         </div>
       </div>
 
       {/* Purchase Insights with Tax Breakdown */}
       <div className="card-elevated p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-warning/10">
               <CreditCard className="w-5 h-5 text-warning" />
@@ -1354,7 +1332,7 @@ export const Treasury = () => {
           </div>
           {selectedPurchaseInvoices.size > 0 && (
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               onClick={handleExportSelectedPurchaseInvoices}
               className="h-8 text-xs gap-2"
@@ -1368,7 +1346,7 @@ export const Treasury = () => {
         {/* Purchase Invoices Section */}
         <div className="mb-6">
           <h3 className="text-sm font-semibold text-foreground mb-3">{t('treasury.tax.purchaseInvoicesWithTax')}</h3>
-          <div className="max-h-[450px] overflow-auto border rounded-md relative">
+          <div className="lg:max-h-[450px] overflow-auto border rounded-md relative">
             <Table>
               <TableHeader className="sticky top-0 bg-card z-20 shadow-sm ring-1 ring-border/50">
                 <TableRow className="data-table-header hover:bg-card">
@@ -1473,28 +1451,21 @@ export const Treasury = () => {
 
 
         <div className="mt-4 pt-4 border-t border-border">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-3 bg-section/50 rounded-lg">
-              <div className="text-xs text-muted-foreground mb-1">{t('treasury.tax.totalPurchaseInvoices')}</div>
-              <div className="text-lg font-semibold text-foreground">{purchaseInvoicesData.length}</div>
-            </div>
-            <div className="p-3 bg-section/50 rounded-lg">
-              <div className="text-xs text-muted-foreground mb-1">{t('treasury.tax.totalRecoverableVat')}</div>
-              <div className="text-lg font-semibold text-warning">
-                <CurrencyDisplay amount={purchaseInvoicesData.reduce((sum, inv) => sum + (Number(inv.vat_amount) || 0), 0)} />
-              </div>
-            </div>
-
-
-            <div className="p-3 bg-section/50 rounded-lg">
-              <div className="text-xs text-muted-foreground mb-1">{t('treasury.tax.totalPurchaseValue')}</div>
-              <div className="text-lg font-semibold text-danger">
-                <CurrencyDisplay amount={
-                  purchaseInvoicesData.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0) +
-                  purchaseOrdersData.reduce((sum, po) => sum + (Number(po.subtotal) || 0), 0)
-                } />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <StatCard
+              label={t('treasury.tax.totalPurchaseInvoices')}
+              value={purchaseInvoicesData.length}
+            />
+            <StatCard
+              label={t('treasury.tax.totalRecoverableVat')}
+              value={<CurrencyDisplay amount={purchaseInvoicesData.reduce((sum, inv) => sum + (Number(inv.vat_amount) || 0), 0)} />}
+              money
+            />
+            <StatCard
+              label={t('treasury.tax.totalPurchaseValue')}
+              value={<CurrencyDisplay amount={purchaseInvoicesData.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0) + purchaseOrdersData.reduce((sum, po) => sum + (Number(po.subtotal) || 0), 0)} />}
+              money
+            />
           </div>
         </div>
       </div>
@@ -1506,9 +1477,9 @@ export const Treasury = () => {
 
       {/* Bank Reconciliation */}
       <div className="card-elevated p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-lg font-heading font-semibold text-foreground">
-            Bank Reconciliation
+            {t('texts.bankReconciliation')}
           </h2>
           <Button variant="outline" size="sm" className="gap-2">
             <RefreshCw className="w-4 h-4" />
@@ -1545,13 +1516,13 @@ export const Treasury = () => {
                 </div>
                 <div className="space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Balance</span>
+                    <span className="text-muted-foreground">{t('texts.balance')}</span>
                     <span className="font-medium">
                       <CurrencyDisplay amount={account.balance} />
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Pending</span>
+                    <span className="text-muted-foreground">{t('texts.pending')}</span>
                     <span className="font-medium text-warning">
                       <CurrencyDisplay amount={pendingAmount} />
                     </span>
@@ -1575,15 +1546,15 @@ export const Treasury = () => {
           {viewingPayment && (
             <>
               <DialogHeader>
-                <DialogTitle>Payment Details</DialogTitle>
+                <DialogTitle>{t('texts.paymentDetails')}</DialogTitle>
                 <DialogDescription>
-                  {viewingPayment.type === 'sales' ? 'Sales' : 'Purchase'} Payment #{viewingPayment.invoiceNumber}
+                  {t(viewingPayment.type === 'sales' ? 'texts.salesPaymentNumber' : 'texts.purchasePaymentNumber', { number: viewingPayment.invoiceNumber })}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-muted-foreground">Invoice Number</Label>
+                    <Label className="text-muted-foreground">{t('texts.invoiceNumber')}</Label>
                     <p className="font-medium font-mono">{viewingPayment.invoiceNumber}</p>
                   </div>
                   <div>
@@ -1591,20 +1562,20 @@ export const Treasury = () => {
                     <p className="font-medium">{viewingPayment.entity}</p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Amount (MAD)</Label>
+                    <Label className="text-muted-foreground">{t('texts.amount')}</Label>
                     <p className="font-medium text-lg">
                       <CurrencyDisplay amount={viewingPayment.amount} />
                     </p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Payment Method</Label>
+                    <Label className="text-muted-foreground">{t('texts.paymentMethod')}</Label>
                     <div className="flex items-center gap-2 mt-1">
                       {getPaymentMethodIcon(viewingPayment.paymentMethod)}
                       <span className="capitalize">{viewingPayment.paymentMethod.replace('_', ' ')}</span>
                     </div>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Status</Label>
+                    <Label className="text-muted-foreground">{t('texts.status')}</Label>
                     <div className="mt-1">{getStatusBadge(viewingPayment.status)}</div>
                   </div>
                   <div>
@@ -1613,13 +1584,13 @@ export const Treasury = () => {
                   </div>
                   {viewingPayment.bank && (
                     <div>
-                      <Label className="text-muted-foreground">Bank</Label>
+                      <Label className="text-muted-foreground">{t('texts.bank')}</Label>
                       <p className="font-medium">{viewingPayment.bank}</p>
                     </div>
                   )}
                   {viewingPayment.checkNumber && (
                     <div>
-                      <Label className="text-muted-foreground">Check Number</Label>
+                      <Label className="text-muted-foreground">{t('texts.checkNumber')}</Label>
                       <p className="font-medium font-mono">{viewingPayment.checkNumber}</p>
                     </div>
                   )}
@@ -1631,12 +1602,12 @@ export const Treasury = () => {
                   )}
                   {viewingPayment.warehouse && (
                     <div>
-                      <Label className="text-muted-foreground">Warehouse</Label>
+                      <Label className="text-muted-foreground">{t('texts.warehouse')}</Label>
                       <p className="font-medium capitalize">{viewingPayment.warehouse}</p>
                     </div>
                   )}
                   {viewingPayment.notes && (
-                    <div className="col-span-2">
+                    <div className="sm:col-span-2">
                       <Label className="text-muted-foreground">Notes</Label>
                       <p className="font-medium mt-1 whitespace-pre-wrap">{viewingPayment.notes}</p>
                     </div>
@@ -1645,7 +1616,7 @@ export const Treasury = () => {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setViewingPayment(null)}>
-                  Close
+                  {t('texts.close')}
                 </Button>
               </DialogFooter>
             </>
@@ -1657,9 +1628,9 @@ export const Treasury = () => {
       <Dialog open={isAddPaymentOpen} onOpenChange={setIsAddPaymentOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Add Payment</DialogTitle>
+            <DialogTitle>{t('texts.addPayment')}</DialogTitle>
             <DialogDescription>
-              Record a payment for an invoice. Link the invoice to a payment method.
+              {t('texts.recordAPaymentForAnInvoiceLink')}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -1670,15 +1641,15 @@ export const Treasury = () => {
                 setFormClient(''); // Reset entity selection when switching type
               }}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t('texts.selectType')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="sales">Sales Payment</SelectItem>
-                  <SelectItem value="purchase">Purchase Payment</SelectItem>
+                  <SelectItem value="sales">{t('texts.salesPayment')}</SelectItem>
+                  <SelectItem value="purchase">{t('texts.purchasePayment')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="invoice">Invoice Number *</Label>
                 <Input
@@ -1712,7 +1683,7 @@ export const Treasury = () => {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="amount">Amount (MAD) *</Label>
                 <Input
@@ -1733,9 +1704,9 @@ export const Treasury = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="check">Check</SelectItem>
-                    <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
+                    <SelectItem value="cash">{t('texts.cash')}</SelectItem>
+                    <SelectItem value="check">{t('texts.check')}</SelectItem>
+                    <SelectItem value="bank_transfer">{t('texts.bankTransfer')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1743,12 +1714,12 @@ export const Treasury = () => {
 
             {formPaymentMethod === 'check' && (
               <>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="bank">Bank *</Label>
                     <Select value={formBank} onValueChange={setFormBank}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select bank" />
+                        <SelectValue placeholder={t('texts.selectBank')} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Attijariwafa Bank">Attijariwafa Bank</SelectItem>
@@ -1783,10 +1754,10 @@ export const Treasury = () => {
 
             {formPaymentMethod === 'bank_transfer' && (
               <div className="space-y-2">
-                <Label htmlFor="transferBank">Bank</Label>
+                <Label htmlFor="transferBank">{t('texts.bank')}</Label>
                 <Select value={formBank} onValueChange={setFormBank}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select bank" />
+                    <SelectValue placeholder={t('texts.selectBank')} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Attijariwafa Bank">Attijariwafa Bank</SelectItem>
@@ -1804,7 +1775,7 @@ export const Treasury = () => {
                 <Label htmlFor="warehouse">Warehouse *</Label>
                 <Select value={formWarehouse} onValueChange={setFormWarehouse}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select warehouse" />
+                    <SelectValue placeholder={t('texts.selectWarehouse2')} />
                   </SelectTrigger>
                   <SelectContent>
                     {warehouses.map((warehouse) => (
@@ -1828,10 +1799,10 @@ export const Treasury = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddPaymentOpen(false)}>
-              Cancel
+              {t('texts.cancel')}
             </Button>
             <Button onClick={handleAddPayment}>
-              Record Payment
+              {t('texts.recordPayment')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1841,9 +1812,9 @@ export const Treasury = () => {
       <Dialog open={isAddBankOpen} onOpenChange={setIsAddBankOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Add Bank Account</DialogTitle>
+            <DialogTitle>{t('texts.addBankAccount')}</DialogTitle>
             <DialogDescription>
-              Add a new bank account to track balances and transactions.
+              {t('texts.addANewBankAccountToTrack')}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -1851,7 +1822,7 @@ export const Treasury = () => {
               <Label htmlFor="bankName">Bank Name *</Label>
               <Select value={formBankName} onValueChange={setFormBankName}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select bank" />
+                  <SelectValue placeholder={t('texts.selectBank')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Attijariwafa Bank">Attijariwafa Bank</SelectItem>
@@ -1862,12 +1833,12 @@ export const Treasury = () => {
                   <SelectItem value="Bank of Africa">Bank of Africa</SelectItem>
                   <SelectItem value="Crédit Agricole">Crédit Agricole</SelectItem>
                   <SelectItem value="Banque Centrale Populaire">Banque Centrale Populaire</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  <SelectItem value="Other">{t('texts.other')}</SelectItem>
                 </SelectContent>
               </Select>
               {formBankName === 'Other' && (
                 <Input
-                  placeholder="Enter custom bank name"
+                  placeholder={t('texts.enterCustomBankName')}
                   value={formCustomBankName}
                   onChange={(e) => setFormCustomBankName(e.target.value)}
                   className="mt-2"
@@ -1879,13 +1850,13 @@ export const Treasury = () => {
               <Label htmlFor="accountName">Account Name *</Label>
               <Input
                 id="accountName"
-                placeholder="e.g., Operating Account, Savings, Investment"
+                placeholder={t('texts.eGOperatingAccountSavingsInvestment')}
                 value={formBankAccountName}
                 onChange={(e) => setFormBankAccountName(e.target.value)}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="accountNumber">Account Number *</Label>
                 <Input
@@ -1896,7 +1867,7 @@ export const Treasury = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="initialBalance">Initial Balance (MAD)</Label>
+                <Label htmlFor="initialBalance">{t('texts.initialBalance')}</Label>
                 <Input
                   id="initialBalance"
                   type="number"
@@ -1909,10 +1880,10 @@ export const Treasury = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddBankOpen(false)}>
-              Cancel
+              {t('texts.cancel')}
             </Button>
             <Button onClick={handleAddBankAccount}>
-              Add Bank Account
+              {t('texts.addBankAccount')}
             </Button>
           </DialogFooter>
         </DialogContent>

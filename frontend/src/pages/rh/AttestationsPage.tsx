@@ -126,8 +126,8 @@ export const AttestationsPage: React.FC = () => {
                     {initials(e.full_name)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium truncate ${selectedId === e.id ? 'text-primary' : ''}`}>{e.full_name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{e.cin} · {e.job_title}</p>
+                    <p className={`text-sm font-medium break-words sm:truncate ${selectedId === e.id ? 'text-primary' : ''}`}>{e.full_name}</p>
+                    <p className="text-xs text-muted-foreground break-words sm:truncate">{e.cin} · {e.job_title}</p>
                   </div>
                   {selectedId === e.id && <ChevronRight className="w-4 h-4 text-primary flex-shrink-0" />}
                 </button>

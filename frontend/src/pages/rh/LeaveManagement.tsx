@@ -76,7 +76,7 @@ export const LeaveManagement: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="page-title">Gestion des Congés</h1>
           <p className="page-subtitle">Demandes de congés et historique</p>
@@ -87,7 +87,7 @@ export const LeaveManagement: React.FC = () => {
       </div>
 
       {/* Stats strip */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: 'En attente', value: pending.length, color: 'text-amber-700', bg: 'bg-amber-50', icon: Clock },
           { label: 'Approuvés',  value: leaves.filter(l => l.status === 'approuvé').length, color: 'text-emerald-700', bg: 'bg-emerald-50', icon: CheckCircle },
@@ -118,7 +118,7 @@ export const LeaveManagement: React.FC = () => {
             <div className="space-y-3">
               {pending.map(l => (
                 <div key={l.id}
-                  className="flex items-center justify-between p-4 rounded-xl border border-border bg-card">
+                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 rounded-xl border border-border bg-card">
                   <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 ${avatarColor(l.full_name || '')}`}>
                       {initials(l.full_name || '')}
@@ -133,7 +133,7 @@ export const LeaveManagement: React.FC = () => {
                       {l.reason && <p className="text-xs text-muted-foreground mt-0.5 italic">"{l.reason}"</p>}
                     </div>
                   </div>
-                  <div className="flex gap-2 flex-shrink-0">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-shrink-0">
                     <Button size="sm" variant="outline"
                       className="gap-1.5 text-emerald-700 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300"
                       onClick={() => handleApprove(l.id)}>
@@ -234,7 +234,7 @@ export const LeaveManagement: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Date de début</Label>
                 <Input type="date" value={leaveForm.start_date} onChange={e => setLeaveForm(f => ({ ...f, start_date: e.target.value }))} />

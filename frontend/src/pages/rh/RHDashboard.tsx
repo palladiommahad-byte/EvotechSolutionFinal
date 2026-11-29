@@ -91,12 +91,12 @@ export const RHDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="page-title">Tableau de bord RH</h1>
           <p className="page-subtitle">Vue d'ensemble des ressources humaines</p>
         </div>
-        <div className="flex gap-2">
+        <div className="page-actions flex flex-wrap gap-2">
           <Button onClick={() => navigate('/rh/employes/nouveau')} className="gap-2 shadow-sm">
             <Plus className="w-4 h-4" /> Nouvel Employé
           </Button>
@@ -107,7 +107,7 @@ export const RHDashboard: React.FC = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {kpis.map(({ title, value, unit, sub, href }) => (
           <StatCard
             key={title}
@@ -152,18 +152,18 @@ export const RHDashboard: React.FC = () => {
                   return (
                     <div key={p.id}
                       onClick={() => navigate('/rh/paie')}
-                      className="flex items-center justify-between py-2.5 px-1 hover:bg-muted/40 cursor-pointer rounded-lg transition-colors">
-                      <div className="flex items-center gap-3">
+                      className="flex items-center justify-between gap-2 py-2.5 px-1 hover:bg-muted/40 cursor-pointer rounded-lg transition-colors">
+                      <div className="flex min-w-0 items-center gap-3">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 ${avatarColor(p.full_name || '')}`}>
                           {initials(p.full_name || '')}
                         </div>
-                        <div>
-                          <p className="text-sm font-medium leading-tight">{p.full_name}</p>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium leading-tight break-words">{p.full_name}</p>
                           <p className="text-xs text-muted-foreground">{months[p.month - 1]} {p.year}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm font-semibold">{fmt(Number(p.net_a_payer))} <span className="text-xs text-muted-foreground font-normal">MAD</span></span>
+                      <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                        <span className="font-mono whitespace-nowrap text-sm font-semibold">{fmt(Number(p.net_a_payer))} <span className="text-xs text-muted-foreground font-normal">MAD</span></span>
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${cfg.bg} ${cfg.color}`}>{cfg.label}</span>
                       </div>
                     </div>

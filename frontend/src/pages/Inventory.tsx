@@ -1,10 +1,7 @@
-import { useState, useRef, ChangeEvent, useMemo } from 'react';
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
-  PieChart, Pie,
-} from 'recharts';
+import { useState, useRef, ChangeEvent } from 'react';
+import './documents.css';
 import { useTranslation } from 'react-i18next';
-import { Plus, Search, Filter, Download, ArrowUpDown, Package, Eye, Edit, Trash2, FolderPlus, FileText, FileSpreadsheet, ChevronDown, Upload, X, TrendingUp, AlertTriangle, BarChart2, Activity, CheckCircle2 } from 'lucide-react';
+import { Plus, Search, Filter, ArrowUpDown, Package, Eye, Edit, Trash2, FolderPlus, FileText, FileSpreadsheet, Upload, X, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,8 +22,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Accordion,
   AccordionContent,
@@ -43,12 +40,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   Table,
   TableBody,
@@ -437,8 +428,8 @@ export const Inventory = () => {
     } catch (error) {
       console.error('Error creating product:', error);
       toast({
-        title: "Error",
-        description: "Failed to create product. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToCreateProductPleaseTryAgain'),
         variant: "destructive",
       });
     }
@@ -470,35 +461,54 @@ export const Inventory = () => {
     }
   };
 
-  // ── Inventory KPI & chart data ─────────────────────────────────────────
+  // ── Inventory KPI data ─────────────────────────────────────────────────
   const inStockCount   = products.filter(p => { const s = getProductStock(p.id); return s > 0 && s >= (p.minStock || 0); }).length;
   const lowStockCount  = products.filter(p => { const s = getProductStock(p.id); return s > 0 && s < (p.minStock || 0); }).length;
   const outStockCount  = products.filter(p => getProductStock(p.id) === 0).length;
   const totalInventoryValue = products.reduce((acc, p) => acc + p.price * getProductStock(p.id), 0);
   const alertCount = lowStockCount + outStockCount;
 
-  const categoryBarData = useMemo(() => {
-    const colors = ['#6366f1','#8b5cf6','#a78bfa','#06b6d4','#3b82f6','#10b981','#f59e0b','#f97316'];
-    return allCategories
-      .map((cat, i) => ({
-        name: cat.length > 14 ? cat.slice(0, 13) + '…' : cat,
-        stock: products.filter(prd => prd.category === cat).reduce((s, prd) => s + getProductStock(prd.id), 0),
-        color: colors[i % colors.length],
-      }))
-      .filter(d => d.stock > 0)
-      .sort((a, b) => b.stock - a.stock)
-      .slice(0, 8);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, allCategories, stockItems, activeWarehouse]);
+  const activeFilterCount = [activeWarehouse, categoryFilter, ageFilter, statusFilter].filter((v) => v !== 'all').length;
+  const resetFilters = () => {
+    setActiveWarehouse('all' as Warehouse);
+    setCategoryFilter('all');
+    setAgeFilter('all');
+    setStatusFilter('all');
+  };
 
-  const statusPieData = [
-    { name: 'En stock',     value: inStockCount,  color: '#10b981' },
-    { name: 'Stock faible', value: lowStockCount, color: '#f59e0b' },
-    { name: 'Rupture',      value: outStockCount, color: '#ef4444' },
-  ].filter(d => d.value > 0);
+  const handleStyledExport = async () => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        toast({ title: t('texts.error'), description: t('texts.authenticationRequired'), variant: 'destructive' });
+        return;
+      }
+
+      const res = await fetch('/api/reports/export', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!res.ok) throw new Error('Export failed');
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Inventory_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      toast({ title: t('texts.success'), description: t('texts.reportDownloadedSuccessfully'), variant: 'success' });
+    } catch (e) {
+      console.error(e);
+      toast({ title: t('texts.error'), description: t('texts.failedToDownloadReport'), variant: 'destructive' });
+    }
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="doc-page space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -508,68 +518,6 @@ export const Inventory = () => {
               ? t('inventory.manageProductsAcrossAll')
               : t('inventory.manageProductsAt', { name: warehouseInfo?.name })}
           </p>
-        </div>
-        <div className="flex gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="default" className="gap-2">
-                <Download className="w-4 h-4" />
-                {t('common.export')}
-                <ChevronDown className="w-3 h-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => generateInventoryPDF(products)}>
-                <FileText className="w-4 h-4 mr-2" />
-                {t('documents.exportAsPDF')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => generateInventoryExcel(products)}>
-                <FileSpreadsheet className="w-4 h-4 mr-2" />
-                {t('documents.exportAsExcel')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => generateInventoryCSV(products)}>
-                <FileSpreadsheet className="w-4 h-4 mr-2" />
-                {t('documents.exportAsCSV')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={async () => {
-                try {
-                  const token = localStorage.getItem('auth_token');
-                  if (!token) {
-                    toast({ title: 'Error', description: 'Authentication required', variant: 'destructive' });
-                    return;
-                  }
-
-                  const res = await fetch('/api/reports/export', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                  });
-
-                  if (!res.ok) throw new Error('Export failed');
-
-                  const blob = await res.blob();
-                  const url = window.URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `Inventory_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  window.URL.revokeObjectURL(url);
-
-                  toast({ title: 'Success', description: 'Report downloaded successfully', variant: 'success' });
-                } catch (e) {
-                  console.error(e);
-                  toast({ title: 'Error', description: 'Failed to download report', variant: 'destructive' });
-                }
-              }}>
-                <FileSpreadsheet className="w-4 h-4 mr-2 text-primary" />
-                Styled Export (Beta)
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button className="gap-2 btn-primary-gradient" onClick={handleCreateProduct}>
-            <Plus className="w-4 h-4" />
-            {t('inventory.addProduct')}
-          </Button>
         </div>
       </div>
 
@@ -587,86 +535,10 @@ export const Inventory = () => {
             deltaTone={alertCount > 0 ? 'negative' : 'positive'}
           />
         </div>
-
-        {/* Charts row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Bar chart — stock by category */}
-          <div className="lg:col-span-2 card-elevated p-5">
-            <p className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-primary" />
-              Stock par catégorie
-            </p>
-            {categoryBarData.length > 0 ? (
-              <div style={{ height: 220 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={categoryBarData} layout="vertical" margin={{ top: 0, right: 24, left: 4, bottom: 0 }}>
-                    <XAxis type="number" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={95} />
-                    <Tooltip
-                      cursor={{ fill: 'rgba(99,102,241,0.06)' }}
-                      contentStyle={{ borderRadius: 8, border: '1px solid hsl(var(--border))', fontSize: 12 }}
-                      formatter={(v) => [`${v} unités`, 'Stock']}
-                    />
-                    <Bar dataKey="stock" radius={[0, 4, 4, 0]}>
-                      {categoryBarData.map((entry, i) => (
-                        <Cell key={i} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-[220px] flex items-center justify-center text-muted-foreground text-sm">Aucune donnée disponible</div>
-            )}
-          </div>
-
-          {/* Donut chart — status distribution */}
-          <div className="card-elevated p-5">
-            <p className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-primary" />
-              Répartition du statut
-            </p>
-            {statusPieData.length > 0 ? (
-              <div className="flex items-center justify-center gap-3" style={{ height: 220 }}>
-                <PieChart width={130} height={130}>
-                  <Pie
-                    data={statusPieData}
-                    cx={65}
-                    cy={65}
-                    innerRadius={36}
-                    outerRadius={58}
-                    paddingAngle={4}
-                    dataKey="value"
-                    stroke="none"
-                  >
-                    {statusPieData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ borderRadius: 8, border: '1px solid hsl(var(--border))', fontSize: 12 }}
-                    formatter={(v, name) => [`${v} articles`, name]}
-                  />
-                </PieChart>
-                <div className="flex flex-col gap-3">
-                  {statusPieData.map((entry, i) => (
-                    <div key={i} className="flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: entry.color }} />
-                      <span className="text-xs text-muted-foreground">{entry.name}</span>
-                      <span className="text-xs font-bold text-foreground ml-auto pl-2">{entry.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="h-[220px] flex items-center justify-center text-muted-foreground text-sm">Aucune donnée disponible</div>
-            )}
-          </div>
-        </div>
       </div>
 
       {/* Filters */}
-      <div className="card-elevated p-4">
+      <div className="card-elevated rounded-[20px] p-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
           <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[260px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -677,200 +549,259 @@ export const Inventory = () => {
               className="pl-10"
             />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Select value={activeWarehouse} onValueChange={(value) => setActiveWarehouse(value as Warehouse)}>
-              <SelectTrigger className="w-[200px] bg-primary text-primary-foreground border-primary hover:bg-primary/90 [&>svg]:text-primary-foreground">
-                <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <MapPin className="w-4 h-4 text-primary-foreground flex-shrink-0" />
-                  <SelectValue placeholder="Select warehouse" className="font-medium text-primary-foreground">
-                    {isAllWarehouses ? t('inventory.allWarehouses') : warehouseInfo?.city}
-                  </SelectValue>
-                </div>
-              </SelectTrigger>
-              <SelectContent className="w-[280px] p-1">
-                <div className="px-3 py-2 mb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
-                  Select Warehouse
-                </div>
-
-                {/* All Warehouses Option */}
-                <SelectItem
-                  value="all"
-                  className={cn(
-                    "cursor-pointer rounded-md px-3 py-2.5 my-0.5",
-                    isAllWarehouses && "bg-primary/5",
-                    "[&>span:first-child]:hidden"
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:ml-auto sm:flex">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="default" className="gap-2">
+                  <Filter className="w-4 h-4" />
+                  {t('common.filter')}
+                  {activeFilterCount > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-xs font-semibold text-primary">
+                      {activeFilterCount}
+                    </span>
                   )}
-                >
-                  <div className="flex items-center gap-3 w-full">
-                    <div className={cn(
-                      "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
-                      isAllWarehouses ? "bg-primary/10" : "bg-muted/50"
-                    )}>
-                      <Building2 className={cn(
-                        "w-4 h-4 transition-colors",
-                        isAllWarehouses ? "text-primary" : "text-muted-foreground"
-                      )} />
-                    </div>
-                    <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
-                      <div className="flex flex-col flex-1 min-w-0">
-                        <span className={cn(
-                          "font-semibold text-sm leading-tight truncate",
-                          isAllWarehouses ? "text-primary" : "text-foreground"
-                        )} title={t('common.allWarehouses')}>
-                          {t('common.allWarehouses')}
-                        </span>
-                        <span className="text-xs text-muted-foreground truncate leading-tight mt-0.5" title={t('common.viewAllLocations')}>
-                          {t('common.viewAllLocations')}
-                        </span>
-                      </div>
-                      {isAllWarehouses && (
-                        <Check className="w-4 h-4 text-primary flex-shrink-0" />
-                      )}
-                    </div>
-                  </div>
-                </SelectItem>
-
-                {/* Individual Warehouses */}
-                {warehouses.map((warehouse) => {
-                  const isActive = warehouse.id === activeWarehouse;
-                  return (
-                    <SelectItem
-                      key={warehouse.id}
-                      value={warehouse.id}
-                      className={cn(
-                        "cursor-pointer rounded-md px-3 py-2.5 my-0.5",
-                        isActive && "bg-primary/5",
-                        "[&>span:first-child]:hidden"
-                      )}
-                    >
-                      <div className="flex items-center gap-3 w-full">
-                        <div className={cn(
-                          "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
-                          isActive ? "bg-primary/10" : "bg-muted/50"
-                        )}>
-                          <Building2 className={cn(
-                            "w-4 h-4 transition-colors",
-                            isActive ? "text-primary" : "text-muted-foreground"
-                          )} />
-                        </div>
-                        <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
-                          <div className="flex flex-col flex-1 min-w-0">
-                            <span className={cn(
-                              "font-semibold text-sm leading-tight truncate",
-                              isActive ? "text-primary" : "text-foreground"
-                            )} title={warehouse.city}>
-                              {warehouse.city}
-                            </span>
-                            <span className="text-xs text-muted-foreground truncate leading-tight mt-0.5" title={warehouse.name}>
-                              {warehouse.name}
-                            </span>
-                          </div>
-                          {isActive && (
-                            <Check className="w-4 h-4 text-primary flex-shrink-0" />
-                          )}
-                        </div>
-                      </div>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[180px] bg-primary text-primary-foreground border-primary hover:bg-primary/90 [&>svg]:text-primary-foreground">
-                <SelectValue placeholder={t('inventory.category')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('inventory.allCategories')}</SelectItem>
-                {allCategories.map((cat) => (
-                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={ageFilter} onValueChange={(value) => setAgeFilter(value as 'all' | 'new' | 'old')}>
-              <SelectTrigger className="w-[180px] bg-primary text-primary-foreground border-primary hover:bg-primary/90 [&>svg]:text-primary-foreground">
-                <SelectValue placeholder={t('inventory.productAge')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('inventory.allProducts')}</SelectItem>
-                <SelectItem value="new">{t('inventory.newProducts')}</SelectItem>
-                <SelectItem value="old">{t('inventory.oldProducts')}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Dialog open={isCategoryDialogOpen} onOpenChange={setIsCategoryDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="default" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-                  <FolderPlus className="w-4 h-4" />
-                  {t('inventory.addCategory')}
                 </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{t('inventory.createCategoryTitle')}</DialogTitle>
-                  <DialogDescription>
-                    {t('inventory.createCategoryDescription')}
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="category-name">{t('inventory.categoryName')}</Label>
-                    <Input
-                      id="category-name"
-                      placeholder={t('inventory.categoryPlaceholder')}
-                      value={newCategoryName}
-                      onChange={(e) => setNewCategoryName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          handleCreateCategory();
-                        }
-                      }}
-                      autoFocus
-                    />
-                    {newCategoryName.trim() && allCategories.includes(newCategoryName.trim()) && (
-                      <p className="text-sm text-destructive mt-1">{t('inventory.categoryExists')}</p>
-                    )}
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                collisionPadding={12}
+                className="max-h-[min(70dvh,var(--radix-popover-content-available-height))] w-[calc(100vw-1.5rem)] space-y-3 overflow-y-auto rounded-xl border-primary/20 p-4 sm:w-80"
+              >
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-muted-foreground">{t('common.warehouse')}</Label>
+                  <Select value={activeWarehouse} onValueChange={(value) => setActiveWarehouse(value as Warehouse)}>
+                    <SelectTrigger className="w-full">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <MapPin className="w-4 h-4 text-primary flex-shrink-0" />
+                        <SelectValue placeholder={t('texts.selectWarehouse2')} className="font-medium">
+                          {isAllWarehouses ? t('inventory.allWarehouses') : warehouseInfo?.city}
+                        </SelectValue>
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent className="w-[min(280px,calc(100vw-2rem))] p-1">
+                      <div className="px-3 py-2 mb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
+                        {t('texts.selectWarehouse')}
+                      </div>
+
+                      {/* All Warehouses Option */}
+                      <SelectItem
+                        value="all"
+                        className={cn(
+                          "cursor-pointer rounded-md px-3 py-2.5 my-0.5",
+                          isAllWarehouses && "bg-primary/5",
+                          "[&>span:first-child]:hidden"
+                        )}
+                      >
+                        <div className="flex items-center gap-3 w-full">
+                          <div className={cn(
+                            "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
+                            isAllWarehouses ? "bg-primary/10" : "bg-muted/50"
+                          )}>
+                            <Building2 className={cn(
+                              "w-4 h-4 transition-colors",
+                              isAllWarehouses ? "text-primary" : "text-muted-foreground"
+                            )} />
+                          </div>
+                          <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
+                            <div className="flex flex-col flex-1 min-w-0">
+                              <span className={cn(
+                                "font-semibold text-sm leading-tight truncate",
+                                isAllWarehouses ? "text-primary" : "text-foreground"
+                              )} title={t('common.allWarehouses')}>
+                                {t('common.allWarehouses')}
+                              </span>
+                              <span className="text-xs text-muted-foreground truncate leading-tight mt-0.5" title={t('common.viewAllLocations')}>
+                                {t('common.viewAllLocations')}
+                              </span>
+                            </div>
+                            {isAllWarehouses && (
+                              <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                            )}
+                          </div>
+                        </div>
+                      </SelectItem>
+
+                      {/* Individual Warehouses */}
+                      {warehouses.map((warehouse) => {
+                        const isActive = warehouse.id === activeWarehouse;
+                        return (
+                          <SelectItem
+                            key={warehouse.id}
+                            value={warehouse.id}
+                            className={cn(
+                              "cursor-pointer rounded-md px-3 py-2.5 my-0.5",
+                              isActive && "bg-primary/5",
+                              "[&>span:first-child]:hidden"
+                            )}
+                          >
+                            <div className="flex items-center gap-3 w-full">
+                              <div className={cn(
+                                "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
+                                isActive ? "bg-primary/10" : "bg-muted/50"
+                              )}>
+                                <Building2 className={cn(
+                                  "w-4 h-4 transition-colors",
+                                  isActive ? "text-primary" : "text-muted-foreground"
+                                )} />
+                              </div>
+                              <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
+                                <div className="flex flex-col flex-1 min-w-0">
+                                  <span className={cn(
+                                    "font-semibold text-sm leading-tight truncate",
+                                    isActive ? "text-primary" : "text-foreground"
+                                  )} title={warehouse.city}>
+                                    {warehouse.city}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground truncate leading-tight mt-0.5" title={warehouse.name}>
+                                    {warehouse.name}
+                                  </span>
+                                </div>
+                                {isActive && (
+                                  <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                                )}
+                              </div>
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-muted-foreground">{t('inventory.category')}</Label>
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder={t('inventory.category')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('inventory.allCategories')}</SelectItem>
+                      {allCategories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-muted-foreground">{t('inventory.productAge')}</Label>
+                  <Select value={ageFilter} onValueChange={(value) => setAgeFilter(value as 'all' | 'new' | 'old')}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder={t('inventory.productAge')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('inventory.allProducts')}</SelectItem>
+                      <SelectItem value="new">{t('inventory.newProducts')}</SelectItem>
+                      <SelectItem value="old">{t('inventory.oldProducts')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-muted-foreground">{t('common.status')}</Label>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder={t('common.status')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('inventory.allStatuses')}</SelectItem>
+                      <SelectItem value="in_stock">{t('inventory.inStock')}</SelectItem>
+                      <SelectItem value="low_stock">{t('inventory.lowStock')}</SelectItem>
+                      <SelectItem value="out_of_stock">{t('inventory.outOfStock')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button variant="ghost" size="sm" className="w-full text-primary hover:bg-primary/10 hover:text-primary" onClick={resetFilters} disabled={activeFilterCount === 0}>
+                  {t('common.reset')}
+                </Button>
+                <div className="space-y-2 border-t border-border pt-3">
+                  <p className="text-xs font-medium text-muted-foreground">{t('common.export')}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => generateInventoryPDF(products)}>
+                    <FileText className="w-4 h-4 text-primary" />
+                    <span className="truncate">PDF</span>
+                  </Button>
+                  <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => generateInventoryExcel(products)}>
+                    <FileSpreadsheet className="w-4 h-4 text-primary" />
+                    <span className="truncate">Excel</span>
+                  </Button>
+                  <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => generateInventoryCSV(products)}>
+                    <FileSpreadsheet className="w-4 h-4 text-primary" />
+                    <span className="truncate">CSV</span>
+                  </Button>
+                  <Button variant="outline" size="sm" className="justify-start gap-2" onClick={handleStyledExport}>
+                    <FileSpreadsheet className="w-4 h-4 text-primary" />
+                    <span className="truncate">Styled (Beta)</span>
+                  </Button>
                   </div>
                 </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => {
-                    setIsCategoryDialogOpen(false);
-                    setNewCategoryName('');
-                  }}>
-                    {t('common.cancel')}
-                  </Button>
-                  <Button
-                    onClick={handleCreateCategory}
-                    disabled={!newCategoryName.trim() || allCategories.includes(newCategoryName.trim())}
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t('common.create')}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+              </PopoverContent>
+            </Popover>
+            <Button variant="default" className="h-auto min-h-10 gap-2 whitespace-normal leading-tight" onClick={() => setIsCategoryDialogOpen(true)}>
+              <FolderPlus className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">{t('inventory.newCategory')}</span>
+              <span className="hidden sm:inline">{t('inventory.addCategory')}</span>
+            </Button>
+            <Button className="col-span-2 gap-2 btn-primary-gradient sm:col-span-1" onClick={handleCreateProduct}>
+              <Plus className="w-4 h-4" />
+              {t('inventory.addProduct')}
+            </Button>
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px] bg-primary text-primary-foreground border-primary hover:bg-primary/90 [&>svg]:text-primary-foreground">
-              <SelectValue placeholder={t('common.status')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('inventory.allStatuses')}</SelectItem>
-              <SelectItem value="in_stock">{t('inventory.inStock')}</SelectItem>
-              <SelectItem value="low_stock">{t('inventory.lowStock')}</SelectItem>
-              <SelectItem value="out_of_stock">{t('inventory.outOfStock')}</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
 
+      <Dialog open={isCategoryDialogOpen} onOpenChange={setIsCategoryDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('inventory.createCategoryTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('inventory.createCategoryDescription')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="category-name">{t('inventory.categoryName')}</Label>
+              <Input
+                id="category-name"
+                placeholder={t('inventory.categoryPlaceholder')}
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleCreateCategory();
+                  }
+                }}
+                autoFocus
+              />
+              {newCategoryName.trim() && allCategories.includes(newCategoryName.trim()) && (
+                <p className="text-sm text-destructive mt-1">{t('inventory.categoryExists')}</p>
+              )}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setIsCategoryDialogOpen(false);
+              setNewCategoryName('');
+            }}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              onClick={handleCreateCategory}
+              disabled={!newCategoryName.trim() || allCategories.includes(newCategoryName.trim())}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              {t('common.create')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Data Table */}
       <div className="space-y-3">
-        <Accordion type="multiple" defaultValue={categoryFilter === 'all' ? allCategories : [categoryFilter]} className="w-full space-y-3">
+        <Accordion type="multiple" defaultValue={categoryFilter === 'all' ? allCategories : [categoryFilter]} className="w-full space-y-4">
           {(categoryFilter === 'all' ? allCategories : [categoryFilter]).map((category) => {
             const categoryProducts = filteredProducts.filter(p => p.category === category);
             const catInStock   = categoryProducts.filter(p => { const s = getProductStock(p.id); return s > 0 && s >= (p.minStock || 0); }).length;
             const catAlert     = categoryProducts.filter(p => { const s = getProductStock(p.id); return s === 0 || s < (p.minStock || 0); }).length;
             const catAllOut    = catInStock === 0 && catAlert === categoryProducts.length && categoryProducts.length > 0;
-            const accentColor  = catAlert === 0 ? '#10b981' : catAllOut ? '#ef4444' : '#f59e0b';
+            const iconTone     = catAlert === 0 ? 'bg-primary/10 text-primary' : catAllOut ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600';
 
             // If searching or filtering by status/age, and no products match in this category,
             // we typically hide the category. However, user requested "show as dropdown even if it empty".
@@ -885,31 +816,33 @@ export const Inventory = () => {
             if (searchQuery && categoryProducts.length === 0) return null;
 
             return (
-              <AccordionItem key={category} value={category} className="group border border-border rounded-xl overflow-hidden shadow-sm" style={{ borderLeftWidth: 4, borderLeftColor: accentColor }}>
+              <AccordionItem key={category} value={category} className="doc-list inv-category group overflow-hidden border border-border bg-card">
                 {/* Header row: the toggle and the rename/delete buttons sit side by side
                     (buttons inside the toggle button were invalid HTML) */}
-                <div className="flex items-center [&>h3]:flex-1 [&>h3]:min-w-0 bg-muted/40 hover:bg-muted/60 transition-colors group-data-[state=open]:bg-primary/5 group-data-[state=open]:border-b group-data-[state=open]:border-border">
-                <AccordionTrigger className="hover:no-underline px-4 py-3 mb-0">
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="p-2 rounded-lg bg-background shadow-sm border border-border">
-                      {category === 'Uncategorized' ? <Package className="w-4 h-4 text-muted-foreground" /> : <FolderPlus className="w-4 h-4 text-primary" />}
+                <div className="flex items-center [&>h3]:flex-1 [&>h3]:min-w-0 bg-card transition-colors hover:bg-section">
+                <AccordionTrigger className="mb-0 gap-3 px-4 py-3.5 text-left hover:no-underline sm:px-5 [&>svg]:text-muted-foreground">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', category === 'Uncategorized' ? 'bg-muted text-muted-foreground' : iconTone)}>
+                      {category === 'Uncategorized' ? <Package className="h-[18px] w-[18px]" /> : <FolderPlus className="h-[18px] w-[18px]" />}
                     </div>
-                    <span className="font-semibold text-base tracking-tight">{category}</span>
-                    <Badge variant="secondary" className="ml-1 font-mono text-xs">
+                    <span className="min-w-0 break-words text-base font-semibold tracking-tight text-foreground">{category}</span>
+                    <Badge variant="outline" className="rounded-full bg-section px-2.5 text-xs font-medium text-foreground">
                       {categoryProducts.length}
                     </Badge>
                     {categoryProducts.length > 0 && (
-                      <div className="flex items-center gap-2 ml-2">
+                      <div className="flex items-center gap-2">
                         {catInStock > 0 && (
-                          <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                             {catInStock}
+                            <span className="hidden sm:inline">{t('inventory.inStock')}</span>
                           </span>
                         )}
                         {catAlert > 0 && (
-                          <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                             {catAlert}
+                            <span className="hidden sm:inline">En alerte</span>
                           </span>
                         )}
                       </div>
@@ -917,16 +850,16 @@ export const Inventory = () => {
                   </div>
                 </AccordionTrigger>
                     {category !== 'Uncategorized' && (
-                      <div className="flex items-center gap-1 pr-4">
+                      <div className="flex shrink-0 items-center gap-1.5 pr-3 sm:pr-4">
                         <button
-                          className="p-1.5 rounded-md bg-success/10 text-success hover:bg-success/20 transition-colors"
+                          className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-border bg-card text-success transition-colors hover:border-success/30 hover:bg-success/10"
                           title="Renommer"
                           onClick={() => { setRenamingCategory(category); setRenameValue(category); }}
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          className="p-1.5 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+                          className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-border bg-card text-destructive transition-colors hover:border-destructive/30 hover:bg-destructive/10"
                           title="Supprimer"
                           onClick={() => setDeletingCategory(category)}
                         >
@@ -936,15 +869,15 @@ export const Inventory = () => {
                     )}
                 </div>
                 <AccordionContent className="px-0 pb-0">
-                  <div className="border-t border-border max-h-[420px] overflow-y-auto">
-                    <Table>
+                  <div className="lg:max-h-[420px] lg:overflow-y-auto">
+                    <Table mobileTitleColumn={2}>
                       <TableHeader className="bg-muted/30 sticky top-0 z-10">
                         <TableRow className="hover:bg-transparent border-b border-border">
                           <TableHead className="w-[40px] py-2">
                             <Checkbox
                               checked={categoryProducts.length > 0 && categoryProducts.every(p => selectedProducts.has(p.id))}
                               onCheckedChange={() => handleSelectCategory(categoryProducts.map(p => p.id))}
-                              aria-label="Select all in category"
+                              aria-label={t('texts.selectAllInCategory')}
                             />
                           </TableHead>
                           <TableHead className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground min-w-[100px]">{t('inventory.sku')}</TableHead>
@@ -1051,43 +984,6 @@ export const Inventory = () => {
         </Accordion>
       </div>
 
-      {/* Filtered summary footer */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3">
-          <div className="w-1 self-stretch rounded-full bg-emerald-500 flex-shrink-0" />
-          <div>
-            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-              {filteredProducts.filter(p => { const s = getProductStock(p.id); return s > 0 && s >= (p.minStock || 0); }).length}
-            </p>
-            <p className="text-xs text-emerald-600 dark:text-emerald-500">
-              {t('inventory.inStock')} {!isAllWarehouses ? `· ${warehouseInfo?.city}` : ''}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-4 py-3">
-          <div className="w-1 self-stretch rounded-full bg-amber-500 flex-shrink-0" />
-          <div>
-            <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
-              {filteredProducts.filter(p => { const s = getProductStock(p.id); return s > 0 && s < (p.minStock || 0); }).length}
-            </p>
-            <p className="text-xs text-amber-600 dark:text-amber-500">
-              {t('inventory.lowStock')} {!isAllWarehouses ? `· ${warehouseInfo?.city}` : ''}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 px-4 py-3">
-          <div className="w-1 self-stretch rounded-full bg-red-500 flex-shrink-0" />
-          <div>
-            <p className="text-xl font-bold text-red-700 dark:text-red-400">
-              {filteredProducts.filter(p => getProductStock(p.id) === 0).length}
-            </p>
-            <p className="text-xs text-red-600 dark:text-red-500">
-              {t('inventory.outOfStock')} {!isAllWarehouses ? `· ${warehouseInfo?.city}` : ''}
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* View Product Dialog */}
       <Dialog open={!!viewingProduct} onOpenChange={(open) => !open && setViewingProduct(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -1129,7 +1025,7 @@ export const Inventory = () => {
                 </div>
 
                 {/* Product Information Grid */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label className="text-muted-foreground text-sm">{t('inventory.productId')}</Label>
                     <p className="font-medium font-mono text-sm mt-1">{viewingProduct.id}</p>
@@ -1175,7 +1071,7 @@ export const Inventory = () => {
                 {/* Stock Information */}
                 <div className="border-t border-border pt-4">
                   <h4 className="font-semibold text-foreground mb-3">{t('inventory.stockQuantity')}</h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="card-elevated p-4">
                       <Label className="text-muted-foreground text-sm">
                         {t('inventory.inStock')} {isAllWarehouses ? `(${t('common.total')})` : `(${warehouseInfo?.city})`}
@@ -1190,9 +1086,9 @@ export const Inventory = () => {
                         {viewingProduct.minStock} {viewingProduct.unit || 'Piece'}
                       </p>
                     </div>
-                    <div className="col-span-2 space-y-2 mt-2">
+                    <div className="sm:col-span-2 space-y-2 mt-2">
                       <Label className="text-muted-foreground text-sm">{t('common.warehouse')}</Label>
-                      <div className="grid grid-cols-3 gap-2 text-sm">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
                         {warehouses.map((wh) => {
                           const stockItem = stockItems.find(si => si.id === viewingProduct.id);
                           const whStock = stockItem?.stock[wh.id as keyof typeof stockItem.stock] || 0;
@@ -1212,7 +1108,7 @@ export const Inventory = () => {
                         ⚠️ Stock is below minimum threshold
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Current stock: {getProductStock(viewingProduct.id)} / Minimum required: {viewingProduct.minStock}
+                        {t('texts.currentStockOfMin', { stock: getProductStock(viewingProduct.id), min: viewingProduct.minStock })}
                       </p>
                     </div>
                   )}
@@ -1262,11 +1158,11 @@ export const Inventory = () => {
               <DialogHeader>
                 <DialogTitle>{t('inventory.editProduct')}</DialogTitle>
                 <DialogDescription>
-                  {t('inventory.productUpdatedDescription', { name: editingProduct.name })}
+                  {t('texts.editProductDescription', { name: editingProduct.name })}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="edit-name">{t('inventory.productName')}</Label>
                     <Input
@@ -1336,7 +1232,7 @@ export const Inventory = () => {
                       )}
                     </div>
                   </div>
-                  <div className="space-y-2 col-span-2">
+                  <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="edit-description">{t('common.description')}</Label>
                     <Textarea
                       id="edit-description"
@@ -1347,15 +1243,15 @@ export const Inventory = () => {
                     />
                   </div>
                   {/* Product Image Upload */}
-                  <div className="space-y-2 col-span-2">
-                    <Label>Product Image</Label>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label>{t('texts.productImage')}</Label>
                     <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
                       {editFormData.image ? (
                         <div className="space-y-4">
                           <div className="relative inline-block">
                             <img
                               src={editFormData.image}
-                              alt="Product preview"
+                              alt={t('texts.productPreview')}
                               className="max-h-48 max-w-full rounded-lg mx-auto object-contain"
                             />
                           </div>
@@ -1421,7 +1317,7 @@ export const Inventory = () => {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-4 col-span-2 pt-4 border-t border-border">
+                  <div className="space-y-4 sm:col-span-2 pt-4 border-t border-border">
                     <div className="flex items-center justify-between">
                       <Label className="text-base font-semibold">{t('common.warehouse')}</Label>
                       <span className="text-sm text-muted-foreground">
@@ -1515,7 +1411,7 @@ export const Inventory = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="new-name">{t('inventory.productName')} *</Label>
                 <Input
@@ -1588,7 +1484,7 @@ export const Inventory = () => {
                   )}
                 </div>
               </div>
-              <div className="space-y-2 col-span-2">
+              <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="new-description">{t('common.description')}</Label>
                 <Textarea
                   id="new-description"
@@ -1599,7 +1495,7 @@ export const Inventory = () => {
                 />
               </div>
               {/* Product Image Upload */}
-              <div className="space-y-2 col-span-2">
+              <div className="space-y-2 sm:col-span-2">
                 <Label>{t('inventory.image')}</Label>
                 <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
                   {newProductData.image ? (
@@ -1607,7 +1503,7 @@ export const Inventory = () => {
                       <div className="relative inline-block">
                         <img
                           src={newProductData.image}
-                          alt="Product preview"
+                          alt={t('texts.productPreview')}
                           className="max-h-48 max-w-full rounded-lg mx-auto object-contain"
                         />
                       </div>

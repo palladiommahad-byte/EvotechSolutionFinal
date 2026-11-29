@@ -104,7 +104,7 @@ export const Login = () => {
   };
 
   return (
-    <div className="login-page min-h-screen bg-section flex">
+    <div className="login-page min-h-[100dvh] bg-section flex">
       {/* Left Panel - Branding */}
       <div className="login-brand hidden lg:flex lg:w-1/2 p-12 flex-col justify-between gap-8 relative overflow-hidden">
         <div className="absolute inset-0" aria-hidden>

@@ -5,6 +5,7 @@
  */
 
 import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import i18n from '@/i18n/config';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { purchaseOrdersService, PurchaseOrderWithItems } from '@/services/purchase-orders.service';
 import { purchaseInvoicesService, PurchaseInvoiceWithItems } from '@/services/purchase-invoices.service';
@@ -288,20 +289,20 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_orders'] });
 
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Purchase order created successfully', description: `Order ${purchaseOrder.document_id} created.`, variant: 'success' });
+      toast({ title: i18n.t('texts.purchaseOrderCreatedSuccessfully'), description: i18n.t('texts.purchaseOrderCreatedNamed', { id: purchaseOrder.document_id }), variant: 'success' });
     },
     onError: (error: Error) => {
       // Check if it's a duplicate key error
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating purchase order',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingPurchaseOrder'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         // Invalidate queries to refresh data
         queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_orders'] });
       } else {
-        toast({ title: 'Error creating purchase order', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingPurchaseOrder'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -357,10 +358,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_orders'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Purchase order updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.purchaseOrderUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating purchase order', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingPurchaseOrder'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -388,10 +389,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_orders'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Purchase order deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.purchaseOrderDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting purchase order', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingPurchaseOrder'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -445,20 +446,20 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_invoices'] });
 
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Purchase invoice created successfully', description: `Invoice ${purchaseInvoice.document_id} created.`, variant: 'success' });
+      toast({ title: i18n.t('texts.purchaseInvoiceCreatedSuccessfully'), description: i18n.t('texts.purchaseInvoiceCreatedNamed', { id: purchaseInvoice.document_id }), variant: 'success' });
     },
     onError: (error: Error) => {
       // Check if it's a duplicate key error
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating purchase invoice',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingPurchaseInvoice'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         // Invalidate queries to refresh data
         queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_invoices'] });
       } else {
-        toast({ title: 'Error creating purchase invoice', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingPurchaseInvoice'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -531,10 +532,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_invoices'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Purchase invoice updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.purchaseInvoiceUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating purchase invoice', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingPurchaseInvoice'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -562,10 +563,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['purchases', 'purchase_invoices'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Purchase invoice deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.purchaseInvoiceDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting purchase invoice', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingPurchaseInvoice'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -598,10 +599,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Delivery note created successfully', description: `Note ${result.document_id} created.`, variant: 'success' });
+      toast({ title: i18n.t('texts.deliveryNoteCreatedSuccessfully'), description: i18n.t('texts.deliveryNoteCreatedNamed', { id: result.document_id }), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error creating delivery note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorCreatingDeliveryNote'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -629,10 +630,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Delivery note updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.deliveryNoteUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating delivery note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingDeliveryNote'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -672,10 +673,10 @@ export const PurchasesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Delivery note deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.deliveryNoteDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting delivery note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingDeliveryNote'), description: error.message, variant: 'destructive' });
     },
   });
 

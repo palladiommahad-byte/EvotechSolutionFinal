@@ -4,9 +4,10 @@
  */
 
 import React, { useState } from 'react';
-import { Download, ShieldCheck, Users, TrendingUp, TrendingDown, Wallet, CalendarDays } from 'lucide-react';
+import { Download, ShieldCheck, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/StatCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from '@/components/ui/table';
 import { useRH } from '@/contexts/RHContext';
@@ -63,42 +64,18 @@ export const LivreDePayePage: React.FC = () => {
   };
 
   const summaryCards = [
-    {
-      label:  'Employés payés',
-      value:  String(filtered.length),
-      icon:   Users,
-      color:  'text-foreground',
-      bg:     'bg-muted/60',
-    },
-    {
-      label:  'Masse salariale brute',
-      value:  `${fmt(totals.brut)} MAD`,
-      icon:   TrendingUp,
-      color:  'text-blue-700',
-      bg:     'bg-blue-50',
-    },
-    {
-      label:  'Total retenues',
-      value:  `${fmt(totals.retenues)} MAD`,
-      icon:   TrendingDown,
-      color:  'text-red-700',
-      bg:     'bg-red-50',
-    },
-    {
-      label:  'Masse nette à payer',
-      value:  `${fmt(totals.net)} MAD`,
-      icon:   Wallet,
-      color:  'text-emerald-700',
-      bg:     'bg-emerald-50',
-    },
+    { label: 'Employés payés',        value: String(filtered.length) },
+    { label: 'Masse salariale brute', value: `${fmt(totals.brut)} MAD`,     money: true },
+    { label: 'Total retenues',        value: `${fmt(totals.retenues)} MAD`, money: true },
+    { label: 'Masse nette à payer',   value: `${fmt(totals.net)} MAD`,      money: true },
   ];
 
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-0.5">
+          <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <h1 className="page-title">Livre de Paie</h1>
             <span className="flex items-center gap-1 text-xs bg-muted border px-2 py-0.5 rounded-full text-muted-foreground">
               <ShieldCheck className="w-3 h-3" /> Document légal
@@ -106,29 +83,29 @@ export const LivreDePayePage: React.FC = () => {
           </div>
           <p className="page-subtitle">Fiches validées et payées — lecture seule</p>
         </div>
-        <Button variant="outline" onClick={handleExport} className="gap-2">
+        <Button variant="default" onClick={handleExport} className="gap-2">
           <Download className="w-4 h-4" /> Exporter CSV
         </Button>
       </div>
 
       {/* Period selector */}
-      <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-xl border">
+      <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-2 p-3 bg-muted/30 rounded-xl border sm:flex sm:gap-3 sm:p-4">
         <CalendarDays className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-        <span className="text-sm font-medium text-muted-foreground">Période :</span>
+        <span className="col-span-2 text-sm font-medium text-muted-foreground sm:col-span-1">Période :</span>
         <Select value={String(month)} onValueChange={v => setMonth(Number(v))}>
-          <SelectTrigger className="w-40 bg-background"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="col-span-2 w-full bg-background sm:w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             {months.map((m, i) => <SelectItem key={i + 1} value={String(i + 1)}>{m}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={String(year)} onValueChange={v => setYear(Number(v))}>
-          <SelectTrigger className="w-28 bg-background"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full bg-background sm:w-28"><SelectValue /></SelectTrigger>
           <SelectContent>
             {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
           </SelectContent>
         </Select>
         {filtered.length > 0 && (
-          <span className="ml-auto text-sm text-muted-foreground">
+          <span className="col-span-3 text-sm text-muted-foreground sm:ml-auto">
             {filtered.length} fiche{filtered.length > 1 ? 's' : ''} pour {months[month - 1]} {year}
           </span>
         )}
@@ -136,22 +113,16 @@ export const LivreDePayePage: React.FC = () => {
 
       {/* Summary tiles */}
       {!payrollLoading && filtered.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {summaryCards.map(({ label, value, icon: Icon, color, bg }) => (
-            <div key={label} className={`rounded-xl p-3 ${bg}`}>
-              <div className="flex items-center gap-2 mb-1">
-                <Icon className={`w-4 h-4 ${color}`} />
-                <p className="text-xs text-muted-foreground">{label}</p>
-              </div>
-              <p className={`text-sm font-bold ${color} truncate`}>{value}</p>
-            </div>
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          {summaryCards.map(({ label, value, money }) => (
+            <StatCard key={label} label={label} value={value} money={money} />
           ))}
         </div>
       )}
 
       <Card>
         <CardContent className="pt-4">
-          <Table>
+          <Table mobileTitleColumn={1}>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-12">N°</TableHead>

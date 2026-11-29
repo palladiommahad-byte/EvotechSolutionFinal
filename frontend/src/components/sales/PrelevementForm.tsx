@@ -83,7 +83,11 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
         }
     };
 
-    const handleProductSelect = (itemId: string, product: Product) => {
+    const handleProductSelect = (itemId: string, product: Product | null) => {
+        if (!product) {
+            setItems(currentItems => currentItems.map(item => (item.id === itemId ? { ...item, productId: '' } : item)));
+            return;
+        }
         updateItem(itemId, 'productId', product.id);
         updateItem(itemId, 'description', product.name);
         updateItem(itemId, 'unitPrice', product.price);
@@ -104,19 +108,19 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
 
     const handleSubmit = async () => {
         if (!formClient) {
-            toast({ title: 'Validation Error', description: t('documents.selectClient'), variant: 'destructive' });
+            toast({ title: t('texts.validationError'), description: t('documents.selectClient'), variant: 'destructive' });
             return;
         }
 
         if (items.length === 0) {
-            toast({ title: 'Validation Error', description: t('ui.oneItemRequired'), variant: 'destructive' });
+            toast({ title: t('texts.validationError'), description: t('ui.oneItemRequired'), variant: 'destructive' });
             return;
         }
 
         let documentId: string | undefined;
         if (isManualId) {
             if (!manualDocumentId.trim()) {
-                toast({ title: 'Validation Error', description: t('documents.enterDocumentNumber'), variant: 'destructive' });
+                toast({ title: t('texts.validationError'), description: t('documents.enterDocumentNumber'), variant: 'destructive' });
                 return;
             }
             documentId = manualDocumentId.trim();
@@ -165,7 +169,7 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
                     {/* Client Information */}
-                    <div className="card-elevated p-6">
+                    <div className="card-elevated doc-card p-6">
                         <h3 className="font-heading font-semibold text-foreground mb-4">{t('documents.clientInformation')}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
@@ -228,102 +232,102 @@ export const PrelevementForm: React.FC<PrelevementFormProps> = ({ clients, produ
                                 )}
                             </div>
                         </div>
+                    </div>
 
-                        {/* Articles Table */}
-                        <div className="card-elevated p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="font-heading font-semibold text-foreground">{t('documents.lineItems')}</h3>
-                                <Button variant="outline" size="sm" onClick={addItem} className="gap-2">
-                                    <Plus className="w-4 h-4" />
-                                    {t('documents.addItem')}
-                                </Button>
-                            </div>
-                            <div className="space-y-4">
-                                {items.map((item) => (
-                                    <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
-                                        <div className="grid grid-cols-12 gap-4">
-                                            <div className="col-span-12 md:col-span-5">
-                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.productOptional')}</Label>
-                                                <ProductSearch
-                                                    products={products as any}
-                                                    value={item.productId}
-                                                    onSelect={(product) => handleProductSelect(item.id, product as any)}
-                                                    placeholder={t('ui.searchProduct')}
-                                                />
-                                            </div>
-                                            <div className="col-span-12 md:col-span-7">
-                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.description')}</Label>
-                                                <Input
-                                                    placeholder={t('ui.description')}
-                                                    value={item.description}
-                                                    onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                                                    className="w-full"
-                                                />
-                                            </div>
+                    {/* Articles Table */}
+                    <div className="card-elevated doc-card p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <h3 className="font-heading font-semibold text-foreground">{t('documents.lineItems')}</h3>
+                            <Button variant="default" size="sm" onClick={addItem} className="gap-2">
+                                <Plus className="w-4 h-4" />
+                                {t('documents.addItem')}
+                            </Button>
+                        </div>
+                        <div className="space-y-4">
+                            {items.map((item) => (
+                                <div key={item.id} className="doc-item p-4 border border-border rounded-lg space-y-4 bg-card">
+                                    <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 sm:gap-4">
+                                        <div className="col-span-2 sm:col-span-5">
+                                            <Label className="text-xs font-medium mb-1.5 block">{t('ui.productOptional')}</Label>
+                                            <ProductSearch
+                                                products={products as any}
+                                                value={item.productId}
+                                                onSelect={(product) => handleProductSelect(item.id, product as any)}
+                                                placeholder={t('ui.searchProduct')}
+                                            />
                                         </div>
-                                        <div className="grid grid-cols-12 gap-4 items-end">
-                                            <div className="col-span-4 md:col-span-2">
-                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.quantity')}</Label>
-                                                <Input
-                                                    type="number"
-                                                    min="1"
-                                                    value={item.quantity}
-                                                    onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
-                                                    className="w-full"
-                                                />
-                                            </div>
-                                            <div className="col-span-4 md:col-span-4">
-                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.unitPrice')}</Label>
-                                                <Input
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    value={item.unitPrice}
-                                                    onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
-                                                    className="w-full"
-                                                />
-                                            </div>
-                                            <div className="col-span-4 md:col-span-4">
-                                                <Label className="text-xs font-medium mb-1.5 block">{t('ui.totalMad')}</Label>
-                                                <Input value={item.total.toFixed(2)} disabled className="w-full font-medium" />
-                                            </div>
-                                            <div className="col-span-12 md:col-span-2 flex justify-end">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
-                                                    onClick={() => removeItem(item.id)}
-                                                    disabled={items.length === 1}
-                                                    title={t('ui.removeItem')}
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </Button>
-                                            </div>
+                                        <div className="col-span-2 sm:col-span-7">
+                                            <Label className="text-xs font-medium mb-1.5 block">{t('ui.description')}</Label>
+                                            <Input
+                                                placeholder={t('ui.description')}
+                                                value={item.description}
+                                                onChange={(e) => updateItem(item.id, 'description', e.target.value)}
+                                                className="w-full"
+                                            />
                                         </div>
                                     </div>
-                                ))}
-                            </div>
+                                    <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)_auto] gap-3 sm:gap-4 items-end">
+                                        <div className="col-span-2 sm:col-span-1">
+                                            <Label className="text-xs font-medium mb-1.5 block">{t('ui.quantity')}</Label>
+                                            <Input
+                                                type="number"
+                                                min="1"
+                                                value={item.quantity}
+                                                onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
+                                                className="w-full"
+                                            />
+                                        </div>
+                                        <div className="col-span-1">
+                                            <Label className="text-xs font-medium mb-1.5 block">{t('ui.unitPrice')}</Label>
+                                            <Input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={item.unitPrice}
+                                                onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
+                                                className="w-full"
+                                            />
+                                        </div>
+                                        <div className="col-span-1">
+                                            <Label className="text-xs font-medium mb-1.5 block">{t('ui.totalMad')}</Label>
+                                            <Input value={item.total.toFixed(2)} disabled className="w-full font-medium" />
+                                        </div>
+                                        <div className="col-span-2 flex justify-end sm:col-span-1">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10 lg:h-12 lg:w-12"
+                                                onClick={() => removeItem(item.id)}
+                                                disabled={items.length === 1}
+                                                title={t('ui.removeItem')}
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
+                    </div>
 
-                        {/* Note Section */}
-                        <div className="card-elevated p-6">
-                            <div className="space-y-2">
-                                <Label>{t('documents.noteOptional')}</Label>
-                                <Textarea
-                                    placeholder={t('documents.addNotes')}
-                                    value={formNote}
-                                    onChange={(e) => setFormNote(e.target.value)}
-                                    rows={3}
-                                    className="resize-none"
-                                />
-                            </div>
+                    {/* Note Section */}
+                    <div className="card-elevated doc-card p-6">
+                        <div className="space-y-2">
+                            <Label>{t('documents.noteOptional')}</Label>
+                            <Textarea
+                                placeholder={t('documents.addNotes')}
+                                value={formNote}
+                                onChange={(e) => setFormNote(e.target.value)}
+                                rows={3}
+                                className="resize-none"
+                            />
                         </div>
                     </div>
                 </div>
 
                 {/* Summary Sidebar */}
                 <div className="space-y-6">
-                    <div className="card-elevated p-6 sticky top-6">
+                    <div className="card-elevated doc-summary p-6 sticky top-6">
                         <div className="flex items-center gap-2 mb-4">
                             <FileText className="w-5 h-5 text-primary" />
                             <h3 className="font-heading font-semibold text-foreground text-lg sm:text-base leading-tight">{t('ui.prelevementSummary')}</h3>

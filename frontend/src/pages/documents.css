@@ -1,0 +1,460 @@
+/*
+ * Sales and Purchases pages: clean white cards with large rounded corners,
+ * plain titles, regular labels and tall, softly filled fields. Blue (--primary)
+ * is kept for actions, focus and the grand total.
+ *
+ * Classes: .doc-page (page root) · .doc-fields (edit window) · .doc-card
+ * (form section) · .doc-item (one line item) · .doc-summary / .doc-totals ·
+ * .doc-filter (search bar) · .doc-selection · .doc-list (table block)
+ */
+
+.doc-page,
+.doc-fields {
+  --doc-ink: hsl(222 47% 11%);
+  --doc-soft-ink: hsl(215 16% 42%);
+  --doc-line: hsl(220 13% 90%);
+  --doc-field: hsl(210 20% 98%);
+  --doc-field-line: hsl(220 13% 87%);
+  --doc-radius: 20px;
+  --doc-field-radius: 12px;
+  --doc-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 14px rgb(16 24 40 / 0.05);
+}
+
+/* ── Cards ───────────────────────────────────────────────────────── */
+.doc-page :is(.doc-card, .doc-summary, .doc-filter, .doc-list) {
+  border-color: var(--doc-line);
+  border-radius: var(--doc-radius);
+  box-shadow: var(--doc-shadow);
+}
+.doc-page .doc-list {
+  overflow: hidden;
+}
+.doc-page :is(.doc-card, .doc-list, .doc-summary, .doc-filter) :is(h3, h4) {
+  color: var(--doc-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ── Labels and fields ───────────────────────────────────────────── */
+.doc-page :is(.doc-card, .doc-summary, .doc-filter) label,
+.doc-fields label {
+  color: var(--doc-ink);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.doc-page :is(.doc-card, .doc-summary, .doc-filter) :is(input:not([type="checkbox"]), textarea, button[role="combobox"], button[aria-haspopup="dialog"]),
+.doc-fields :is(input:not([type="checkbox"]), textarea, button[role="combobox"]) {
+  border: 1px solid var(--doc-field-line);
+  border-radius: var(--doc-field-radius);
+  background-color: var(--doc-field);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  color: var(--doc-ink);
+  font-weight: 400;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.doc-page :is(.doc-card, .doc-summary, .doc-filter) :is(input:not([type="checkbox"]), textarea, button[role="combobox"], button[aria-haspopup="dialog"]):hover:not(:disabled),
+.doc-fields :is(input:not([type="checkbox"]), textarea, button[role="combobox"]):hover:not(:disabled) {
+  border-color: hsl(220 13% 76%);
+}
+.doc-page :is(.doc-card, .doc-summary, .doc-filter) :is(input:not([type="checkbox"]), textarea, button[role="combobox"], button[aria-haspopup="dialog"]):is(:focus, [aria-expanded="true"]),
+.doc-fields :is(input:not([type="checkbox"]), textarea, button[role="combobox"]):is(:focus, [aria-expanded="true"]) {
+  border-color: hsl(var(--primary));
+  background-color: hsl(var(--card));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
+}
+.doc-page :is(.doc-card, .doc-summary, .doc-filter) :is(input, textarea)::placeholder,
+.doc-fields :is(input, textarea)::placeholder {
+  color: hsl(215 16% 52%);
+}
+/* filled in by the app */
+.doc-page .doc-card :is(input, textarea):disabled,
+.doc-fields :is(input, textarea):disabled {
+  background-color: hsl(220 14% 95%);
+  color: var(--doc-soft-ink);
+  opacity: 1;
+}
+/* small buttons inside cards share the rounded shape */
+.doc-page :is(.doc-card, .doc-summary, .doc-selection) button:not([role="combobox"], [role="checkbox"], [role="switch"]) {
+  border-radius: 10px;
+}
+
+/* one label line height everywhere, so fields in a row stay level */
+.doc-page .doc-card .space-y-2 > label,
+.doc-page .doc-card div.justify-between > label {
+  display: block;
+  line-height: 20px;
+}
+/* "Saisie manuelle" / "Auto" sits inside its field, never against the label */
+.doc-page .doc-card .space-y-2:has(> div.justify-between + input) {
+  position: relative;
+}
+.doc-page .doc-card .space-y-2 > div.justify-between:has(+ input) > button {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 8px;
+  height: 32px;
+  min-height: 32px;
+  border: 1px solid var(--doc-field-line);
+  border-radius: 8px;
+  background: hsl(var(--card));
+  font-size: 0.75rem;
+}
+.doc-page .doc-card .space-y-2:has(> div.justify-between > button) > input {
+  padding-right: 9.75rem;
+  text-overflow: ellipsis;
+}
+
+/* long picker text and button labels stay inside narrow columns (~1024px) */
+.doc-page .doc-card button[aria-haspopup="dialog"] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.doc-page .doc-summary button.w-full {
+  height: auto;
+  min-height: 48px;
+  padding-block: 0.5rem;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* ── Line items ──────────────────────────────────────────────────── */
+.doc-page .doc-card {
+  counter-reset: doc-item;
+}
+.doc-page .doc-item {
+  position: relative;
+  counter-increment: doc-item;
+  padding-top: 3rem;
+  border-color: var(--doc-line);
+  border-radius: 16px;
+  background: hsl(var(--card));
+}
+.doc-page .doc-item::before {
+  content: "#" counter(doc-item);
+  position: absolute;
+  top: 0.875rem;
+  left: 1rem;
+  padding: 0.05rem 0.65rem;
+  border: 1px solid var(--doc-field-line);
+  border-radius: 999px;
+  background: var(--doc-field);
+  color: var(--doc-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.doc-page .doc-item input:disabled {
+  font-weight: 600;
+  color: var(--doc-ink);
+}
+
+.doc-page .doc-check {
+  align-items: center;
+  margin-top: 1.6rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--doc-field-line);
+  border-radius: var(--doc-field-radius);
+  background: var(--doc-field);
+}
+
+/* ── Summary and totals ──────────────────────────────────────────── */
+.doc-page .doc-totals .border-b {
+  border-color: var(--doc-line);
+}
+.doc-page .doc-totals span {
+  word-break: normal;
+}
+.doc-page .doc-totals span:last-child {
+  color: var(--doc-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.doc-page .doc-totals .doc-total {
+  align-items: center;
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--doc-field-line);
+  border-radius: var(--doc-field-radius);
+  background: var(--doc-field);
+}
+.doc-page .doc-totals .doc-total span:last-child {
+  color: hsl(var(--primary));
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ── Tabs, selection bar, table block ────────────────────────────── */
+.doc-page .doc-tabs {
+  border-color: var(--doc-line);
+  border-radius: 14px;
+  background: hsl(var(--card));
+}
+.doc-page .doc-tabs > [role="tab"] {
+  border-radius: 10px;
+}
+.doc-page .doc-selection {
+  border-color: hsl(var(--primary) / 0.3);
+  border-radius: var(--doc-radius);
+  background: hsl(var(--primary) / 0.05);
+}
+.doc-page .doc-list > div:first-child:has(h3) {
+  border-color: var(--doc-line);
+}
+
+/* document number badge */
+.doc-page table td span.font-mono.rounded {
+  border: 1px solid var(--doc-field-line);
+  border-radius: 8px;
+  background: var(--doc-field);
+  color: var(--doc-ink);
+  font-weight: 500;
+}
+/* money columns */
+.doc-page table td:is([data-label*="total" i], [data-label*="montant" i], [data-label*="amount" i], [data-label*="débit" i], [data-label*="debit" i], [data-label*="crédit" i], [data-label*="credit" i], [data-label*="solde" i], [data-label*="balance" i]) {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.doc-page table td:is([data-label*="total" i], [data-label*="montant" i], [data-label*="amount" i], [data-label*="débit" i], [data-label*="debit" i], [data-label*="crédit" i], [data-label*="credit" i], [data-label*="solde" i], [data-label*="balance" i]):not([class*="text-success"], [class*="text-destructive"], [class*="text-warning"], [class*="text-red"], [class*="text-emerald"], [class*="text-green"], .text-muted-foreground) {
+  color: var(--doc-ink);
+}
+
+/* ── Desktop: comfortable fields and quiet tables ────────────────── */
+@media (min-width: 1024px) {
+  .doc-page :is(.doc-card, .doc-filter) :is(input:not([type="checkbox"], [type="file"]), button[role="combobox"], button[aria-haspopup="dialog"]) {
+    height: 48px;
+    padding-left: 1rem;
+    font-size: 0.9375rem;
+  }
+  /* search icon sits inside the field */
+  .doc-page .doc-filter input.pl-10 {
+    padding-left: 2.75rem;
+  }
+  .doc-page .doc-card textarea {
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+  }
+  .doc-page .doc-totals :is(input, button[role="combobox"]) {
+    height: 40px;
+  }
+  .doc-fields :is(input:not([type="checkbox"]), button[role="combobox"]) {
+    height: 44px;
+  }
+  /* label to field, and between rows */
+  .doc-page .doc-card .grid.md\:grid-cols-2 {
+    gap: 1.25rem 1.125rem;
+  }
+
+  .doc-page .doc-filter button[role="combobox"][aria-autocomplete] {
+    min-width: 12rem;
+  }
+  /* tighter side padding keeps every column and the row buttons on screen */
+  .doc-page table > thead > tr > th,
+  .doc-page table > tbody > tr > td {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+
+  /* fit the screen (names wrap) instead of growing to the longest line;
+     a table still scrolls if its columns cannot get any narrower */
+  .doc-page table[data-mobile-cards] {
+    width: 100%;
+  }
+  .doc-page table > thead > tr > th:first-child:has([role="checkbox"]),
+  .doc-page table > tbody > tr > td[data-cell="select"] {
+    width: 3.25rem;
+  }
+  /* names wrap onto a second line instead of widening the table or being cut */
+  .doc-page table > tbody > tr > td:is([data-label*="client" i], [data-label*="fournisseur" i], [data-label*="supplier" i]),
+  .doc-page table > tbody > tr > td:is([data-label*="client" i], [data-label*="fournisseur" i], [data-label*="supplier" i]) * {
+    min-width: 8rem;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  /* amounts, dates and numbers stay on one line */
+  .doc-page table > tbody > tr > td:is([data-label*="date" i], [data-label*="total" i], [data-label*="débit" i], [data-label*="solde" i]) {
+    white-space: nowrap;
+  }
+
+  .doc-page table > thead > tr,
+  .doc-page table > thead > tr:hover {
+    border-bottom: 1px solid var(--doc-line);
+    background: var(--doc-field);
+  }
+  .doc-page table > thead > tr > th {
+    height: 52px;
+    background: var(--doc-field);
+    color: var(--doc-soft-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .doc-page table > tbody > tr > td {
+    height: 56px;
+    color: var(--doc-ink);
+  }
+  .doc-page table > tbody > tr > td.text-muted-foreground {
+    color: var(--doc-soft-ink);
+  }
+  .doc-page table > tbody > tr:hover {
+    background: var(--doc-field);
+  }
+}
+
+@media (min-width: 1600px) {
+  .doc-page table > tbody > tr > td:is([data-label*="client" i], [data-label*="fournisseur" i], [data-label*="supplier" i]) {
+    min-width: 12rem;
+  }
+}
+
+/* ── Three fields per row (delivery note creation) ───────────────── */
+@media (min-width: 1280px) {
+  /* the tax box starts its own row, so it needs no offset to line up */
+  .doc-page .doc-grid-3 .doc-check {
+    margin-top: 0;
+  }
+  /* narrower columns: keep the automatic number readable beside its button */
+  .doc-page .doc-card .doc-grid-3 .space-y-2:has(> div.justify-between > button) > input {
+    padding-right: 8.75rem;
+  }
+  .doc-page .doc-card .doc-grid-3 .space-y-2:has(> div.justify-between > button) > input::placeholder {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ── Inventory categories ────────────────────────────────────────── */
+.doc-page .doc-list.inv-category > div:first-child:has(h3) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.doc-page .doc-list.inv-category[data-state="open"] > div:first-child:has(h3) {
+  border-bottom: 1px solid var(--doc-line);
+}
+@media (max-width: 1023.98px) {
+  .doc-page .inv-category table[data-mobile-cards] > thead {
+    background: transparent;
+  }
+  .doc-page .inv-category table[data-mobile-cards] > thead:has([role="checkbox"]) > tr {
+    margin: 12px 12px 0;
+  }
+  .doc-page .inv-category table[data-mobile-cards] > tbody {
+    padding: 12px 12px 0;
+  }
+}
+
+/* ── Phones and tablets ──────────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+  .doc-page,
+  .doc-fields {
+    --doc-radius: 16px;
+    --doc-field-radius: 10px;
+  }
+  .doc-page :is(.doc-card, .doc-summary, .doc-filter) label,
+  .doc-fields label {
+    font-size: var(--fs-label);
+  }
+  .doc-page :is(.doc-card, .doc-list, .doc-summary, .doc-filter) :is(h3, h4) {
+    font-size: var(--fs-title);
+  }
+  .doc-page .doc-totals span {
+    font-size: var(--fs-body);
+  }
+  .doc-page .doc-totals .doc-total span:last-child {
+    font-size: clamp(15px, 4.4vw, 17px);
+  }
+  .doc-page .doc-item::before {
+    font-size: var(--fs-caption);
+  }
+  .doc-page .doc-check {
+    margin-top: 0;
+  }
+  .doc-page .doc-card .space-y-2 > div.justify-between:has(+ input) > button {
+    right: 5px;
+    bottom: calc((var(--field-h) - 28px) / 2);
+    height: 28px;
+    min-height: 28px;
+    padding-inline: 8px;
+    font-size: var(--fs-caption);
+  }
+  .doc-page .doc-card .space-y-2:has(> div.justify-between > button) > input {
+    padding-right: 132px;
+  }
+
+  /* one white card per document */
+  .doc-page .doc-list:has(> div > div > table, > div > table) {
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .doc-page .doc-list > div:first-child:has(h3) {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--doc-line);
+    border-radius: var(--doc-radius);
+    background: hsl(var(--card));
+  }
+  .doc-page table[data-mobile-cards] > thead:has([role="checkbox"]) > tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--doc-line);
+    border-radius: var(--doc-radius);
+    background: hsl(var(--card));
+  }
+  .doc-page table[data-mobile-cards] > tbody > tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--doc-line);
+    border-radius: var(--doc-radius);
+    background: hsl(var(--card));
+    box-shadow: var(--doc-shadow);
+  }
+  /* top row: number or name, checkbox and ⋮, divided from the details */
+  .doc-page table[data-mobile-cards] > tbody > tr > td[data-cell="title"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 58px;
+    margin: -0.875rem -1rem 0;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+    padding-left: 1rem !important;
+    border-bottom: 1px solid var(--doc-line);
+    color: var(--doc-ink);
+  }
+  .doc-page table[data-mobile-cards] > tbody > tr > td[data-label]::before {
+    font-size: var(--fs-caption);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--doc-soft-ink);
+  }
+  .doc-page table[data-mobile-cards] > tbody > tr > td:not([data-cell="title"], [data-cell="actions"], [data-cell="select"]):not([class*="text-success"], [class*="text-destructive"], [class*="text-warning"], [class*="text-red"], [class*="text-emerald"], [class*="text-green"], .text-muted-foreground) {
+    color: var(--doc-ink);
+    font-weight: 500;
+  }
+  .doc-page table[data-mobile-cards] > tbody > tr > td:is([data-label*="total" i], [data-label*="montant" i], [data-label*="amount" i], [data-label*="débit" i], [data-label*="debit" i], [data-label*="crédit" i], [data-label*="credit" i], [data-label*="solde" i], [data-label*="balance" i]):not([data-cell="title"]) {
+    font-size: var(--fs-title);
+    font-weight: 700;
+  }
+  /* status picker sits under its label, with the arrow beside it */
+  .doc-page table[data-mobile-cards] > tbody > tr > td button[role="combobox"] {
+    justify-content: flex-start;
+    gap: 0.25rem;
+    width: auto !important;
+    min-height: 32px;
+  }
+  .doc-page table[data-mobile-cards] > tbody > tr > td button[role="combobox"] > :is(span, div) {
+    justify-content: flex-start;
+    width: auto !important;
+  }
+  .doc-page table[data-mobile-cards] > tfoot > tr {
+    border: 1px solid var(--doc-line);
+    border-radius: var(--doc-radius);
+    background: var(--doc-field);
+  }
+}

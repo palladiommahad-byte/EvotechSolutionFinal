@@ -38,20 +38,22 @@ export const PurchaseOrderSection = () => {
 
   return (
     <Tabs defaultValue="create" className="space-y-6">
-      <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
+      <TabsList className="doc-tabs bg-section border border-border rounded-lg p-1.5 gap-1.5">
         <TabsTrigger
           value="create"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <Plus className="w-4 h-4" />
-          {t('documents.createPurchaseOrder')}
+          <span className="sm:hidden">{t('documents.tabCreate')}</span>
+          <span className="hidden sm:inline">{t('documents.createPurchaseOrder')}</span>
         </TabsTrigger>
         <TabsTrigger
           value="list"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <FileText className="w-4 h-4" />
-          {t('documents.allPurchaseOrders')}
+          <span className="sm:hidden">{t('documents.tabList')}</span>
+          <span className="hidden sm:inline">{t('documents.allPurchaseOrders')}</span>
         </TabsTrigger>
         <ArchiveTabTrigger />
       </TabsList>
@@ -59,7 +61,7 @@ export const PurchaseOrderSection = () => {
       <TabsContent value="create" className="space-y-6 animate-fade-in">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <div className="card-elevated p-6">
+            <div className="card-elevated doc-card p-6">
               <h3 className="font-heading font-semibold text-foreground mb-4">{t('purchases.supplierInformation', { defaultValue: 'Supplier Information' })}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -127,19 +129,19 @@ export const PurchaseOrderSection = () => {
               </div>
             </div>
 
-            <div className="card-elevated p-6">
-              <div className="flex items-center justify-between mb-4">
+            <div className="card-elevated doc-card p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h3 className="font-heading font-semibold text-foreground">{t('documents.lineItems')}</h3>
-                <Button variant="outline" size="sm" onClick={addItem} className="gap-2">
+                <Button variant="default" size="sm" onClick={addItem} className="gap-2">
                   <Plus className="w-4 h-4" />
                   {t('documents.addItem')}
                 </Button>
               </div>
               <div className="space-y-4">
                 {items.map((item) => (
-                  <div key={item.id} className="p-4 border border-border rounded-lg space-y-4 bg-card">
-                    <div className="grid grid-cols-12 gap-4">
-                      <div className="col-span-5">
+                  <div key={item.id} className="doc-item p-4 border border-border rounded-lg space-y-4 bg-card">
+                    <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 sm:gap-4">
+                      <div className="col-span-2 sm:col-span-5">
                         <Label className="text-xs font-medium mb-1.5 block">{t('inventory.productName')} ({t('common.optional')})</Label>
                         <ProductSearch
                           products={products}
@@ -148,7 +150,7 @@ export const PurchaseOrderSection = () => {
                           placeholder={t('documents.searchProduct')}
                         />
                       </div>
-                      <div className="col-span-7">
+                      <div className="col-span-2 sm:col-span-7">
                         <Label className="text-xs font-medium mb-1.5 block">{t('common.description')}</Label>
                         <Input
                           placeholder={t('documents.itemDescription')}
@@ -158,8 +160,8 @@ export const PurchaseOrderSection = () => {
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-12 gap-4 items-end">
-                      <div className="col-span-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
+                      <div className="col-span-1 sm:col-span-2">
                         <Label className="text-xs font-medium mb-1.5 block">{t('common.quantity')}</Label>
                         <Input
                           type="number"
@@ -169,7 +171,7 @@ export const PurchaseOrderSection = () => {
                           className="w-full"
                         />
                       </div>
-                      <div className="col-span-4">
+                      <div className="col-span-1 sm:col-span-4">
                         <Label className="text-xs font-medium mb-1.5 block">{t('documents.unitPriceMAD')}</Label>
                         <Input
                           type="number"
@@ -180,11 +182,11 @@ export const PurchaseOrderSection = () => {
                           className="w-full"
                         />
                       </div>
-                      <div className="col-span-4">
+                      <div className="col-span-1 sm:col-span-4">
                         <Label className="text-xs font-medium mb-1.5 block">{t('documents.totalMAD')}</Label>
                         <Input value={formatMADFull(item.total)} disabled className="w-full font-medium" />
                       </div>
-                      <div className="col-span-2 flex justify-end">
+                      <div className="col-span-2 sm:col-span-2 flex justify-end">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -203,7 +205,7 @@ export const PurchaseOrderSection = () => {
             </div>
 
             {/* Note Section */}
-            <div className="card-elevated p-6">
+            <div className="card-elevated doc-card p-6">
               <div className="space-y-2">
                 <Label>{t('documents.noteOptional')}</Label>
                 <Textarea
@@ -218,7 +220,7 @@ export const PurchaseOrderSection = () => {
           </div>
 
           <div className="space-y-6">
-            <div className="card-elevated p-6 sticky top-6">
+            <div className="card-elevated doc-summary p-6 sticky top-6">
               <div className="flex items-center gap-2 mb-4">
                 {getDocumentIcon()}
                 <h3 className="font-heading font-semibold text-foreground text-lg sm:text-base leading-tight">{t('documents.documentSummary', { documentType: getDocumentTitle() })}</h3>
@@ -241,7 +243,7 @@ export const PurchaseOrderSection = () => {
 
       <TabsContent value="list" className="animate-fade-in">
         <div className="space-y-4">
-          <div className="card-elevated p-4">
+          <div className="card-elevated doc-filter p-4">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -253,7 +255,7 @@ export const PurchaseOrderSection = () => {
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[150px]">
+                <SelectTrigger className="w-full sm:w-[150px]">
                   <SelectValue placeholder={t('common.status')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -268,11 +270,11 @@ export const PurchaseOrderSection = () => {
           </div>
 
           {selectedDocuments.size > 0 && (
-            <div className="card-elevated p-4 flex items-center justify-between">
+            <div className="card-elevated doc-selection p-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm font-medium text-foreground">
                 {t('documents.documentsSelected', { count: selectedDocuments.size })}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
                   <Copy className="w-4 h-4" />
                   {t('documents.duplicateSelected') || 'Duplicate Selected'}
@@ -283,7 +285,7 @@ export const PurchaseOrderSection = () => {
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2">
+                    <Button variant="default" size="sm" className="gap-2">
                       <Download className="w-4 h-4" />
                       {t('documents.exportSelected')}
                       <ChevronDown className="w-3 h-3" />
@@ -308,8 +310,8 @@ export const PurchaseOrderSection = () => {
             </div>
           )}
 
-          <div className="card-elevated overflow-hidden">
-            <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+          <div className="card-elevated doc-list overflow-hidden">
+            <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
             <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border">

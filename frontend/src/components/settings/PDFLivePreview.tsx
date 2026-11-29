@@ -71,7 +71,7 @@ export const PDFLivePreview: React.FC<{ settings: PDFDesignSettings }> = ({ sett
   };
 
   return (
-    <div style={{ ...base, background: '#fff', padding: '16px 20px', borderRadius: 8, border: '1px solid #e5e7eb', minWidth: 360, userSelect: 'none' }}>
+    <div style={{ ...base, background: '#fff', padding: 'clamp(10px, 3vw, 16px) clamp(10px, 3.5vw, 20px)', borderRadius: 8, border: '1px solid #e5e7eb', minWidth: 0, userSelect: 'none' }}>
 
       {/* Header */}
       <div style={headerRow}>

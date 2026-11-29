@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, ShoppingCart, FileText, Download, Package, Receipt, FileCheck, Trash2, Edit, Check, TrendingUp, Copy } from 'lucide-react';
+import { Plus, ShoppingCart, FileText, Download, Package, Receipt, FileCheck, Trash2, Edit, Check, TrendingUp, Copy, ChevronDown, FileSpreadsheet } from 'lucide-react';
+import './documents.css';
 import { exportStyledExcel } from '@/lib/styled-export';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -11,6 +12,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
@@ -455,8 +462,8 @@ export const Purchases = () => {
 
     if (selectedDocuments.size > 1) {
       toast({
-        title: 'Multiple Selection',
-        description: 'Please select only one document to duplicate at a time.',
+        title: t('texts.multipleSelection'),
+        description: t('texts.pleaseSelectOnlyOneDocumentToDuplicate'),
         variant: 'destructive',
       });
       return;
@@ -605,6 +612,7 @@ export const Purchases = () => {
   const handleEditProductSelect = (id: string, product: any) => {
     setEditItems(editItems.map(item => {
       if (item.id === id) {
+        if (!product) return { ...item, productId: '' };
         const qty = parseFloat(item.quantity) || 1;
         const updated = {
           ...item,
@@ -637,8 +645,8 @@ export const Purchases = () => {
       }))
     );
     toast({
-      title: "Document Loaded",
-      description: "Document details loaded for editing.",
+      title: t('texts.documentLoaded'),
+      description: t('texts.documentDetailsLoadedForEditing'),
       variant: "success",
     });
   };
@@ -681,8 +689,8 @@ export const Purchases = () => {
         }
 
         toast({
-          title: 'Document Duplicated',
-          description: 'Successfully duplicated the document.',
+          title: t('texts.documentDuplicated'),
+          description: t('texts.successfullyDuplicatedTheDocument'),
           variant: 'success',
         });
         setSelectedDocuments(new Set());
@@ -851,15 +859,15 @@ export const Purchases = () => {
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
         toast({
-          title: "PDF Ready",
-          description: "PDF downloaded. Please open and print manually.",
+          title: t('texts.pdfReady'),
+          description: t('texts.pdfDownloadedPleaseOpenAndPrintManually'),
         });
       }
     } catch (error) {
       console.error('Error printing PDF:', error);
       toast({
-        title: "Print Error",
-        description: "Error generating PDF for printing. Please try downloading instead.",
+        title: t('texts.printError'),
+        description: t('texts.errorGeneratingPdfForPrintingPleaseTry'),
         variant: "destructive",
       });
     }
@@ -1036,7 +1044,7 @@ export const Purchases = () => {
   const totals = calculateInvoiceTotals(items, formDiscountType, formDiscountValue);
 
   const renderSummaryTotals = (titleHT: string, showTax: boolean) => (
-    <div className="space-y-3 overflow-visible">
+    <div className="doc-totals space-y-3 overflow-visible">
       <div className="space-y-2 py-2 border-b border-border">
         {(totals.discountAmount || 0) > 0 && (
         <div className="flex justify-between gap-4 overflow-visible">
@@ -1091,7 +1099,7 @@ export const Purchases = () => {
               <CurrencyDisplay amount={totals.vat} />
             </span>
           </div>
-          <div className="flex justify-between py-3 text-lg gap-4 overflow-visible">
+          <div className="doc-total flex justify-between py-3 text-lg gap-4 overflow-visible">
             <span className="font-semibold text-foreground flex-shrink-0">{t('purchases.totalTTC')}</span>
             <span className="font-heading font-bold text-primary break-words overflow-visible whitespace-normal text-right min-w-0">
               <CurrencyDisplay amount={totals.total} />
@@ -1100,7 +1108,7 @@ export const Purchases = () => {
         </>
       )}
       {!showTax && (
-        <div className="flex justify-between py-3 text-lg gap-4 overflow-visible">
+        <div className="doc-total flex justify-between py-3 text-lg gap-4 overflow-visible">
           <span className="font-semibold text-foreground flex-shrink-0">{t('purchases.total')}</span>
           <span className="font-heading font-bold text-primary break-words overflow-visible whitespace-normal text-right min-w-0">
             <CurrencyDisplay amount={totals.subtotal} />
@@ -1182,8 +1190,8 @@ export const Purchases = () => {
     let attachmentUrl: string | null = null;
     if (selectedFile && documentType === 'invoice') {
       toast({
-        title: "Info",
-        description: "File upload to local backend not yet implemented. Attachment will be skipped.",
+        title: t('texts.info'),
+        description: t('texts.fileUploadToLocalBackendNotYet'),
       });
     }
 
@@ -1248,8 +1256,8 @@ export const Purchases = () => {
         case 'statement':
           // Statements feature not implemented yet
           toast({
-            title: "Feature Not Available",
-            description: "Statements feature is not yet implemented.",
+            title: t('texts.featureNotAvailable'),
+            description: t('texts.statementsFeatureIsNotYetImplemented'),
             variant: "destructive",
           });
           return;
@@ -1381,6 +1389,8 @@ export const Purchases = () => {
         return <StatusBadge status="warning">{t('status.pending')}</StatusBadge>;
       case 'draft':
         return <StatusBadge status="warning">{t('status.draft')}</StatusBadge>;
+      case 'partially_paid':
+        return <StatusBadge status="warning">{t('texts.partiallyPaid')}</StatusBadge>;
 
       case 'in_transit':
         return <StatusBadge status="info">{t('status.inTransit')}</StatusBadge>;
@@ -1397,7 +1407,7 @@ export const Purchases = () => {
         return <StatusBadge status="danger">{t('status.expired')}</StatusBadge>;
 
       default:
-        return <StatusBadge status="default">{formatStatus(status)}</StatusBadge>;
+        return <StatusBadge status="default">{t(`status.${status}`, { defaultValue: formatStatus(status) })}</StatusBadge>;
     }
   };
 
@@ -1594,13 +1604,44 @@ export const Purchases = () => {
     stmtSupplierSearch, setStmtSupplierSearch,
   };
 
+  /** Excel report of the document type shown on this page (statements export the invoices). */
+  const handleStyledExport = async () => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        toast({ title: t('texts.error'), description: t('texts.authenticationRequired'), variant: 'destructive' });
+        return;
+      }
+      const reportType = activeTab === 'purchase_order' ? 'purchases-purchase_order'
+        : activeTab === 'delivery_note' ? 'purchases-delivery_note' : 'purchases-invoice';
+      const res = await fetch(`/api/reports/export?type=${reportType}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Export failed');
+
+      const url = window.URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${reportType}_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      toast({ title: t('texts.success'), description: t('texts.reportDownloadedSuccessfully'), variant: 'success' });
+    } catch (e) {
+      console.error(e);
+      toast({ title: t('texts.error'), description: t('texts.failedToDownloadReport'), variant: 'destructive' });
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+    <div className="doc-page space-y-6">
+      {/* Header: page name with Export on its right, on every screen size */}
+      <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('purchases.title')}</p>
-          <h1 className="page-title">
+          <div className="flex items-center justify-between gap-3">
+          <h1 className="page-title min-w-0">
             {{
               purchase_order: t('documents.purchaseOrder'),
               delivery_note: t('documents.deliveryNote'),
@@ -1608,13 +1649,27 @@ export const Purchases = () => {
               statement: t('documents.statement'),
             }[activeTab]}
           </h1>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="default" className="shrink-0 gap-2 px-3 sm:px-[18px]">
+                  <Download className="w-4 h-4" />
+                  {t('common.export')}
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleStyledExport}>
+                  <FileSpreadsheet className="w-4 h-4 mr-2 text-primary" />
+                  {t('texts.styledExport')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           <p className="page-subtitle">{t('purchases.description')}</p>
-        </div>
-
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label={t('documents.purchaseOrder')}
           value={purchaseOrders.length}
@@ -1784,13 +1839,13 @@ export const Purchases = () => {
           {viewingDocument && (
             <>
               <DialogHeader>
-                <DialogTitle>{getDocumentTitle()} Details</DialogTitle>
+                <DialogTitle>{t('texts.documentDetails', { type: getDocumentTitle() })}</DialogTitle>
                 <DialogDescription>Document #{formatDocumentId(viewingDocument.id, viewingDocument.type)}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-muted-foreground">Supplier</Label>
+                    <Label className="text-muted-foreground">{t('texts.supplier')}</Label>
                     <p className="font-medium">{getSupplierDisplayName(viewingDocument)}</p>
                   </div>
                   <div>
@@ -1798,22 +1853,22 @@ export const Purchases = () => {
                     <p className="font-medium">{formatDate(viewingDocument.date)}</p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Items</Label>
+                    <Label className="text-muted-foreground">{t('texts.items')}</Label>
                     <p className="font-medium">
-                      {Array.isArray(viewingDocument.items) ? viewingDocument.items.length : (viewingDocument.items ? 1 : 0)} item(s)
+                      {t('texts.itemCount', { count: Array.isArray(viewingDocument.items) ? viewingDocument.items.length : (viewingDocument.items ? 1 : 0) })}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Status</Label>
+                    <Label className="text-muted-foreground">{t('texts.status')}</Label>
                     <div className="mt-1">{getStatusBadge(viewingDocument.status)}</div>
                   </div>
                   {viewingDocument.type === 'invoice' && (
                     <div>
-                      <Label className="text-muted-foreground">Payment Method</Label>
+                      <Label className="text-muted-foreground">{t('texts.paymentMethod')}</Label>
                       <p className="font-medium">{formatPaymentMethod(viewingDocument.paymentMethod)}</p>
                     </div>
                   )}
-                  <div className="col-span-2">
+                  <div className="sm:col-span-2">
                     <Label className="text-muted-foreground">Total</Label>
                     <p className="text-2xl font-bold text-primary">{formatMADFull(viewingDocument.total)}</p>
                   </div>
@@ -1821,15 +1876,15 @@ export const Purchases = () => {
                 {/* Items List */}
                 {Array.isArray(viewingDocument.items) && viewingDocument.items.length > 0 && (
                   <div className="mt-6">
-                    <Label className="text-muted-foreground mb-3 block">Item Details</Label>
+                    <Label className="text-muted-foreground mb-3 block">{t('texts.itemDetails')}</Label>
                     <div className="border border-border rounded-lg overflow-hidden">
                       <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow>
                             <TableHead className="whitespace-nowrap">Description</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Quantity</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Unit Price</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">{t('texts.quantity')}</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">{t('texts.unitPrice')}</TableHead>
                             <TableHead className="text-right whitespace-nowrap">Total</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -1850,14 +1905,14 @@ export const Purchases = () => {
                 )}
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setViewingDocument(null)}>Close</Button>
+                <Button variant="outline" onClick={() => setViewingDocument(null)}>{t('texts.close')}</Button>
                 <Button onClick={() => {
                   setViewingDocument(null);
                   handleEditDocument(viewingDocument);
-                }}>Edit</Button>
+                }}>{t('texts.edit')}</Button>
                 <Button variant="outline" className="gap-2" onClick={() => handleDownloadPDF(viewingDocument)}>
                   <Download className="w-4 h-4" />
-                  Download PDF
+                  {t('texts.downloadPdf')}
                 </Button>
               </DialogFooter>
             </>
@@ -1867,20 +1922,20 @@ export const Purchases = () => {
 
       {/* Edit Document Dialog */}
       <Dialog open={!!editingDocument} onOpenChange={(open) => { if (!open) { setEditingDocument(null); setIsDuplicating(false); setEditFormData({}); setEditItems([]); } }}>
-        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="doc-fields max-w-4xl max-h-[92vh] overflow-y-auto">
           {editingDocument && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   {isDuplicating ? <Copy className="w-5 h-5 text-primary" /> : <Edit className="w-5 h-5 text-primary" />}
-                  {isDuplicating ? 'Duplicate' : 'Edit'} {getDocumentTitle()}
+                  {t(isDuplicating ? 'texts.duplicateDocument' : 'texts.editDocument', { type: getDocumentTitle() })}
                 </DialogTitle>
-                <DialogDescription>{isDuplicating ? 'New Document' : `Document #${editingDocument.id}`}</DialogDescription>
+                <DialogDescription>{isDuplicating ? t('texts.newDocument') : `Document #${editingDocument.id}`}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Supplier</Label>
+                    <Label>{t('texts.supplier')}</Label>
                     {/* The supplier of a saved document cannot be changed; it can when duplicating */}
                     <Input
                       disabled={!isDuplicating}
@@ -1897,7 +1952,7 @@ export const Purchases = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Status</Label>
+                    <Label>{t('texts.status')}</Label>
                     <Select
                       value={editFormData.status || editingDocument.status}
                       onValueChange={(value) => setEditFormData({ ...editFormData, status: value as PurchaseDocument['status'] })}
@@ -1906,7 +1961,7 @@ export const Purchases = () => {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="pending">{t('texts.pending')}</SelectItem>
                         <SelectItem value="shipped">Shipped</SelectItem>
                         <SelectItem value="received">Received</SelectItem>
                         <SelectItem value="cancelled">Cancelled</SelectItem>
@@ -1915,7 +1970,7 @@ export const Purchases = () => {
                   </div>
                   {editingDocument.type === 'invoice' && (
                     <div className="space-y-2">
-                      <Label>Payment Method</Label>
+                      <Label>{t('texts.paymentMethod')}</Label>
                       <Select
                         value={editFormData.paymentMethod || editingDocument.paymentMethod || 'cash'}
                         onValueChange={(value) => setEditFormData({ ...editFormData, paymentMethod: value as PurchaseDocument['paymentMethod'] })}
@@ -1924,9 +1979,9 @@ export const Purchases = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="cash">Cash</SelectItem>
-                          <SelectItem value="check">Check</SelectItem>
-                          <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
+                          <SelectItem value="cash">{t('texts.cash')}</SelectItem>
+                          <SelectItem value="check">{t('texts.check')}</SelectItem>
+                          <SelectItem value="bank_transfer">{t('texts.bankTransfer')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1983,7 +2038,7 @@ export const Purchases = () => {
                       Articles ({editItems.length})
                     </h4>
                     <Button
-                      variant="outline"
+                      variant="default"
                       size="sm"
                       onClick={addEditItem}
                       className="gap-2 h-8 text-xs"
@@ -1994,8 +2049,7 @@ export const Purchases = () => {
                   </div>
 
                   <div className="border border-border rounded-lg overflow-hidden">
-                    <div className="grid bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 py-2"
-                      style={{ gridTemplateColumns: '1fr 80px 110px 110px' }}>
+                    <div className="hidden sm:grid sm:grid-cols-[1fr_80px_110px_110px] bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 py-2">
                       <div>Description</div>
                       <div className="text-center">Qté</div>
                       <div className="text-right">Prix unit.</div>
@@ -2005,7 +2059,7 @@ export const Purchases = () => {
                       {editItems.map((item, idx) => (
                         <div key={item.id} className="hover:bg-muted/10 transition-colors">
                           <div className="flex items-center gap-2 px-2 pt-2 pb-1">
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                               <ProductSearch
                                 products={products}
                                 value={item.productId}
@@ -2024,46 +2078,46 @@ export const Purchases = () => {
                               <Trash2 className="w-4 h-4" />
                             </Button>
                           </div>
-                          <div
-                            className="grid items-center pb-2"
-                            style={{ gridTemplateColumns: '1fr 80px 110px 110px' }}
-                          >
-                            <div className="px-2">
+                          <div className="grid grid-cols-3 items-end gap-y-2 pb-2 sm:grid-cols-[1fr_80px_110px_110px] sm:items-center sm:gap-y-0">
+                            <div className="col-span-3 px-2 sm:col-span-1">
                               <Input
-                                className="h-8 text-sm border-0 bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40 placeholder:text-muted-foreground/50"
+                                className="h-8 text-sm border bg-background sm:border-0 sm:bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40 placeholder:text-muted-foreground/50"
                                 placeholder={`Description article ${idx + 1}`}
                                 value={item.description}
                                 onChange={(e) => updateEditItem(item.id, 'description', e.target.value)}
                               />
                             </div>
                             <div className="px-2">
+                              <span className="block pl-1 text-[11px] font-medium uppercase text-muted-foreground sm:hidden">Qté</span>
                               <Input
                                 type="number"
                                 min="0"
                                 step="1"
-                                className="h-8 text-sm text-center border-0 bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
+                                className="h-8 text-sm text-center border bg-background sm:border-0 sm:bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
                                 value={item.quantity}
                                 onChange={(e) => updateEditItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                               />
                             </div>
                             <div className="px-2">
+                              <span className="block pl-1 text-[11px] font-medium uppercase text-muted-foreground sm:hidden">Prix unit.</span>
                               <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                className="h-8 text-sm text-right border-0 bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
+                                className="h-8 text-sm text-right border bg-background sm:border-0 sm:bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
                                 value={item.unitPrice}
                                 onChange={(e) => updateEditItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
                               />
                             </div>
-                            <div className="px-3 text-right">
+                            <div className="px-2 pb-1.5 text-right sm:px-3 sm:pb-0">
+                              <span className="block pl-1 text-[11px] font-medium uppercase text-muted-foreground sm:hidden">Total HT</span>
                               <span className="text-sm font-semibold text-foreground">{formatMADFull(item.total)}</span>
                             </div>
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="bg-muted/30 border-t border-border px-3 py-2 flex justify-between items-center">
+                    <div className="bg-muted/30 border-t border-border px-3 py-2 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
                       <span className="text-sm text-muted-foreground">
                         {editItems.length} article{editItems.length > 1 ? 's' : ''}
                       </span>
@@ -2084,8 +2138,8 @@ export const Purchases = () => {
                   setIsDuplicating(false);
                   setEditFormData({});
                   setEditItems([]);
-                }}>Cancel</Button>
-                <Button className="btn-primary-gradient" onClick={handleSaveDocument}>Save Changes</Button>
+                }}>{t('texts.cancel')}</Button>
+                <Button className="btn-primary-gradient" onClick={handleSaveDocument}>{t('texts.saveChanges')}</Button>
               </DialogFooter>
             </>
           )}
@@ -2096,19 +2150,19 @@ export const Purchases = () => {
       <AlertDialog open={!!deletingDocument} onOpenChange={(open) => !open && setDeletingDocument(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {getDocumentTitle()}</AlertDialogTitle>
+            <AlertDialogTitle>{t('texts.deleteDocument', { type: getDocumentTitle() })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong>{getDocumentTitle()} #{deletingDocument?.id}</strong> for <strong>{deletingDocument?.supplier}</strong>?
+              {t('texts.confirmDeleteDocBefore')} <strong>{getDocumentTitle()} #{deletingDocument?.id}</strong> {t('texts.confirmDeleteDocFor')} <strong>{deletingDocument?.supplier}</strong> ?
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('texts.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteDocument}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {t('texts.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

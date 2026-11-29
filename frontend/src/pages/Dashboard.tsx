@@ -137,7 +137,7 @@ export const Dashboard = () => {
       </div>
 
       {/* KPI Cards - Optimized grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <KPICard
           title={t('dashboard.totalSales')}
           value={kpiData.totalSales.value}

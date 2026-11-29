@@ -5,6 +5,7 @@
  */
 
 import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import i18n from '@/i18n/config';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invoicesService, InvoiceWithItems } from '@/services/invoices.service';
 import { estimatesService, EstimateWithItems } from '@/services/estimates.service';
@@ -509,19 +510,19 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'invoices'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Invoice created successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.invoiceCreatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
       // Check if it's a duplicate key error
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating invoice',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingInvoice'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         queryClient.invalidateQueries({ queryKey: ['sales', 'invoices'] });
       } else {
-        toast({ title: 'Error creating invoice', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingInvoice'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -626,10 +627,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'invoices'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Invoice updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.invoiceUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating invoice', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingInvoice'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -658,10 +659,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'deliveryNotes'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Invoice deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.invoiceDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting invoice', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingInvoice'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -704,18 +705,18 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'estimates'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Estimate created successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.estimateCreatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating estimate',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingEstimate'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         queryClient.invalidateQueries({ queryKey: ['sales', 'estimates'] });
       } else {
-        toast({ title: 'Error creating estimate', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingEstimate'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -746,10 +747,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'estimates'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Estimate updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.estimateUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating estimate', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingEstimate'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -765,10 +766,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'estimates'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Estimate deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.estimateDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting estimate', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingEstimate'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -818,18 +819,18 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Delivery note created successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.deliveryNoteCreatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating delivery note',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingDeliveryNote'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         queryClient.invalidateQueries({ queryKey: ['sales', 'deliveryNotes'] });
       } else {
-        toast({ title: 'Error creating delivery note', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingDeliveryNote'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -861,10 +862,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Delivery note updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.deliveryNoteUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating delivery note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingDeliveryNote'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -882,10 +883,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Delivery note deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.deliveryNoteDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting delivery note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingDeliveryNote'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -932,18 +933,18 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Divers document created successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.diversDocumentCreatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating divers document',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingDiversDocument'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         queryClient.invalidateQueries({ queryKey: ['sales', 'deliveryNotes'] });
       } else {
-        toast({ title: 'Error creating divers document', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingDiversDocument'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -974,10 +975,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Divers document updated successfully' });
+      toast({ title: i18n.t('texts.diversDocumentUpdatedSuccessfully') });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating divers document', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingDiversDocument'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -995,10 +996,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['stockItems'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Divers document deleted successfully' });
+      toast({ title: i18n.t('texts.diversDocumentDeletedSuccessfully') });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting divers document', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingDiversDocument'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -1045,18 +1046,18 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['credit_notes'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Credit note created successfully' });
+      toast({ title: i18n.t('texts.creditNoteCreatedSuccessfully') });
     },
     onError: (error: Error) => {
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating credit note',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingCreditNote'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         queryClient.invalidateQueries({ queryKey: ['sales', 'creditNotes'] });
       } else {
-        toast({ title: 'Error creating credit note', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingCreditNote'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -1085,10 +1086,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['credit_notes'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Credit note updated successfully' });
+      toast({ title: i18n.t('texts.creditNoteUpdatedSuccessfully') });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating credit note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingCreditNote'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -1105,10 +1106,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['credit_notes'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Credit note deleted successfully' });
+      toast({ title: i18n.t('texts.creditNoteDeletedSuccessfully') });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting credit note', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingCreditNote'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -1132,18 +1133,18 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'prelevements'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Prelevement created successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.prelevementCreatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
       if (error.message.includes('duplicate key') || error.message.includes('document_id_key')) {
         toast({
-          title: 'Error creating prelevement',
-          description: 'A document with this number already exists. Please try again.',
+          title: i18n.t('texts.errorCreatingPrelevement'),
+          description: i18n.t('texts.aDocumentWithThisNumberAlreadyExists'),
           variant: 'destructive'
         });
         queryClient.invalidateQueries({ queryKey: ['sales', 'prelevements'] });
       } else {
-        toast({ title: 'Error creating prelevement', description: error.message, variant: 'destructive' });
+        toast({ title: i18n.t('texts.errorCreatingPrelevement'), description: error.message, variant: 'destructive' });
       }
     },
   });
@@ -1171,10 +1172,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'prelevements'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Prelevement updated successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.prelevementUpdatedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating prelevement', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorUpdatingPrelevement'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -1190,10 +1191,10 @@ export const SalesProvider = ({ children }: { children: ReactNode }) => {
       queryClient.invalidateQueries({ queryKey: ['sales', 'prelevements'] });
       queryClient.invalidateQueries({ queryKey: ['treasury'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      toast({ title: 'Prelevement deleted successfully', variant: 'success' });
+      toast({ title: i18n.t('texts.prelevementDeletedSuccessfully'), variant: 'success' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error deleting prelevement', description: error.message, variant: 'destructive' });
+      toast({ title: i18n.t('texts.errorDeletingPrelevement'), description: error.message, variant: 'destructive' });
     },
   });
 

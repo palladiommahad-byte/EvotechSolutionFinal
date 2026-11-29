@@ -370,8 +370,8 @@ export const Settings = () => {
   const handleSaveCompany = () => {
     updateCompanyInfo(formData);
     toast({
-      title: "Success",
-      description: "Company information saved successfully.",
+      title: t('texts.success'),
+      description: t('texts.companyInformationSavedSuccessfully'),
       variant: "success",
     });
   };
@@ -380,10 +380,10 @@ export const Settings = () => {
     setIsBackupRunning(true);
     try {
       const result = await settingsService.createDatabaseBackup();
-      toast({ title: 'Backup completed', description: `Saved ${result.backup.folderName} in the system backup folder.`, variant: 'success' });
+      toast({ title: t('texts.backupCompleted'), description: `Saved ${result.backup.folderName} in the system backup folder.`, variant: 'success' });
       await refreshBackupStatus();
     } catch (error) {
-      toast({ title: 'Backup failed', description: error instanceof Error ? error.message : 'The database could not be backed up.', variant: 'destructive' });
+      toast({ title: t('texts.backupFailed'), description: error instanceof Error ? error.message : 'The database could not be backed up.', variant: 'destructive' });
     } finally {
       setIsBackupRunning(false);
     }
@@ -393,11 +393,11 @@ export const Settings = () => {
     setIsRestoreRunning(true);
     try {
       const result = await settingsService.restoreLatestDatabaseBackup();
-      toast({ title: 'Database restored', description: `Restored ${result.restoredBackup.name}. A safety backup of the previous data was also created.`, variant: 'success' });
+      toast({ title: t('texts.databaseRestored'), description: t('texts.databaseRestoredNamed', { name: result.restoredBackup.name }), variant: 'success' });
       setIsRestoreDialogOpen(false);
       await refreshBackupStatus();
     } catch (error) {
-      toast({ title: 'Restore failed', description: error instanceof Error ? error.message : 'The latest database backup could not be restored.', variant: 'destructive' });
+      toast({ title: t('texts.restoreFailed'), description: error instanceof Error ? error.message : 'The latest database backup could not be restored.', variant: 'destructive' });
     } finally {
       setIsRestoreRunning(false);
     }
@@ -408,8 +408,8 @@ export const Settings = () => {
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
         toast({
-          title: "Error",
-          description: "Logo file size must be less than 2MB.",
+          title: t('texts.error'),
+          description: t('texts.logoFileSizeMustBeLessThan'),
           variant: "destructive",
         });
         return;
@@ -421,8 +421,8 @@ export const Settings = () => {
         try {
           await updateCompanyInfo({ logo: logoUrl });
           toast({
-            title: "Success",
-            description: "Logo updated successfully.",
+            title: t('texts.success'),
+            description: t('texts.logoUpdatedSuccessfully'),
             variant: "success",
           });
         } catch (error) {
@@ -430,8 +430,8 @@ export const Settings = () => {
           // Revert on failure
           setFormData(prev => ({ ...prev, logo: companyInfo?.logo ? safeString(companyInfo.logo) : null }));
           toast({
-            title: "Error",
-            description: "Failed to save logo. Please try again.",
+            title: t('texts.error'),
+            description: t('texts.failedToSaveLogoPleaseTryAgain'),
             variant: "destructive",
           });
         }
@@ -446,16 +446,16 @@ export const Settings = () => {
     try {
       await updateCompanyInfo({ logo: null });
       toast({
-        title: "Success",
-        description: "Logo removed successfully.",
+        title: t('texts.success'),
+        description: t('texts.logoRemovedSuccessfully'),
         variant: "success",
       });
     } catch (error) {
       console.error('Error removing logo:', error);
       setFormData(prev => ({ ...prev, logo: oldLogo }));
       toast({
-        title: "Error",
-        description: "Failed to remove logo. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToRemoveLogoPleaseTryAgain'),
         variant: "destructive",
       });
     }
@@ -471,14 +471,14 @@ export const Settings = () => {
         pdfTitleColor: formData.pdfTitleColor,
       });
       toast({
-        title: "Success",
-        description: "Branding settings saved successfully.",
+        title: t('texts.success'),
+        description: t('texts.brandingSettingsSavedSuccessfully'),
         variant: "success",
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to save branding settings.",
+        title: t('texts.error'),
+        description: t('texts.failedToSaveBrandingSettings'),
         variant: "destructive",
       });
     }
@@ -520,16 +520,16 @@ export const Settings = () => {
     if (profileForm.newPassword) {
       if (profileForm.newPassword.length < 6) {
         toast({
-          title: "Invalid Password",
-          description: "Password must be at least 6 characters long.",
+          title: t('texts.invalidPassword'),
+          description: t('texts.passwordMustBeAtLeast6Characters'),
           variant: "destructive",
         });
         return;
       }
       if (profileForm.newPassword !== profileForm.confirmPassword) {
         toast({
-          title: "Password Mismatch",
-          description: "New passwords do not match.",
+          title: t('texts.passwordMismatch'),
+          description: t('texts.newPasswordsDoNotMatch'),
           variant: "destructive",
         });
         return;
@@ -545,8 +545,8 @@ export const Settings = () => {
       });
 
       toast({
-        title: "Profile Updated",
-        description: "Your profile has been updated successfully.",
+        title: t('texts.profileUpdated'),
+        description: t('texts.yourProfileHasBeenUpdatedSuccessfully'),
         variant: "success",
       });
 
@@ -558,8 +558,8 @@ export const Settings = () => {
       }));
     } catch (error) {
       toast({
-        title: "Update Failed",
-        description: "Failed to update profile. Please try again.",
+        title: t('texts.updateFailed'),
+        description: t('texts.failedToUpdateProfilePleaseTryAgain'),
         variant: "destructive",
       });
     } finally {
@@ -570,8 +570,8 @@ export const Settings = () => {
   const handleToggleStatus = async (userId: string) => {
     if (!isAdmin) {
       toast({
-        title: "Permission Denied",
-        description: "Only admins can change user status.",
+        title: t('texts.permissionDenied'),
+        description: t('texts.onlyAdminsCanChangeUserStatus'),
         variant: "destructive",
       });
       return;
@@ -581,8 +581,8 @@ export const Settings = () => {
     // Prevent changing admin status
     if (user?.role === 'admin') {
       toast({
-        title: "Cannot Change Status",
-        description: "Admin users must always remain active.",
+        title: t('texts.cannotChangeStatus'),
+        description: t('texts.adminUsersMustAlwaysRemainActive'),
         variant: "destructive",
       });
       return;
@@ -602,14 +602,14 @@ export const Settings = () => {
       }
 
       toast({
-        title: "Status Updated",
-        description: `${user?.name}'s status changed to ${newStatus}. ${newStatus === 'inactive' ? 'User will be logged out if currently active.' : ''}`,
+        title: t('texts.statusUpdated'),
+        description: `${t('texts.userStatusChanged', { name: user?.name, status: t(newStatus === 'inactive' ? 'texts.inactive' : 'texts.active') })} ${newStatus === 'inactive' ? t('texts.userWillBeLoggedOut') : ''}`,
         variant: "success",
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to update user status. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToUpdateUserStatusPleaseTry'),
         variant: "destructive",
       });
     }
@@ -618,8 +618,8 @@ export const Settings = () => {
   const handleDeleteUser = async (userId: string) => {
     if (!isAdmin) {
       toast({
-        title: "Permission Denied",
-        description: "Only admins can delete team members.",
+        title: t('texts.permissionDenied'),
+        description: t('texts.onlyAdminsCanDeleteTeamMembers'),
         variant: "destructive",
       });
       setUserToDelete(null);
@@ -638,8 +638,8 @@ export const Settings = () => {
       // Prevent deleting if it's the only admin
       if (adminCount <= 1) {
         toast({
-          title: "Cannot Delete Admin",
-          description: "Cannot delete the only admin. At least one admin user is required.",
+          title: t('texts.cannotDeleteAdmin'),
+          description: t('texts.cannotDeleteTheOnlyAdminAtLeast'),
           variant: "destructive",
         });
         setUserToDelete(null);
@@ -651,14 +651,14 @@ export const Settings = () => {
       await deleteUserMutation.mutateAsync(userId);
       setUserToDelete(null);
       toast({
-        title: "User Deleted",
-        description: `${safeString(user.name)} has been removed from the team.`,
+        title: t('texts.userDeleted'),
+        description: t('texts.userRemoved', { name: safeString(user.name) }),
         variant: "success",
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to delete user. Please try again.",
+        title: t('texts.error'),
+        description: t('texts.failedToDeleteUserPleaseTryAgain'),
         variant: "destructive",
       });
     }
@@ -693,8 +693,8 @@ export const Settings = () => {
 
     if (!isAdmin && !isManagerAdminPasswordReset) {
       toast({
-        title: "Permission Denied",
-        description: "Only admins can add or edit team members. Managers can reset admin passwords only.",
+        title: t('texts.permissionDenied'),
+        description: t('texts.onlyAdminsCanAddOrEditTeam'),
         variant: "destructive",
       });
       return;
@@ -703,8 +703,8 @@ export const Settings = () => {
     if (isManagerAdminPasswordReset) {
       if (!userForm.password) {
         toast({
-          title: "Validation Error",
-          description: "Enter a new password for the admin account.",
+          title: t('texts.validationError'),
+          description: t('texts.enterANewPasswordForTheAdmin'),
           variant: "destructive",
         });
         return;
@@ -712,8 +712,8 @@ export const Settings = () => {
 
       if (userForm.password.length < 6) {
         toast({
-          title: "Validation Error",
-          description: "Password must be at least 6 characters long.",
+          title: t('texts.validationError'),
+          description: t('texts.passwordMustBeAtLeast6Characters'),
           variant: "destructive",
         });
         return;
@@ -730,8 +730,8 @@ export const Settings = () => {
         }
 
         toast({
-          title: "Admin Password Reset",
-          description: "The admin password has been updated successfully.",
+          title: t('texts.adminPasswordReset'),
+          description: t('texts.theAdminPasswordHasBeenUpdatedSuccessfully'),
           variant: "success",
         });
 
@@ -747,8 +747,8 @@ export const Settings = () => {
         });
       } catch (error) {
         toast({
-          title: "Error",
-          description: "Failed to reset admin password. Please try again.",
+          title: t('texts.error'),
+          description: t('texts.failedToResetAdminPasswordPleaseTry'),
           variant: "destructive",
         });
       }
@@ -757,8 +757,8 @@ export const Settings = () => {
 
     if (!userForm.name) {
       toast({
-        title: "Validation Error",
-        description: "Name is a required field.",
+        title: t('texts.validationError'),
+        description: t('texts.nameIsARequiredField'),
         variant: "destructive",
       });
       return;
@@ -767,8 +767,8 @@ export const Settings = () => {
     // Email is required for login credentials
     if (!userForm.email) {
       toast({
-        title: "Validation Error",
-        description: "Email is required for team members to login.",
+        title: t('texts.validationError'),
+        description: t('texts.emailIsRequiredForTeamMembersTo'),
         variant: "destructive",
       });
       return;
@@ -778,8 +778,8 @@ export const Settings = () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(userForm.email)) {
       toast({
-        title: "Validation Error",
-        description: "Please enter a valid email address.",
+        title: t('texts.validationError'),
+        description: t('texts.pleaseEnterAValidEmailAddress'),
         variant: "destructive",
       });
       return;
@@ -788,8 +788,8 @@ export const Settings = () => {
     // Password is required for new users or if updating password
     if (!editingUser && !userForm.password) {
       toast({
-        title: "Validation Error",
-        description: "Password is required for new team members.",
+        title: t('texts.validationError'),
+        description: t('texts.passwordIsRequiredForNewTeamMembers'),
         variant: "destructive",
       });
       return;
@@ -797,8 +797,8 @@ export const Settings = () => {
 
     if (userForm.password && userForm.password.length < 6) {
       toast({
-        title: "Validation Error",
-        description: "Password must be at least 6 characters long.",
+        title: t('texts.validationError'),
+        description: t('texts.passwordMustBeAtLeast6Characters'),
         variant: "destructive",
       });
       return;
@@ -808,8 +808,8 @@ export const Settings = () => {
     const emailExists = users.some(u => u.email === userForm.email && (!editingUser || u.id !== editingUser.id));
     if (emailExists) {
       toast({
-        title: "Validation Error",
-        description: "This email is already in use by another user.",
+        title: t('texts.validationError'),
+        description: t('texts.thisEmailIsAlreadyInUseBy'),
         variant: "destructive",
       });
       return;
@@ -834,8 +834,8 @@ export const Settings = () => {
           }
 
           toast({
-            title: "Admin Updated",
-            description: "Admin information has been updated successfully. New credentials are active immediately.",
+            title: t('texts.adminUpdated'),
+            description: t('texts.adminInformationHasBeenUpdatedSuccessfullyNew'),
             variant: "success",
           });
         } else {
@@ -856,8 +856,8 @@ export const Settings = () => {
           }
 
           toast({
-            title: "User Updated",
-            description: `${userForm.name} has been updated successfully. New credentials are active immediately.`,
+            title: t('texts.userUpdated'),
+            description: t('texts.userUpdatedNamed', { name: userForm.name }),
             variant: "success",
           });
         }
@@ -872,8 +872,8 @@ export const Settings = () => {
         });
 
         toast({
-          title: "User Added",
-          description: `${userForm.name} has been added to the team successfully. Login credentials have been set.`,
+          title: t('texts.userAdded'),
+          description: t('texts.userAddedNamed', { name: userForm.name }),
           variant: "success",
         });
       }
@@ -890,7 +890,7 @@ export const Settings = () => {
       });
     } catch (error) {
       toast({
-        title: "Error",
+        title: t('texts.error'),
         description: editingUser ? "Failed to update user. Please try again." : "Failed to create user. Please try again.",
         variant: "destructive",
       });
@@ -924,8 +924,8 @@ export const Settings = () => {
   const handleSaveWarehouse = async () => {
     if (!warehouseForm.name || !warehouseForm.city) {
       toast({
-        title: "Validation Error",
-        description: "Name and City are required fields.",
+        title: t('texts.validationError'),
+        description: t('texts.nameAndCityAreRequiredFields'),
         variant: "destructive",
       });
       return;
@@ -934,15 +934,15 @@ export const Settings = () => {
     if (editingWarehouse) {
       updateWarehouse(editingWarehouse.id, warehouseForm);
       toast({
-        title: "Warehouse Updated",
-        description: `${safeString(warehouseForm.name)} has been updated successfully.`,
+        title: t('texts.warehouseUpdated'),
+        description: t('texts.warehouseUpdatedNamed', { name: safeString(warehouseForm.name) }),
         variant: "success",
       });
     } else {
       const newWarehouse = await addWarehouse(warehouseForm);
       toast({
-        title: "Warehouse Created",
-        description: `${safeString(warehouseForm.name)} has been added successfully.`,
+        title: t('texts.warehouseCreated'),
+        description: t('texts.warehouseAddedNamed', { name: safeString(warehouseForm.name) }),
         variant: "success",
       });
       // Set as active warehouse if it's the first one
@@ -965,8 +965,8 @@ export const Settings = () => {
   const handleDeleteWarehouse = (id: string) => {
     if (!warehouses || warehouses.length <= 1) {
       toast({
-        title: "Cannot Delete",
-        description: "You must have at least one warehouse.",
+        title: t('texts.cannotDelete'),
+        description: t('texts.youMustHaveAtLeastOneWarehouse'),
         variant: "destructive",
       });
       setWarehouseToDelete(null);
@@ -978,8 +978,8 @@ export const Settings = () => {
       deleteWarehouse(id);
       setWarehouseToDelete(null);
       toast({
-        title: "Warehouse Deleted",
-        description: `${safeString(warehouseForm.name)} has been removed.`,
+        title: t('texts.warehouseDeleted'),
+        description: t('texts.warehouseRemovedNamed', { name: safeString(warehouseForm.name) }),
         variant: "success",
       });
     }
@@ -1113,7 +1113,7 @@ export const Settings = () => {
             <div className="flex justify-end mt-6">
               <Button className="gap-2 btn-primary-gradient" onClick={handleSaveCompany}>
                 <Save className="w-4 h-4" />
-                Save Changes
+                {t('texts.saveChanges')}
               </Button>
             </div>
           </div>
@@ -1127,28 +1127,28 @@ export const Settings = () => {
                   <Database className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-heading font-semibold text-foreground">Database backup and restore</h3>
-                  <p className="text-sm text-muted-foreground">Backups include the PostgreSQL database and the current Docker configuration. No command line is required.</p>
+                  <h3 className="text-lg font-heading font-semibold text-foreground">{t('texts.databaseBackupAndRestore')}</h3>
+                  <p className="text-sm text-muted-foreground">{t('texts.backupsInclude')}</p>
                 </div>
               </div>
 
               <div className="p-4 bg-section rounded-lg border border-border space-y-1">
-                <p className="text-sm font-medium text-foreground">Latest backup</p>
+                <p className="text-sm font-medium text-foreground">{t('texts.latestBackup')}</p>
                 {backupStatus?.latestBackup ? (
                   <p className="text-sm text-muted-foreground">{backupStatus.latestBackup.name} — {new Date(backupStatus.latestBackup.createdAt).toLocaleString()}</p>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No backup has been created yet.</p>
+                  <p className="text-sm text-muted-foreground">{t('texts.noBackupHasBeenCreatedYet')}</p>
                 )}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button className="gap-2 btn-primary-gradient" onClick={handleCreateDatabaseBackup} disabled={isBackupRunning || isRestoreRunning}>
                   <Save className="w-4 h-4" />
-                  {isBackupRunning ? 'Creating backup…' : 'Backup database'}
+                  {isBackupRunning ? t('texts.creatingBackup') : t('texts.backupDatabase')}
                 </Button>
                 <Button variant="outline" className="gap-2" onClick={() => setIsRestoreDialogOpen(true)} disabled={!backupStatus?.latestBackup || isBackupRunning || isRestoreRunning}>
                   <RotateCcw className="w-4 h-4" />
-                  Restore latest database
+                  {t('texts.restoreLatestDatabase')}
                 </Button>
               </div>
             </div>
@@ -1156,13 +1156,13 @@ export const Settings = () => {
             <AlertDialog open={isRestoreDialogOpen} onOpenChange={setIsRestoreDialogOpen}>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Restore the latest database backup?</AlertDialogTitle>
+                  <AlertDialogTitle>{t('texts.restoreTheLatestDatabaseBackup')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Current database data will be replaced with {backupStatus?.latestBackup?.name}. The system will automatically save the current database in a separate safety backup first.
+                    {t('texts.restoreReplaces', { name: backupStatus?.latestBackup?.name })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel disabled={isRestoreRunning}>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel disabled={isRestoreRunning}>{t('texts.cancel')}</AlertDialogCancel>
                   <AlertDialogAction onClick={handleRestoreLatestDatabaseBackup} disabled={isRestoreRunning} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                     {isRestoreRunning ? 'Restoring…' : 'Restore now'}
                   </AlertDialogAction>
@@ -1195,7 +1195,7 @@ export const Settings = () => {
                 {/* ── Logo & Identité ── */}
                 <div>
                   <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wide">{t('settings.pdfDesign.logoIdentity')}</h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Logo upload */}
                     <div>
                       <Label className="text-xs mb-2 block">{t('settings.pdfDesign.companyLogo')}</Label>
@@ -1261,7 +1261,7 @@ export const Settings = () => {
                 {/* ── Couleurs ── */}
                 <div>
                   <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wide">{t('settings.pdfDesign.colors')}</h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {([
                       { labelKey: 'settings.pdfDesign.primaryColor', key: 'pdfPrimaryColor' },
                       { labelKey: 'settings.pdfDesign.titleColor', key: 'pdfTitleColor' },
@@ -1292,7 +1292,7 @@ export const Settings = () => {
                 {/* ── Typographie ── */}
                 <div>
                   <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wide">{t('settings.pdfDesign.typography')}</h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs">{t('settings.pdfDesign.fontFamily')}</Label>
                       <div className="flex gap-2">
@@ -1333,7 +1333,7 @@ export const Settings = () => {
                 {/* ── Logo ── */}
                 <div>
                   <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wide">{t('settings.pdfDesign.logo')}</h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs">{t('settings.pdfDesign.logoSize')}</Label>
                       <div className="flex gap-2">
@@ -1378,7 +1378,7 @@ export const Settings = () => {
                 {/* ── Mise en page ── */}
                 <div>
                   <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wide">{t('settings.pdfDesign.layout')}</h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs">{t('settings.pdfDesign.tableSpacing')}</Label>
                       <div className="flex gap-2">
@@ -1431,7 +1431,7 @@ export const Settings = () => {
                   <h4 className="text-sm font-semibold text-foreground">{t('settings.pdfDesign.preview')}</h4>
                   <span className="text-xs text-muted-foreground ml-auto">{t('settings.pdfDesign.previewLabel')}</span>
                 </div>
-                <div className="overflow-auto max-h-[680px]">
+                <div className="overflow-auto md:max-h-[680px]">
                   <PDFLivePreview settings={pdfDesign} />
                 </div>
               </div>
@@ -1442,15 +1442,15 @@ export const Settings = () => {
         {/* Users & Roles */}
         <TabsContent value="users" className="animate-fade-in space-y-6">
           <div className="card-elevated p-6">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
-                <h3 className="text-lg font-heading font-semibold text-foreground">Team Members</h3>
+                <h3 className="text-lg font-heading font-semibold text-foreground">{t('texts.teamMembers')}</h3>
                 <p className="text-sm text-muted-foreground">
                   {isAdmin
-                    ? "Manage user access and permissions"
+                    ? t('texts.manageUserAccess')
                     : isManager
-                      ? "Reset admin passwords when needed; other user fields are read-only"
-                      : "View user access and permissions (read-only)"}
+                      ? t('texts.managerResetOnly')
+                      : t('texts.viewUserAccessReadOnly')}
                 </p>
               </div>
               {isAdmin && (
@@ -1459,7 +1459,7 @@ export const Settings = () => {
                   onClick={() => handleOpenUserDialog()}
                 >
                   <Plus className="w-4 h-4" />
-                  Add Team Member
+                  {t('texts.addTeamMember')}
                 </Button>
               )}
             </div>
@@ -1468,7 +1468,7 @@ export const Settings = () => {
               <div className="mb-6 p-4 bg-muted/50 border border-border rounded-lg flex items-start gap-3">
                 <Shield className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="text-sm font-medium text-foreground">View Only Mode</p>
+                  <p className="text-sm font-medium text-foreground">{t('texts.viewOnlyMode')}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {isManager
                       ? "Managers can reset an admin password if the admin forgets it. Only administrators can add, edit, or delete team members."
@@ -1487,7 +1487,7 @@ export const Settings = () => {
                 return (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between p-4 bg-section rounded-lg hover:bg-muted/50 transition-colors"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 bg-section rounded-lg hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex items-center gap-4 flex-1 min-w-0">
                       <Avatar className="w-10 h-10 flex-shrink-0">
@@ -1497,16 +1497,16 @@ export const Settings = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground truncate" title={safeString(user.name)}>{safeString(user.name)}</p>
+                        <p className="font-medium text-foreground break-words sm:truncate" title={safeString(user.name)}>{safeString(user.name)}</p>
                         <p className={cn(
-                          "text-sm truncate",
+                          "text-sm break-all sm:truncate",
                           user.email ? "text-muted-foreground" : "text-muted-foreground/60 italic"
                         )} title={safeString(user.email) || "No email"}>
                           {safeString(user.email) || "No email"}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 flex-shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-4 sm:flex-shrink-0">
                       {(isAdmin || (isManager && user.role === 'admin')) && (
                         <Button
                           variant="ghost"
@@ -1524,8 +1524,8 @@ export const Settings = () => {
                         onValueChange={(value: TeamUser['role']) => {
                           if (!isAdmin) {
                             toast({
-                              title: "Permission Denied",
-                              description: "Only admins can change user roles.",
+                              title: t('texts.permissionDenied'),
+                              description: t('texts.onlyAdminsCanChangeUserRoles'),
                               variant: "destructive",
                             });
                             return;
@@ -1538,14 +1538,14 @@ export const Settings = () => {
                             }, {
                               onSuccess: () => {
                                 toast({
-                                  title: "Role Updated",
-                                  description: `${safeString(user.name)}'s role has been changed to ${value}.`,
+                                  title: t('texts.roleUpdated'),
+                                  description: t('texts.roleChanged', { name: safeString(user.name), role: value }),
                                 });
                               },
                               onError: () => {
                                 toast({
-                                  title: "Error",
-                                  description: "Failed to update user role. Please try again.",
+                                  title: t('texts.error'),
+                                  description: t('texts.failedToUpdateUserRolePleaseTry'),
                                   variant: "destructive",
                                 });
                               },
@@ -1555,7 +1555,7 @@ export const Settings = () => {
                       >
                         <SelectTrigger
                           className={cn(
-                            "w-[130px]",
+                            "flex-1 min-w-[8rem] sm:flex-none sm:w-[130px]",
                             (!isAdmin || user.role === 'admin') && "opacity-60 cursor-not-allowed"
                           )}
                           title={
@@ -1583,14 +1583,14 @@ export const Settings = () => {
                         disabled={!isAdmin || user.role === 'admin'}
                         title={
                           !isAdmin
-                            ? "Only admins can change user status"
+                            ? t('texts.onlyAdminsCanChangeUserStatus')
                             : user.role === 'admin'
-                              ? "Admin users must always remain active"
-                              : `Click to change status to ${user.status === 'active' ? 'inactive' : 'active'}`
+                              ? t('texts.adminUsersMustAlwaysRemainActive')
+                              : t('texts.clickToChangeStatus', { status: t(user.status === 'active' ? 'texts.inactive' : 'texts.active') })
                         }
                       >
                         <StatusBadge status={user.status === 'active' ? 'success' : 'default'}>
-                          {safeString(user.status)}
+                          {t(user.status === 'active' ? 'texts.active' : 'texts.inactive')}
                         </StatusBadge>
                       </button>
                       {isAdmin && showDeleteButton && (
@@ -1628,10 +1628,10 @@ export const Settings = () => {
                 <DialogHeader>
                   <DialogTitle>
                     {isManagerAdminPasswordReset
-                      ? 'Reset Admin Password'
+                      ? t('texts.resetAdminPassword')
                       : editingUser
-                        ? (editingUser.role === 'admin' ? 'Edit Admin Information' : 'Edit Team Member')
-                        : 'Add New Team Member'}
+                        ? (editingUser.role === 'admin' ? t('texts.editAdminInformation') : t('texts.editTeamMember'))
+                        : t('texts.addNewTeamMember')}
                   </DialogTitle>
                   <DialogDescription>
                     {isManagerAdminPasswordReset
@@ -1667,8 +1667,8 @@ export const Settings = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="user-password">
-                      Password {(!editingUser || isManagerAdminPasswordReset) && '*'}
-                      {editingUser && !isManagerAdminPasswordReset && <span className="text-xs text-muted-foreground font-normal">(leave empty to keep current)</span>}
+                      {t('texts.password')} {(!editingUser || isManagerAdminPasswordReset) && '*'}
+                      {editingUser && !isManagerAdminPasswordReset && <span className="text-xs text-muted-foreground font-normal">({t('texts.leaveEmptyToKeepCurrentPassword')})</span>}
                     </Label>
                     <div className="relative">
                       <Input
@@ -1690,7 +1690,7 @@ export const Settings = () => {
                   {(!editingUser || editingUser.role !== 'admin') && (
                     <>
                       <div className="space-y-2">
-                        <Label htmlFor="user-role">Role</Label>
+                        <Label htmlFor="user-role">{t('texts.role')}</Label>
                         <Select
                           value={userForm.role}
                           onValueChange={(value: TeamUser['role']) => setUserForm({ ...userForm, role: value })}
@@ -1707,7 +1707,7 @@ export const Settings = () => {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="user-status">Status</Label>
+                        <Label htmlFor="user-status">{t('texts.status')}</Label>
                         <Select
                           value={userForm.status}
                           onValueChange={(value: TeamUser['status']) => setUserForm({ ...userForm, status: value })}
@@ -1716,8 +1716,8 @@ export const Settings = () => {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="active">Active</SelectItem>
-                            <SelectItem value="inactive">Inactive</SelectItem>
+                            <SelectItem value="active">{t('texts.active')}</SelectItem>
+                            <SelectItem value="inactive">{t('texts.inactive')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1735,11 +1735,11 @@ export const Settings = () => {
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setIsUserDialogOpen(false)}>
-                    Cancel
+                    {t('texts.cancel')}
                   </Button>
                   <Button onClick={handleSaveUser} className="gap-2 btn-primary-gradient">
                     <Save className="w-4 h-4" />
-                    {isManagerAdminPasswordReset ? 'Reset Password' : `${editingUser ? 'Update' : 'Add'} Member`}
+                    {isManagerAdminPasswordReset ? t('texts.resetPassword') : editingUser ? t('texts.updateMember') : t('texts.addMember')}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -1749,18 +1749,18 @@ export const Settings = () => {
             <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Team Member</AlertDialogTitle>
+                  <AlertDialogTitle>{t('texts.deleteTeamMember')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to remove <strong>{userToDelete?.name}</strong> from the team? This action cannot be undone.
+                    {t('texts.confirmRemoveMemberBefore')} <strong>{userToDelete?.name}</strong> {t('texts.confirmRemoveMemberAfter')}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t('texts.cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() => userToDelete && handleDeleteUser(userToDelete.id)}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete
+                    {t('texts.delete')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -1771,24 +1771,24 @@ export const Settings = () => {
           <div className="card-elevated p-6">
             <div className="flex items-center gap-2 mb-4">
               <Shield className="w-5 h-5 text-primary" />
-              <h3 className="text-lg font-heading font-semibold text-foreground">Role Permissions</h3>
+              <h3 className="text-lg font-heading font-semibold text-foreground">{t('texts.rolePermissions')}</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 bg-section rounded-lg border border-border/50">
                 <p className="font-medium text-foreground">Admin</p>
-                <p className="text-sm text-muted-foreground">Full access to all features and settings</p>
+                <p className="text-sm text-muted-foreground">{t('texts.fullAccessToAllFeaturesAndSettings')}</p>
               </div>
               <div className="p-4 bg-section rounded-lg border border-border/50">
                 <p className="font-medium text-foreground">Manager</p>
-                <p className="text-sm text-muted-foreground">Manage inventory, CRM, and reports</p>
+                <p className="text-sm text-muted-foreground">{t('texts.manageInventoryCrmAndReports')}</p>
               </div>
               <div className="p-4 bg-section rounded-lg border border-border/50">
                 <p className="font-medium text-foreground">Accountant</p>
-                <p className="text-sm text-muted-foreground">Access to invoicing and tax reports</p>
+                <p className="text-sm text-muted-foreground">{t('texts.accessToInvoicingAndTaxReports')}</p>
               </div>
               <div className="p-4 bg-section rounded-lg border border-border/50">
                 <p className="font-medium text-foreground">Staff</p>
-                <p className="text-sm text-muted-foreground">View and basic operations only</p>
+                <p className="text-sm text-muted-foreground">{t('texts.viewAndBasicOperationsOnly')}</p>
               </div>
             </div>
           </div>
@@ -1797,24 +1797,24 @@ export const Settings = () => {
         {/* Warehouses Management */}
         <TabsContent value="company" className="animate-fade-in space-y-6">
           <div className="card-elevated p-6">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
                 <h3 className="text-lg font-heading font-semibold text-foreground">Warehouses</h3>
-                <p className="text-sm text-muted-foreground">Manage your warehouse locations and information</p>
+                <p className="text-sm text-muted-foreground">{t('texts.manageYourWarehouseLocationsAndInformation')}</p>
               </div>
               <Button
                 className="gap-2 btn-primary-gradient"
                 onClick={() => handleOpenWarehouseDialog()}
               >
                 <Plus className="w-4 h-4" />
-                Add Warehouse
+                {t('texts.addWarehouse')}
               </Button>
             </div>
 
             {!warehouses || warehouses.length === 0 ? (
               <div className="text-center py-12">
                 <Warehouse className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                <p className="text-muted-foreground">No warehouses found. Add your first warehouse to get started.</p>
+                <p className="text-muted-foreground">{t('texts.noWarehousesFoundAddYourFirstWarehouse')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -1832,7 +1832,7 @@ export const Settings = () => {
                           <p className="font-medium text-foreground">{safeString(warehouse.name)}</p>
                           {activeWarehouse === warehouse.id && (
                             <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-md font-medium">
-                              Active
+                              {t('texts.active')}
                             </span>
                           )}
                         </div>
@@ -1863,7 +1863,7 @@ export const Settings = () => {
                         size="icon"
                         className="h-8 w-8"
                         onClick={() => handleOpenWarehouseDialog(warehouse)}
-                        title="Edit warehouse"
+                        title={t('texts.editWarehouse')}
                       >
                         <Edit className="w-4 h-4" />
                       </Button>
@@ -1872,7 +1872,7 @@ export const Settings = () => {
                         size="icon"
                         className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => setWarehouseToDelete(warehouse)}
-                        title="Delete warehouse"
+                        title={t('texts.deleteWarehouse2')}
                         disabled={!warehouses || warehouses.length === 1}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1888,7 +1888,7 @@ export const Settings = () => {
           <Dialog open={isWarehouseDialogOpen} onOpenChange={setIsWarehouseDialogOpen}>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
-                <DialogTitle>{editingWarehouse ? 'Edit Warehouse' : 'Add New Warehouse'}</DialogTitle>
+                <DialogTitle>{editingWarehouse ? t('texts.editWarehouseTitle') : t('texts.addNewWarehouse')}</DialogTitle>
                 <DialogDescription>
                   {editingWarehouse
                     ? 'Update warehouse information below.'
@@ -1903,7 +1903,7 @@ export const Settings = () => {
                       id="warehouse-name"
                       value={warehouseForm.name}
                       onChange={(e) => setWarehouseForm({ ...warehouseForm, name: e.target.value })}
-                      placeholder="e.g., Marrakech Warehouse"
+                      placeholder={t('texts.eGMarrakechWarehouse')}
                     />
                   </div>
                   <div className="space-y-2">
@@ -1917,17 +1917,17 @@ export const Settings = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="warehouse-address">Address</Label>
+                  <Label htmlFor="warehouse-address">{t('texts.address')}</Label>
                   <Input
                     id="warehouse-address"
                     value={warehouseForm.address}
                     onChange={(e) => setWarehouseForm({ ...warehouseForm, address: e.target.value })}
-                    placeholder="Street address, zone, etc."
+                    placeholder={t('texts.streetAddressZoneEtc')}
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="warehouse-phone">Phone</Label>
+                    <Label htmlFor="warehouse-phone">{t('texts.phone')}</Label>
                     <Input
                       id="warehouse-phone"
                       type="tel"
@@ -1950,11 +1950,11 @@ export const Settings = () => {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsWarehouseDialogOpen(false)}>
-                  Cancel
+                  {t('texts.cancel')}
                 </Button>
                 <Button onClick={handleSaveWarehouse} className="gap-2 btn-primary-gradient">
                   <Save className="w-4 h-4" />
-                  {editingWarehouse ? 'Update Warehouse' : 'Create Warehouse'}
+                  {editingWarehouse ? t('texts.updateWarehouse') : t('texts.createWarehouse')}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -1964,24 +1964,24 @@ export const Settings = () => {
           <AlertDialog open={!!warehouseToDelete} onOpenChange={(open) => !open && setWarehouseToDelete(null)}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Warehouse</AlertDialogTitle>
+                <AlertDialogTitle>{t('texts.deleteWarehouse')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete <strong>{warehouseToDelete?.name}</strong>? This action cannot be undone.
+                  {t('texts.confirmDeleteDocBefore')} <strong>{warehouseToDelete?.name}</strong>{t('texts.cannotBeUndone')}
                   {warehouses && warehouses.length === 1 && (
                     <span className="block mt-2 text-destructive font-medium">
-                      This is the only warehouse. You must have at least one warehouse.
+                      {t('texts.thisIsTheOnlyWarehouseYouMust')}
                     </span>
                   )}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t('texts.cancel')}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => warehouseToDelete && handleDeleteWarehouse(warehouseToDelete.id)}
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   disabled={!warehouses || warehouses.length === 1}
                 >
-                  Delete
+                  {t('texts.delete')}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -1995,15 +1995,15 @@ export const Settings = () => {
                 <User className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-heading font-semibold text-foreground">Account Profile</h3>
-                <p className="text-sm text-muted-foreground">Manage your personal information and security credentials</p>
+                <h3 className="text-lg font-heading font-semibold text-foreground">{t('texts.accountProfile')}</h3>
+                <p className="text-sm text-muted-foreground">{t('texts.manageYourPersonalInformationAndSecurityCredentials')}</p>
               </div>
             </div>
 
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="profile-name">Full Name</Label>
+                  <Label htmlFor="profile-name">{t('texts.fullName')}</Label>
                   <Input
                     id="profile-name"
                     value={profileForm.name}
@@ -2011,7 +2011,7 @@ export const Settings = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="profile-email">Email Address</Label>
+                  <Label htmlFor="profile-email">{t('texts.emailAddress')}</Label>
                   <Input
                     id="profile-email"
                     type="email"
@@ -2022,17 +2022,17 @@ export const Settings = () => {
               </div>
 
               <div className="border-t border-border pt-6">
-                <h4 className="font-medium text-foreground mb-4">Change Password</h4>
+                <h4 className="font-medium text-foreground mb-4">{t('texts.changePassword')}</h4>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="new-password">New Password</Label>
+                    <Label htmlFor="new-password">{t('texts.newPassword')}</Label>
                     <div className="relative">
                       <Input
                         id="new-password"
                         type={showPassword ? "text" : "password"}
                         value={profileForm.newPassword}
                         onChange={(e) => setProfileForm({ ...profileForm, newPassword: e.target.value })}
-                        placeholder="Leave empty to keep current password"
+                        placeholder={t('texts.leaveEmptyToKeepCurrentPassword')}
                       />
                       <button
                         type="button"
@@ -2044,7 +2044,7 @@ export const Settings = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm New Password</Label>
+                    <Label htmlFor="confirm-password">{t('texts.confirmNewPassword')}</Label>
                     <Input
                       id="confirm-password"
                       type={showPassword ? "text" : "password"}
@@ -2066,7 +2066,7 @@ export const Settings = () => {
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  Save Profile Changes
+                  {t('texts.saveProfileChanges')}
                 </Button>
               </div>
             </div>
@@ -2076,11 +2076,11 @@ export const Settings = () => {
         {/* Notifications Management */}
         <TabsContent value="notifications" className="animate-fade-in space-y-6">
           <div className="card-elevated p-6">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
-                <h3 className="text-lg font-heading font-semibold text-foreground">Notification Center</h3>
+                <h3 className="text-lg font-heading font-semibold text-foreground">{t('texts.notificationCenter')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Manage your notifications and preferences
+                  {t('texts.manageYourNotificationsAndPreferences')}
                   {unreadCount > 0 && (
                     <span className="ml-2 text-primary font-medium">{unreadCount} unread</span>
                   )}
@@ -2097,14 +2097,14 @@ export const Settings = () => {
                         onClick={() => {
                           markAllAsRead();
                           toast({
-                            title: "All marked as read",
-                            description: "All notifications have been marked as read.",
+                            title: t('texts.allMarkedAsRead'),
+                            description: t('texts.allNotificationsHaveBeenMarkedAsRead'),
                             variant: "success",
                           });
                         }}
                       >
                         <CheckCheck className="w-4 h-4" />
-                        Mark all read
+                        {t('texts.markAllRead')}
                       </Button>
                     )}
                     <Button
@@ -2114,14 +2114,14 @@ export const Settings = () => {
                       onClick={() => {
                         clearAllNotifications();
                         toast({
-                          title: "Notifications cleared",
-                          description: "All notifications have been removed.",
+                          title: t('texts.notificationsCleared'),
+                          description: t('texts.allNotificationsHaveBeenRemoved'),
                           variant: "success",
                         });
                       }}
                     >
                       <Trash2 className="w-4 h-4" />
-                      Clear all
+                      {t('texts.clearAll')}
                     </Button>
                   </>
                 )}
@@ -2133,28 +2133,28 @@ export const Settings = () => {
               <div className="flex items-center gap-4 mb-6 p-4 bg-section rounded-lg border border-border">
                 <div className="flex items-center gap-2">
                   <Filter className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">Filters:</span>
+                  <span className="text-sm font-medium text-foreground">{t('texts.filters')}</span>
                 </div>
                 <Select value={notificationFilter} onValueChange={(value: 'all' | 'unread' | 'read') => setNotificationFilter(value)}>
-                  <SelectTrigger className="w-[140px]">
+                  <SelectTrigger className="w-full sm:w-[140px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="all">{t('texts.allStatus')}</SelectItem>
                     <SelectItem value="unread">Unread</SelectItem>
                     <SelectItem value="read">Read</SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={notificationTypeFilter} onValueChange={(value: NotificationType | 'all') => setNotificationTypeFilter(value)}>
-                  <SelectTrigger className="w-[140px]">
+                  <SelectTrigger className="w-full sm:w-[140px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="all">{t('texts.allTypes')}</SelectItem>
                     <SelectItem value="info">Info</SelectItem>
-                    <SelectItem value="success">Success</SelectItem>
-                    <SelectItem value="warning">Warning</SelectItem>
-                    <SelectItem value="error">Error</SelectItem>
+                    <SelectItem value="success">{t('texts.success')}</SelectItem>
+                    <SelectItem value="warning">{t('texts.warning')}</SelectItem>
+                    <SelectItem value="error">{t('texts.error')}</SelectItem>
                   </SelectContent>
                 </Select>
                 {(notificationFilter !== 'all' || notificationTypeFilter !== 'all') && (
@@ -2168,7 +2168,7 @@ export const Settings = () => {
                     }}
                   >
                     <X className="w-4 h-4" />
-                    Clear filters
+                    {t('texts.clearFilters')}
                   </Button>
                 )}
               </div>
@@ -2178,8 +2178,8 @@ export const Settings = () => {
             {notifications.length === 0 ? (
               <div className="text-center py-12">
                 <Bell className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                <p className="text-muted-foreground font-medium mb-1">No notifications</p>
-                <p className="text-sm text-muted-foreground">You're all caught up!</p>
+                <p className="text-muted-foreground font-medium mb-1">{t('texts.noNotifications')}</p>
+                <p className="text-sm text-muted-foreground">{t('texts.youReAllCaughtUp')}</p>
               </div>
             ) : (() => {
               const filteredNotifications = notifications.filter(n => {
@@ -2194,7 +2194,7 @@ export const Settings = () => {
                 return (
                   <div className="text-center py-12">
                     <Filter className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                    <p className="text-muted-foreground font-medium mb-1">No notifications match your filters</p>
+                    <p className="text-muted-foreground font-medium mb-1">{t('texts.noNotificationsMatchYourFilters')}</p>
                     <Button
                       variant="outline"
                       size="sm"
@@ -2204,7 +2204,7 @@ export const Settings = () => {
                         setNotificationTypeFilter('all');
                       }}
                     >
-                      Clear filters
+                      {t('texts.clearFilters')}
                     </Button>
                   </div>
                 );
@@ -2300,7 +2300,7 @@ export const Settings = () => {
                               </p>
                               {!notification.read && (
                                 <Badge variant="default" className="h-4 px-1.5 text-xs">
-                                  New
+                                  {t('texts.new')}
                                 </Badge>
                               )}
                               <Badge
@@ -2313,7 +2313,7 @@ export const Settings = () => {
                                   notification.type === 'info' && "border-primary text-primary"
                                 )}
                               >
-                                {safeString(notification.type)}
+                                {t(`texts.${({ success: 'success', error: 'error', warning: 'warning', info: 'info' } as Record<string, string>)[notification.type] || 'info'}`)}
                               </Badge>
                             </div>
                             <span className="text-xs text-muted-foreground flex-shrink-0">
@@ -2332,8 +2332,8 @@ export const Settings = () => {
                                 onClick={() => {
                                   markAsRead(notification.id);
                                   toast({
-                                    title: "Marked as read",
-                                    description: "Notification has been marked as read.",
+                                    title: t('texts.markedAsRead'),
+                                    description: t('texts.notificationHasBeenMarkedAsRead'),
                                     variant: "success",
                                   });
                                 }}
@@ -2349,8 +2349,8 @@ export const Settings = () => {
                                 onClick={() => {
                                   // For now, we'll just show a message - you could extend the context to support marking as unread
                                   toast({
-                                    title: "Info",
-                                    description: "Marking as unread is not yet supported.",
+                                    title: t('texts.info'),
+                                    description: t('texts.markingAsUnreadIsNotYetSupported'),
                                   });
                                 }}
                               >
@@ -2366,7 +2366,7 @@ export const Settings = () => {
                                   window.location.href = notification.actionUrl!;
                                 }}
                               >
-                                View
+                                {t('texts.view')}
                               </Button>
                             )}
                             <Button
@@ -2376,13 +2376,13 @@ export const Settings = () => {
                               onClick={() => {
                                 deleteNotification(notification.id);
                                 toast({
-                                  title: "Notification deleted",
-                                  description: "The notification has been removed.",
+                                  title: t('texts.notificationDeleted'),
+                                  description: t('texts.theNotificationHasBeenRemoved'),
                                 });
                               }}
                             >
                               <Trash2 className="w-3 h-3 mr-1" />
-                              Delete
+                              {t('texts.delete')}
                             </Button>
                           </div>
                         </div>
@@ -2396,29 +2396,29 @@ export const Settings = () => {
 
           {/* Notification Preferences */}
           <div className="card-elevated p-6">
-            <h3 className="text-lg font-heading font-semibold text-foreground mb-4">Notification Preferences</h3>
+            <h3 className="text-lg font-heading font-semibold text-foreground mb-4">{t('texts.notificationPreferences')}</h3>
             <p className="text-sm text-muted-foreground mb-6">
-              Configure how and when you receive notifications
+              {t('texts.configureHowAndWhenYouReceiveNotifications')}
             </p>
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-section rounded-lg border border-border">
                 <div>
-                  <p className="font-medium text-foreground">Browser Notifications</p>
-                  <p className="text-sm text-muted-foreground">Enable desktop browser notifications</p>
+                  <p className="font-medium text-foreground">{t('texts.browserNotifications')}</p>
+                  <p className="text-sm text-muted-foreground">{t('texts.enableDesktopBrowserNotifications')}</p>
                 </div>
                 <Switch />
               </div>
               <div className="flex items-center justify-between p-4 bg-section rounded-lg border border-border">
                 <div>
-                  <p className="font-medium text-foreground">Low Stock Alerts</p>
-                  <p className="text-sm text-muted-foreground">Get notified when product stock is low</p>
+                  <p className="font-medium text-foreground">{t('texts.lowStockAlerts')}</p>
+                  <p className="text-sm text-muted-foreground">{t('texts.getNotifiedWhenProductStockIsLow')}</p>
                 </div>
                 <Switch defaultChecked />
               </div>
               <div className="flex items-center justify-between p-4 bg-section rounded-lg border border-border">
                 <div>
-                  <p className="font-medium text-foreground">Order Updates</p>
-                  <p className="text-sm text-muted-foreground">Notifications for new orders and status changes</p>
+                  <p className="font-medium text-foreground">{t('texts.orderUpdates')}</p>
+                  <p className="text-sm text-muted-foreground">{t('texts.notificationsForNewOrdersAndStatusChanges')}</p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -2426,7 +2426,7 @@ export const Settings = () => {
             <div className="mt-6">
               <Button className="gap-2 btn-primary-gradient">
                 <Save className="w-4 h-4" />
-                Save Preferences
+                {t('texts.savePreferences')}
               </Button>
             </div>
           </div>

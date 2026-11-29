@@ -4,9 +4,10 @@
  */
 
 import React, { useState } from 'react';
-import { Download, Search, Users, UserCheck, UserX, UserMinus, ShieldCheck } from 'lucide-react';
+import { Download, Search, Users, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/StatCard';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useRH } from '@/contexts/RHContext';
@@ -67,18 +68,18 @@ export const RegistrePersonnel: React.FC = () => {
   };
 
   const stats = [
-    { label: 'Total',     value: employees.length,                                     icon: Users,     color: 'text-foreground', bg: 'bg-muted/60' },
-    { label: 'Actifs',    value: employees.filter(e => e.status === 'actif').length,    icon: UserCheck, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { label: 'Suspendus', value: employees.filter(e => e.status === 'suspendu').length, icon: UserMinus, color: 'text-amber-700',   bg: 'bg-amber-50'   },
-    { label: 'Terminés',  value: employees.filter(e => e.status === 'terminé').length,  icon: UserX,     color: 'text-red-700',     bg: 'bg-red-50'     },
+    { label: 'Total',     value: employees.length },
+    { label: 'Actifs',    value: employees.filter(e => e.status === 'actif').length },
+    { label: 'Suspendus', value: employees.filter(e => e.status === 'suspendu').length },
+    { label: 'Terminés',  value: employees.filter(e => e.status === 'terminé').length },
   ];
 
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-0.5">
+          <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <h1 className="page-title">Registre du Personnel</h1>
             <span className="flex items-center gap-1 text-xs bg-muted border px-2 py-0.5 rounded-full text-muted-foreground">
               <ShieldCheck className="w-3 h-3" /> Document légal
@@ -86,22 +87,16 @@ export const RegistrePersonnel: React.FC = () => {
           </div>
           <p className="page-subtitle">Lecture seule — tous les employés, y compris les anciens</p>
         </div>
-        <Button variant="outline" onClick={handleExport} className="gap-2">
+        <Button variant="default" onClick={handleExport} className="gap-2">
           <Download className="w-4 h-4" /> Exporter CSV
         </Button>
       </div>
 
       {/* Stats strip */}
       {!employeesLoading && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {stats.map(({ label, value, icon: Icon, color, bg }) => (
-            <div key={label} className={`rounded-xl p-3 ${bg} flex items-center gap-3`}>
-              <Icon className={`w-5 h-5 ${color} flex-shrink-0`} />
-              <div>
-                <p className={`text-xl font-bold ${color}`}>{value}</p>
-                <p className="text-xs text-muted-foreground">{label}</p>
-              </div>
-            </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          {stats.map(({ label, value }) => (
+            <StatCard key={label} label={label} value={value} />
           ))}
         </div>
       )}
@@ -109,7 +104,7 @@ export const RegistrePersonnel: React.FC = () => {
       <Card>
         <CardContent className="pt-4 space-y-4">
           {/* Search */}
-          <div className="relative max-w-sm">
+          <div className="relative sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Rechercher un employé..."
@@ -119,7 +114,7 @@ export const RegistrePersonnel: React.FC = () => {
             />
           </div>
 
-          <Table>
+          <Table mobileTitleColumn={1} className="lg:!w-full">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-12">N°</TableHead>
@@ -157,7 +152,7 @@ export const RegistrePersonnel: React.FC = () => {
                 const cfg = statusCfg[e.status] || statusCfg.terminé;
                 return (
                   <TableRow key={e.id} className="hover:bg-muted/30">
-                    <TableCell className="text-muted-foreground text-xs font-mono">
+                    <TableCell className="max-lg:!hidden text-muted-foreground text-xs font-mono">
                       {(safePage - 1) * PAGE_SIZE + idx + 1}
                     </TableCell>
                     <TableCell>

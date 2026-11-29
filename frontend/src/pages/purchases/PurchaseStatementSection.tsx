@@ -34,27 +34,29 @@ export const PurchaseStatementSection = () => {
 
   return (
     <Tabs defaultValue="statistics" className="space-y-6">
-      <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
+      <TabsList className="doc-tabs bg-section border border-border rounded-lg p-1.5 gap-1.5">
         <TabsTrigger
           value="statistics"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <TrendingUp className="w-4 h-4" />
-          {t('purchases.invoiceStatistics')}
+          <span className="sm:hidden">{t('documents.tabStats')}</span>
+          <span className="hidden sm:inline">{t('purchases.invoiceStatistics')}</span>
         </TabsTrigger>
         <TabsTrigger
           value="list"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <FileText className="w-4 h-4" />
-          {t('documents.allStatements')}
+          <span className="sm:hidden">{t('documents.tabStatements')}</span>
+          <span className="hidden sm:inline">{t('documents.allStatements')}</span>
         </TabsTrigger>
       </TabsList>
 
       {/* Purchase Invoice Statistics Tab */}
       <TabsContent value="statistics" className="space-y-6 animate-fade-in">
         {/* Statistics KPI Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <StatCard label={t('sales.totalInvoices')} value={purchaseInvoiceStats.totalInvoices} />
           <StatCard label={t('sales.paidInvoices')} value={purchaseInvoiceStats.paidInvoices} />
           <StatCard label={t('sales.unpaidInvoices')} value={purchaseInvoiceStats.unpaidInvoices} />
@@ -62,7 +64,7 @@ export const PurchaseStatementSection = () => {
         </div>
 
         {/* Amount Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <StatCard label={t('sales.totalAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.totalAmount} />} money />
           <StatCard label={t('sales.paidAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.paidAmount} />} money />
           <StatCard label={t('sales.unpaidAmount')} value={<CurrencyDisplay amount={purchaseInvoiceStats.unpaidAmount} />} money />
@@ -70,52 +72,40 @@ export const PurchaseStatementSection = () => {
         </div>
 
         {/* Payment Method Breakdown */}
-        <div className="card-elevated p-6">
+        <div className="card-elevated doc-card p-6">
           <h3 className="font-heading font-semibold text-foreground mb-4">{t('documents.paymentMethodBreakdown')}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 bg-section rounded-lg">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('paymentMethods.cash')}</p>
-                <span className="text-xs font-medium text-muted-foreground">
-                  {purchaseInvoices.filter(inv => inv.paymentMethod === 'cash').length} {t('documents.invoices')}
-                </span>
-              </div>
-              <p className="text-xl font-heading font-bold text-foreground">
-                <CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.cash} />
-              </p>
-            </div>
-            <div className="p-4 bg-section rounded-lg">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('paymentMethods.check')}</p>
-                <span className="text-xs font-medium text-muted-foreground">
-                  {purchaseInvoices.filter(inv => inv.paymentMethod === 'check').length} {t('documents.invoices')}
-                </span>
-              </div>
-              <p className="text-xl font-heading font-bold text-foreground">
-                <CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.check} />
-              </p>
-            </div>
-            <div className="p-4 bg-section rounded-lg">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('paymentMethods.bankTransfer')}</p>
-                <span className="text-xs font-medium text-muted-foreground">
-                  {purchaseInvoices.filter(inv => inv.paymentMethod === 'bank_transfer').length} {t('documents.invoices')}
-                </span>
-              </div>
-              <p className="text-xl font-heading font-bold text-foreground">
-                <CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.bank_transfer} />
-              </p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <StatCard
+              label={t('paymentMethods.cash')}
+              value={<CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.cash} />}
+              money
+              delta={`${purchaseInvoices.filter(inv => inv.paymentMethod === 'cash').length} ${t('documents.invoices')}`}
+              deltaTone="neutral"
+            />
+            <StatCard
+              label={t('paymentMethods.check')}
+              value={<CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.check} />}
+              money
+              delta={`${purchaseInvoices.filter(inv => inv.paymentMethod === 'check').length} ${t('documents.invoices')}`}
+              deltaTone="neutral"
+            />
+            <StatCard
+              label={t('paymentMethods.bankTransfer')}
+              value={<CurrencyDisplay amount={purchaseInvoiceStats.paymentMethodBreakdown.bank_transfer} />}
+              money
+              delta={`${purchaseInvoices.filter(inv => inv.paymentMethod === 'bank_transfer').length} ${t('documents.invoices')}`}
+              deltaTone="neutral"
+            />
           </div>
         </div>
 
         {/* Invoice Breakdown Table */}
-        <div className="card-elevated overflow-hidden">
+        <div className="card-elevated doc-list overflow-hidden">
           <div className="p-6 border-b border-border">
             <h3 className="font-heading font-semibold text-foreground">{t('purchases.invoiceBreakdownByStatus')}</h3>
             <p className="text-sm text-muted-foreground mt-1">{t('purchases.detailedViewPurchaseInvoices')}</p>
           </div>
-          <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+          <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
           <Table>
             <TableHeader>
               <TableRow className="data-table-header hover:bg-section">
@@ -158,12 +148,12 @@ export const PurchaseStatementSection = () => {
         </div>
 
         {/* Supplier Breakdown */}
-        <div className="card-elevated overflow-hidden">
+        <div className="card-elevated doc-list overflow-hidden">
           <div className="p-6 border-b border-border">
             <h3 className="font-heading font-semibold text-foreground">{t('purchases.invoiceBreakdownBySupplier', { defaultValue: 'Invoice Breakdown by Supplier' })}</h3>
             <p className="text-sm text-muted-foreground mt-1">{t('purchases.summaryInvoicesPerSupplier', { defaultValue: 'Summary of invoices per supplier with paid/unpaid amounts' })}</p>
           </div>
-          <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+          <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
           <Table>
             <TableHeader>
               <TableRow className="data-table-header hover:bg-section">
@@ -219,7 +209,7 @@ export const PurchaseStatementSection = () => {
 
         {/* Status Summary */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="card-elevated p-6">
+          <div className="card-elevated doc-card p-6">
             <h3 className="font-heading font-semibold text-foreground mb-4">{t('sales.statusSummary')}</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -284,7 +274,7 @@ export const PurchaseStatementSection = () => {
               )}
             </div>
           </div>
-          <div className="card-elevated p-6">
+          <div className="card-elevated doc-card p-6">
             <h3 className="font-heading font-semibold text-foreground mb-4">{t('sales.paymentSummary')}</h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between py-2 border-b border-border">
@@ -322,7 +312,7 @@ export const PurchaseStatementSection = () => {
         <div className="space-y-4">
 
           {/* ── Smart Filters ──────────────────────────────────────────── */}
-          <div className="card-elevated p-4 space-y-3">
+          <div className="card-elevated doc-filter p-4 space-y-3">
             <h4 className="text-sm font-semibold text-foreground">{t('ui.filters')}</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1">
@@ -393,38 +383,14 @@ export const PurchaseStatementSection = () => {
           </div>
 
           {/* ── Summary Cards (filtered) ──────────────────────────────── */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="card-elevated p-6">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('ledger.debit')}</p>
-                <TrendingUp className="w-4 h-4 text-primary" />
-              </div>
-              <p className="text-2xl font-heading font-bold text-foreground">
-                <CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + inv.total, 0)} />
-              </p>
-            </div>
-            <div className="card-elevated p-6">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('ledger.credit')}</p>
-                <CheckSquare className="w-4 h-4 text-success" />
-              </div>
-              <p className="text-2xl font-heading font-bold text-success">
-                <CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + ((inv as any).amount_paid || 0), 0)} />
-              </p>
-            </div>
-            <div className="card-elevated p-6">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-muted-foreground">{t('ui.balanceDue')}</p>
-                <FileX className="w-4 h-4 text-destructive" />
-              </div>
-              <p className="text-2xl font-heading font-bold text-destructive">
-                <CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + (inv.total - ((inv as any).amount_paid || 0)), 0)} />
-              </p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <StatCard label={t('ledger.debit')} value={<CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + inv.total, 0)} />} money />
+            <StatCard label={t('ledger.credit')} value={<CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + ((inv as any).amount_paid || 0), 0)} />} money />
+            <StatCard label={t('ui.balanceDue')} value={<CurrencyDisplay amount={filteredStatementInvoices.reduce((s, inv) => s + (inv.total - ((inv as any).amount_paid || 0)), 0)} />} money />
           </div>
 
           {/* ── Grand Livre Table ──────────────────────────────────────── */}
-          <div className="card-elevated overflow-hidden">
+          <div className="card-elevated doc-list overflow-hidden">
             <div className="p-4 border-b border-border flex flex-wrap justify-between items-center gap-3">
               <div>
                 <h3 className="font-heading font-semibold text-foreground">{t('ledger.title')}</h3>
@@ -434,17 +400,17 @@ export const PurchaseStatementSection = () => {
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={handleExportStatementPDF} disabled={selectedStatementDocs.size === 0} className="gap-2">
+                <Button variant="default" size="sm" onClick={handleExportStatementPDF} disabled={selectedStatementDocs.size === 0} className="gap-2">
                   <FileText className="w-4 h-4" />
                   {t('ui.exportPdfShort')}
                 </Button>
-                <Button variant="outline" size="sm" onClick={handleExportSelected} disabled={selectedStatementDocs.size === 0} className="gap-2">
+                <Button variant="default" size="sm" onClick={handleExportSelected} disabled={selectedStatementDocs.size === 0} className="gap-2">
                   <FileSpreadsheet className="w-4 h-4" />
                   {t('ui.exportExcelShort')}
                 </Button>
               </div>
             </div>
-            <div className="overflow-x-auto overflow-y-auto max-h-[600px]">
+            <div className="overflow-x-auto lg:overflow-y-auto lg:max-h-[600px]">
               <Table>
                 <TableHeader className="sticky top-0 z-10 bg-background">
                   <TableRow className="data-table-header hover:bg-section">

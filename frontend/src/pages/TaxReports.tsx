@@ -272,9 +272,9 @@ export const TaxReports = () => {
             }
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:flex">
           <Select value={selectedYear.toString()} onValueChange={(v) => setSelectedYear(Number(v))}>
-            <SelectTrigger className="w-[120px]">
+            <SelectTrigger className="w-full sm:w-[120px]">
               <SelectValue placeholder={t('taxReports.year')} />
             </SelectTrigger>
             <SelectContent>
@@ -284,7 +284,7 @@ export const TaxReports = () => {
             </SelectContent>
           </Select>
           <Select value={selectedQuarter} onValueChange={setSelectedQuarter}>
-            <SelectTrigger className="w-[120px]">
+            <SelectTrigger className="w-full sm:w-[120px]">
               <SelectValue placeholder={t('taxReports.quarter')} />
             </SelectTrigger>
             <SelectContent>
@@ -297,7 +297,7 @@ export const TaxReports = () => {
           </Select>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="gap-2">
+              <Button variant="default" className="gap-2 px-2 sm:px-[18px]">
                 <Download className="w-4 h-4" />
                 {t('common.export')}
                 <ChevronDown className="w-3 h-3" />
@@ -363,26 +363,28 @@ export const TaxReports = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="p-4 rounded-lg bg-success/5 border border-success/20">
-            <p className="text-sm text-muted-foreground mb-1">{t('taxReports.vatCollected')}</p>
-            <p className="text-2xl font-heading font-bold text-success">{formatMADFull(vatCollected)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{t('taxReports.fromCustomerInvoices')}</p>
-          </div>
-          <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/20">
-            <p className="text-sm text-muted-foreground mb-1">{t('taxReports.vatPaid')}</p>
-            <p className="text-2xl font-heading font-bold text-destructive">{formatMADFull(vatPaid)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{t('taxReports.fromSupplierInvoices')}</p>
-          </div>
-          <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-            <p className="text-sm text-muted-foreground mb-1">{t('taxReports.vatDue')}</p>
-            <p className={`text-2xl font-heading font-bold ${vatDue >= 0 ? 'text-primary' : 'text-success'}`}>
-              {vatDue >= 0 ? formatMADFull(vatDue) : `(${formatMADFull(Math.abs(vatDue))})`}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {vatDue >= 0 ? t('taxReports.toBePaidToTaxAuthority') : t('taxReports.vatCredit') || 'Crédit TVA'}
-            </p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 mb-6 gap-3 sm:gap-4">
+          <StatCard
+            label={t('taxReports.vatCollected')}
+            value={formatMADFull(vatCollected)}
+            money
+            delta={t('taxReports.fromCustomerInvoices')}
+            deltaTone="neutral"
+          />
+          <StatCard
+            label={t('taxReports.vatPaid')}
+            value={formatMADFull(vatPaid)}
+            money
+            delta={t('taxReports.fromSupplierInvoices')}
+            deltaTone="neutral"
+          />
+          <StatCard
+            label={t('taxReports.vatDue')}
+            value={vatDue >= 0 ? formatMADFull(vatDue) : `(${formatMADFull(Math.abs(vatDue))})`}
+            money
+            delta={vatDue >= 0 ? t('taxReports.toBePaidToTaxAuthority') : t('taxReports.vatCredit') || 'Crédit TVA'}
+            deltaTone={vatDue >= 0 ? 'neutral' : 'positive'}
+          />
         </div>
 
         {/* VAT Pie Chart */}

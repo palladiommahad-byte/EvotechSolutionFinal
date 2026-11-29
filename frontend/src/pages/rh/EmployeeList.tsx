@@ -72,7 +72,7 @@ export const EmployeeList: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="page-title">Employés</h1>
           <p className="page-subtitle">Gestion du personnel — {employees.length} employé{employees.length !== 1 ? 's' : ''}</p>
@@ -108,16 +108,16 @@ export const EmployeeList: React.FC = () => {
           </div>
 
           {/* Status tabs */}
-          <div className="flex gap-1 border-b pb-0">
+          <div className="grid grid-cols-4 gap-1 border-b pb-0 sm:flex">
             {tabs.map(t => (
               <button key={t.value} onClick={() => setTab(t.value)}
-                className={`relative px-4 py-2 text-sm font-medium rounded-t transition-colors ${
+                className={`relative flex flex-col items-center justify-end gap-0.5 px-1 py-2 text-xs leading-tight sm:block sm:whitespace-nowrap sm:px-4 sm:text-sm font-medium rounded-t transition-colors ${
                   tab === t.value
                     ? 'text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}>
                 {t.label}
-                <span className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${tab === t.value ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                <span className={`sm:ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${tab === t.value ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
                   {counts[t.value]}
                 </span>
               </button>

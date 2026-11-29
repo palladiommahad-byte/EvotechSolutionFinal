@@ -196,7 +196,7 @@ export const SalesChart = ({ data = [] }: SalesChartProps) => {
       </div>
 
       {/* Footer summary */}
-      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-3 pt-3 border-t border-border/50">
         <span className="text-xs text-muted-foreground">
           {nonZeroMonths.length} mois avec activité
         </span>

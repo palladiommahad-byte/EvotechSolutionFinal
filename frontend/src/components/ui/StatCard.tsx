@@ -45,7 +45,7 @@ const Sparkline = ({ values }: { values: number[] }) => {
     })
     .join(' ');
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0 text-primary" aria-hidden="true">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="min-w-0 max-w-[55%] h-auto text-primary" aria-hidden="true">
       <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -64,13 +64,13 @@ export const StatCard = ({ label, value, money, delta, deltaTone = 'positive', t
     tabIndex={onClick ? 0 : undefined}
     onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
   >
-    <p className="text-[15px] text-muted-foreground leading-snug truncate">{label}</p>
+    <p className="text-[13px] sm:text-[15px] text-muted-foreground leading-snug break-words sm:truncate">{label}</p>
     <div className="stat-text mt-2">
       <p className={cn('stat-value text-foreground', money && 'stat-value-money')}>{value}</p>
     </div>
-    {(delta !== undefined || (trend && trend.length > 1)) && (
-      <div className="mt-3 flex items-end justify-between gap-3 min-h-[24px]">
-        <span className={cn('text-[15px] font-medium leading-none truncate', toneClass[deltaTone])}>{delta}</span>
+    {(delta !== undefined || (trend && trend.length > 1) || !children) && (
+      <div className="mt-2 sm:mt-3 flex items-end justify-between gap-2 sm:gap-3 min-h-[24px]">
+        <span className={cn('text-[13px] sm:text-[15px] font-medium leading-tight sm:leading-none min-w-0 sm:truncate', toneClass[deltaTone])}>{delta}</span>
         {trend && <Sparkline values={trend} />}
       </div>
     )}

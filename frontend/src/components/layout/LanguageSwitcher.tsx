@@ -42,11 +42,14 @@ export const LanguageSwitcher = () => {
 
   return (
     <Select value={i18n.language} onValueChange={handleLanguageChange}>
-      <SelectTrigger className="w-[130px] h-9 border-border bg-section hover:bg-section/80 group data-[state=open]:bg-primary data-[state=open]:text-primary-foreground data-[state=open]:border-primary transition-colors">
+      <SelectTrigger
+        aria-label={i18n.language === 'fr' ? t('common.french') : t('common.english')}
+        className="!h-10 w-[84px] shrink-0 rounded-xl border-transparent bg-transparent font-semibold text-primary transition-colors hover:bg-primary/10 data-[state=open]:bg-primary/10 [&>svg]:text-primary [&>svg]:opacity-100"
+      >
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <Globe className="w-4 h-4 text-muted-foreground flex-shrink-0 group-data-[state=open]:text-primary-foreground transition-colors" />
+          <Globe className="w-4 h-4 flex-shrink-0" />
           <SelectValue>
-            {i18n.language === 'fr' ? t('common.french') : t('common.english')}
+            {i18n.language === 'fr' ? 'FR' : 'EN'}
           </SelectValue>
         </div>
       </SelectTrigger>

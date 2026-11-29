@@ -3,6 +3,17 @@ import App from "./App.tsx";
 import "./index.css";
 import "./i18n/config";
 
+// iPhone / iPad Safari zooms the page when a focused field's text is under 16px.
+// maximum-scale=1 stops that (pinch zoom still works there). Only applied to
+// iOS: on Android it would block pinch zoom.
+const isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (isIOS) {
+  document
+    .querySelector('meta[name="viewport"]')
+    ?.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1");
+}
+
 // Scrolling the mouse wheel over a focused <input type="number"> silently changes its
 // value by `step` (e.g. 100 -> 99.90 after a few notches). Blur the field instead so the
 // page scrolls and the typed amount stays exactly as entered.

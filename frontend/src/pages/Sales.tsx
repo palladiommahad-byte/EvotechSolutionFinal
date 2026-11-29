@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, TrendingUp, FileText, Download, Users, Package, Receipt, FileCheck, Trash2, FileX, Edit, Check, FileSpreadsheet, ChevronDown, Printer, Copy } from 'lucide-react';
+import './documents.css';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { StatCard, percentDelta } from '@/components/ui/StatCard';
@@ -382,14 +383,14 @@ export const Sales = () => {
       setTimeout(() => setHighlightedDocId(null), 2000); // Clear after animation
 
       toast({
-        title: "Switched View",
-        description: `Navigated to ${linkedDoc.type === 'invoice' ? 'Invoice' : 'Delivery Note'} ${linkedDoc.id}`,
+        title: t('texts.switchedView'),
+        description: t('texts.navigatedTo', { type: linkedDoc.type === 'invoice' ? t('documents.invoice') : t('documents.deliveryNote'), id: linkedDoc.id }),
         variant: "success",
       });
     } else {
       toast({
-        title: "Not Found",
-        description: "Linked document not found.",
+        title: t('texts.notFound'),
+        description: t('texts.linkedDocumentNotFound'),
         variant: "destructive"
       });
     }
@@ -575,8 +576,8 @@ export const Sales = () => {
       setSelectedDocuments(new Set());
 
       toast({
-        title: "Documents Deleted",
-        description: `${count} ${docTypeName} have been deleted successfully.`,
+        title: t('texts.documentsDeleted'),
+        description: t('texts.documentsDeletedCount', { count, type: docTypeName }),
         variant: "destructive",
       });
     } catch (error) {
@@ -705,8 +706,8 @@ export const Sales = () => {
     const validItems = editItems.filter(item => item.description.trim() !== '');
     if (validItems.length === 0) {
       toast({
-        title: 'Items Required',
-        description: 'Please add at least one item with a description.',
+        title: t('texts.itemsRequired'),
+        description: t('texts.pleaseAddAtLeastOneItemWith'),
         variant: 'destructive',
       });
       return;
@@ -941,15 +942,15 @@ export const Sales = () => {
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
         toast({
-          title: "PDF Ready",
-          description: "PDF downloaded. Please open and print manually.",
+          title: t('texts.pdfReady'),
+          description: t('texts.pdfDownloadedPleaseOpenAndPrintManually'),
         });
       }
     } catch (error) {
       console.error('Error printing PDF:', error);
       toast({
-        title: "Print Error",
-        description: "Error generating PDF for printing. Please try downloading instead.",
+        title: t('texts.printError'),
+        description: t('texts.errorGeneratingPdfForPrintingPleaseTry'),
         variant: "destructive",
       });
     }
@@ -1159,7 +1160,7 @@ export const Sales = () => {
   const totals = calculateInvoiceTotals(items, formDiscountType, formDiscountValue);
 
   const renderSummaryTotals = (titleHT: string, showTax: boolean) => (
-    <div className="space-y-3 overflow-visible">
+    <div className="doc-totals space-y-3 overflow-visible">
       <div className="space-y-2 py-2 border-b border-border">
         {(totals.discountAmount || 0) > 0 && (
         <div className="flex justify-between gap-4 overflow-visible">
@@ -1214,7 +1215,7 @@ export const Sales = () => {
               <CurrencyDisplay amount={totals.vat} />
             </span>
           </div>
-          <div className="flex justify-between py-3 text-lg gap-4 overflow-visible">
+          <div className="doc-total flex justify-between py-3 text-lg gap-4 overflow-visible">
             <span className="font-semibold text-foreground flex-shrink-0">{t('documents.totalTTC')}</span>
             <span className="font-heading font-bold text-primary break-words overflow-visible whitespace-normal text-right min-w-0">
               <CurrencyDisplay amount={totals.total} />
@@ -1223,7 +1224,7 @@ export const Sales = () => {
         </>
       )}
       {!showTax && (
-        <div className="flex justify-between py-3 text-lg gap-4 overflow-visible">
+        <div className="doc-total flex justify-between py-3 text-lg gap-4 overflow-visible">
           <span className="font-semibold text-foreground flex-shrink-0">{t('documents.total')}</span>
           <span className="font-heading font-bold text-primary break-words overflow-visible whitespace-normal text-right min-w-0">
             <CurrencyDisplay amount={totals.subtotal} />
@@ -1266,7 +1267,7 @@ export const Sales = () => {
     if (isManualId) {
       if (!manualDocumentId.trim()) {
         toast({
-          title: "Error",
+          title: t('texts.error'),
           description: t('documents.enterDocumentNumber'),
           variant: "destructive",
         });
@@ -1277,7 +1278,7 @@ export const Sales = () => {
       const idExists = allExistingDocuments.some(doc => doc.id === manualDocumentId.trim() || doc.documentId === manualDocumentId.trim());
       if (idExists) {
         toast({
-          title: "Error",
+          title: t('texts.error'),
           description: t('documents.idAlreadyExists'),
           variant: "destructive",
         });
@@ -1402,18 +1403,18 @@ export const Sales = () => {
       };
 
       toast({
-        title: "Document Created",
-        description: `${documentTypeNames[documentType] || 'Document'} "${documentNumber}" has been created successfully.`,
+        title: t('texts.documentCreated'),
+        description: t('texts.documentCreatedNamed', { type: documentTypeNames[documentType] || t('documents.document'), number: documentNumber }),
         variant: "success",
       });
     } catch (error) {
       console.error('Error creating document:', error);
 
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage = error instanceof Error ? error.message : t('texts.unknownError');
       // Check if it's a stock validation error
       if (errorMessage.includes('Insufficient stock')) {
         toast({
-          title: "Stock Validation Error",
+          title: t('texts.stockValidationError'),
           description: errorMessage,
           variant: "destructive",
           duration: Infinity, // Persistent
@@ -1421,8 +1422,8 @@ export const Sales = () => {
         });
       } else {
         toast({
-          title: "Error",
-          description: `Failed to create document: ${errorMessage}`,
+          title: t('texts.error'),
+          description: t('texts.createDocumentFailed', { message: errorMessage }),
           variant: "destructive",
         });
       }
@@ -1517,9 +1518,11 @@ export const Sales = () => {
       case 'approved':  return dot('bg-emerald-500', 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800', t('status.approved'));
       case 'received':  return dot('bg-emerald-500', 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800', t('status.received'));
       case 'current':   return dot('bg-emerald-500', 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800', t('status.current'));
+      case 'generated': return dot('bg-emerald-500', 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800', t('texts.generated'));
       case 'accepted':  return dot('bg-emerald-500', 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800', t('status.accepted'));
 
       case 'pending': return dot('bg-amber-500', 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800', t('status.pending'));
+      case 'partially_paid': return dot('bg-amber-500', 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800', t('texts.partiallyPaid'));
       case 'draft':   return dot('bg-amber-500', 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800', t('status.draft'));
 
       case 'in_transit': return dot('bg-sky-500', 'text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800', t('status.inTransit'));
@@ -1530,7 +1533,7 @@ export const Sales = () => {
       case 'cancelled': return dot('bg-red-500', 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800', t('status.cancelled'));
       case 'expired':   return dot('bg-red-500', 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800', t('status.expired'));
 
-      default: return dot('bg-slate-400', 'text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700', formatStatus(status));
+      default: return dot('bg-slate-400', 'text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700', t(`status.${status}`, { defaultValue: formatStatus(status) }));
     }
   };
 
@@ -1837,12 +1840,12 @@ export const Sales = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+    <div className="doc-page space-y-6">
+      {/* Header: page name with Export on its right, on every screen size */}
+      <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('sales.title')}</p>
-          <h1 className="page-title">
+          <div className="flex items-center justify-between gap-3">
+          <h1 className="page-title min-w-0">
             {{
               delivery_note: t('documents.deliveryNote'),
               divers: t('documents.divers'),
@@ -1853,65 +1856,64 @@ export const Sales = () => {
               statement: t('documents.statement'),
             }[activeTab]}
           </h1>
-          <p className="page-subtitle">{t('sales.description')}</p>
-        </div>
-        <div className="flex gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <Download className="w-4 h-4" />
-                {t('common.export')}
-                <ChevronDown className="w-3 h-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={async () => {
-                try {
-                  const token = localStorage.getItem('auth_token');
-                  if (!token) {
-                    toast({ title: 'Error', description: 'Authentication required', variant: 'destructive' });
-                    return;
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="default" className="shrink-0 gap-2 px-3 sm:px-[18px]">
+                  <Download className="w-4 h-4" />
+                  {t('common.export')}
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={async () => {
+                  try {
+                    const token = localStorage.getItem('auth_token');
+                    if (!token) {
+                      toast({ title: t('texts.error'), description: t('texts.authenticationRequired'), variant: 'destructive' });
+                      return;
+                    }
+  
+                    // Map activeTab to report type
+                    const docType = activeTab === 'invoice' ? 'sales-invoice' :
+                      activeTab === 'estimate' ? 'sales-estimate' :
+                        activeTab === 'delivery_note' ? 'sales-delivery_note' :
+                          activeTab === 'divers' ? 'sales-divers' :
+                            activeTab === 'prelevement' ? 'sales-prelevement' :
+                              activeTab === 'credit_note' ? 'sales-credit_note' : 'sales-invoice';
+  
+                    const res = await fetch(`/api/reports/export?type=${docType}`, {
+                      headers: { 'Authorization': `Bearer ${token}` }
+                    });
+  
+                    if (!res.ok) throw new Error('Export failed');
+  
+                    const blob = await res.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${docType}_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+  
+                    toast({ title: t('texts.success'), description: t('texts.reportDownloadedSuccessfully'), variant: 'success' });
+                  } catch (e) {
+                    console.error(e);
+                    toast({ title: t('texts.error'), description: t('texts.failedToDownloadReport'), variant: 'destructive' });
                   }
-
-                  // Map activeTab to report type
-                  const docType = activeTab === 'invoice' ? 'sales-invoice' :
-                    activeTab === 'estimate' ? 'sales-estimate' :
-                      activeTab === 'delivery_note' ? 'sales-delivery_note' :
-                        activeTab === 'divers' ? 'sales-divers' :
-                          activeTab === 'credit_note' ? 'sales-credit_note' : 'sales-invoice';
-
-                  const res = await fetch(`/api/reports/export?type=${docType}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                  });
-
-                  if (!res.ok) throw new Error('Export failed');
-
-                  const blob = await res.blob();
-                  const url = window.URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `${docType}_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  window.URL.revokeObjectURL(url);
-
-                  toast({ title: 'Success', description: 'Report downloaded successfully', variant: 'success' });
-                } catch (e) {
-                  console.error(e);
-                  toast({ title: 'Error', description: 'Failed to download report', variant: 'destructive' });
-                }
-              }}>
-                <FileSpreadsheet className="w-4 h-4 mr-2 text-primary" />
-                Styled Export (Beta)
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                }}>
+                  <FileSpreadsheet className="w-4 h-4 mr-2 text-primary" />
+                  {t('texts.styledExport')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <p className="page-subtitle">{t('sales.description')}</p>
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {/* Monthly revenue (hover: breakdown by city) */}
         <div className="relative group">
           <StatCard
@@ -2028,11 +2030,11 @@ export const Sales = () => {
           {viewingDocument && (
             <>
               <DialogHeader>
-                <DialogTitle>{getDocumentTitle()} Details</DialogTitle>
+                <DialogTitle>{t('texts.documentDetails', { type: getDocumentTitle() })}</DialogTitle>
                 <DialogDescription>Document #{formatDocumentId(viewingDocument.id, viewingDocument.type)}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label className="text-muted-foreground">Client</Label>
                     <p className="font-medium">{getClientDisplayName(viewingDocument)}</p>
@@ -2042,28 +2044,28 @@ export const Sales = () => {
                     <p className="font-medium">{formatDate(viewingDocument.date)}</p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Items</Label>
+                    <Label className="text-muted-foreground">{t('texts.items')}</Label>
                     <p className="font-medium">
-                      {Array.isArray(viewingDocument.items) ? viewingDocument.items.length : (viewingDocument.items ? 1 : 0)} item(s)
+                      {t('texts.itemCount', { count: Array.isArray(viewingDocument.items) ? viewingDocument.items.length : (viewingDocument.items ? 1 : 0) })}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Status</Label>
+                    <Label className="text-muted-foreground">{t('texts.status')}</Label>
                     <div className="mt-1">{getStatusBadge(viewingDocument.status)}</div>
                   </div>
                   {viewingDocument.type === 'invoice' && (
                     <div>
-                      <Label className="text-muted-foreground">Payment Method</Label>
+                      <Label className="text-muted-foreground">{t('texts.paymentMethod')}</Label>
                       <p className="font-medium">{formatPaymentMethod(viewingDocument.paymentMethod)}</p>
                     </div>
                   )}
                   {viewingDocument.type === 'invoice' && viewingDocument.paymentMethod === 'check' && viewingDocument.checkNumber && (
                     <div>
-                      <Label className="text-muted-foreground">Check Serial Number</Label>
+                      <Label className="text-muted-foreground">{t('texts.checkSerialNumber')}</Label>
                       <p className="font-medium break-all">{viewingDocument.checkNumber}</p>
                     </div>
                   )}
-                  <div className="col-span-2">
+                  <div className="sm:col-span-2">
                     <Label className="text-muted-foreground">Total</Label>
                     <p className="text-2xl font-bold text-primary">{formatMADFull(viewingDocument.total)}</p>
                   </div>
@@ -2071,15 +2073,15 @@ export const Sales = () => {
                 {/* Items List */}
                 {Array.isArray(viewingDocument.items) && viewingDocument.items.length > 0 && (
                   <div className="mt-6">
-                    <Label className="text-muted-foreground mb-3 block">Item Details</Label>
+                    <Label className="text-muted-foreground mb-3 block">{t('texts.itemDetails')}</Label>
                     <div className="border border-border rounded-lg overflow-hidden">
                       <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow>
                             <TableHead className="whitespace-nowrap">Description</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Quantity</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Unit Price</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">{t('texts.quantity')}</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">{t('texts.unitPrice')}</TableHead>
                             <TableHead className="text-right whitespace-nowrap">Total</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -2131,18 +2133,18 @@ export const Sales = () => {
                 )}
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setViewingDocument(null)}>Close</Button>
+                <Button variant="outline" onClick={() => setViewingDocument(null)}>{t('texts.close')}</Button>
                 <Button onClick={() => {
                   setViewingDocument(null);
                   handleEditDocument(viewingDocument);
-                }}>Edit</Button>
+                }}>{t('texts.edit')}</Button>
                 <Button variant="outline" className="gap-2" onClick={() => handleDownloadPDF(viewingDocument)}>
                   <Download className="w-4 h-4" />
-                  Download PDF
+                  {t('texts.downloadPdf')}
                 </Button>
                 <Button variant="outline" className="gap-2" onClick={() => handlePrintPDF(viewingDocument)}>
                   <Printer className="w-4 h-4" />
-                  Print
+                  {t('texts.print')}
                 </Button>
               </DialogFooter>
             </>
@@ -2152,7 +2154,7 @@ export const Sales = () => {
 
       {/* Edit Document Dialog */}
       <Dialog open={!!editingDocument} onOpenChange={(open) => { if (!open) { setEditingDocument(null); setIsDuplicating(false); setEditFormData({}); setEditItems([]); } }}>
-        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="doc-fields max-w-4xl max-h-[92vh] overflow-y-auto">
           {editingDocument && (
             <>
               <DialogHeader className="pb-2 border-b border-border">
@@ -2318,7 +2320,7 @@ export const Sales = () => {
                       Articles ({editItems.length})
                     </h4>
                     <Button
-                      variant="outline"
+                      variant="default"
                       size="sm"
                       onClick={addEditItem}
                       className="gap-2 h-8 text-xs"
@@ -2331,8 +2333,7 @@ export const Sales = () => {
                   {/* Items Table */}
                   <div className="border border-border rounded-lg overflow-hidden">
                     {/* Header */}
-                    <div className="grid bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 py-2"
-                      style={{ gridTemplateColumns: '1fr 80px 110px 110px' }}>
+                    <div className="hidden sm:grid sm:grid-cols-[1fr_80px_110px_110px] bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 py-2">
                       <div>Description</div>
                       <div className="text-center">Qté</div>
                       <div className="text-right">Prix unit.</div>
@@ -2346,7 +2347,7 @@ export const Sales = () => {
 
                           {/* Line 1: Product search + remove button */}
                           <div className="flex items-center gap-2 px-2 pt-2 pb-1">
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                               <ProductSearch
                                 products={products}
                                 value={item.productId}
@@ -2367,39 +2368,39 @@ export const Sales = () => {
                           </div>
 
                           {/* Line 2: Description | Qty | Unit Price | Total */}
-                          <div
-                            className="grid items-center pb-2"
-                            style={{ gridTemplateColumns: '1fr 80px 110px 110px' }}
-                          >
-                            <div className="px-2">
+                          <div className="grid grid-cols-3 items-end gap-y-2 pb-2 sm:grid-cols-[1fr_80px_110px_110px] sm:items-center sm:gap-y-0">
+                            <div className="col-span-3 px-2 sm:col-span-1">
                               <Input
-                                className="h-8 text-sm border-0 bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40 placeholder:text-muted-foreground/50"
+                                className="h-8 text-sm border bg-background sm:border-0 sm:bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40 placeholder:text-muted-foreground/50"
                                 placeholder={`Description article ${idx + 1}`}
                                 value={item.description}
                                 onChange={(e) => updateEditItem(item.id, 'description', e.target.value)}
                               />
                             </div>
                             <div className="px-2">
+                              <span className="block pl-1 text-[11px] font-medium uppercase text-muted-foreground sm:hidden">Qté</span>
                               <Input
                                 type="number"
                                 min="0"
                                 step="1"
-                                className="h-8 text-sm text-center border-0 bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
+                                className="h-8 text-sm text-center border bg-background sm:border-0 sm:bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
                                 value={item.quantity}
                                 onChange={(e) => updateEditItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                               />
                             </div>
                             <div className="px-2">
+                              <span className="block pl-1 text-[11px] font-medium uppercase text-muted-foreground sm:hidden">Prix unit.</span>
                               <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                className="h-8 text-sm text-right border-0 bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
+                                className="h-8 text-sm text-right border bg-background sm:border-0 sm:bg-transparent focus-visible:ring-1 focus-visible:ring-primary/40"
                                 value={item.unitPrice}
                                 onChange={(e) => updateEditItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
                               />
                             </div>
-                            <div className="px-3 text-right">
+                            <div className="px-2 pb-1.5 text-right sm:px-3 sm:pb-0">
+                              <span className="block pl-1 text-[11px] font-medium uppercase text-muted-foreground sm:hidden">Total HT</span>
                               <span className="text-sm font-semibold text-foreground">{formatMADFull(item.total)}</span>
                             </div>
                           </div>
@@ -2409,7 +2410,7 @@ export const Sales = () => {
                     </div>
 
                     {/* Totals footer */}
-                    <div className="bg-muted/30 border-t border-border px-3 py-2 flex justify-between items-center">
+                    <div className="bg-muted/30 border-t border-border px-3 py-2 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
                       <span className="text-sm text-muted-foreground">
                         {editItems.length} article{editItems.length > 1 ? 's' : ''}
                       </span>
@@ -2446,19 +2447,19 @@ export const Sales = () => {
       < AlertDialog open={!!deletingDocument} onOpenChange={(open) => !open && setDeletingDocument(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {getDocumentTitle()}</AlertDialogTitle>
+            <AlertDialogTitle>{t('texts.deleteDocument', { type: getDocumentTitle() })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong>{getDocumentTitle()} #{deletingDocument?.id}</strong> for <strong>{deletingDocument?.client}</strong>?
+              {t('texts.confirmDeleteDocBefore')} <strong>{getDocumentTitle()} #{deletingDocument?.id}</strong> {t('texts.confirmDeleteDocFor')} <strong>{deletingDocument?.client}</strong> ?
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('texts.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteDocument}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {t('texts.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

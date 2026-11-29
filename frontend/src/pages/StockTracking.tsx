@@ -2,8 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   Package, AlertTriangle, CheckCircle, XCircle, TrendingUp, TrendingDown,
   MapPin, Building2, Check, LayoutGrid, List, History, ArrowUp, ArrowDown,
-  Search, Filter, FileDown, Activity, ArrowUpCircle, ArrowDownCircle,
-} from 'lucide-react';
+  Search, Filter, FileDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useWarehouse, type Warehouse } from '@/contexts/WarehouseContext';
 import { useProducts, StockItem } from '@/contexts/ProductsContext';
@@ -19,6 +18,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/StatCard';
 
 // ─── Stock level helpers ──────────────────────────────────────────────────────
 
@@ -176,17 +176,17 @@ export const StockTracking = () => {
             setActiveWarehouse(value as Warehouse);
             setViewMode(value === 'all' ? 'all' : 'grid');
           }}>
-            <SelectTrigger className="w-[200px] border-border bg-section hover:bg-section/80">
+            <SelectTrigger className="w-full sm:w-[200px] border-border bg-section hover:bg-section/80">
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <MapPin className="w-4 h-4 text-primary flex-shrink-0" />
-                <SelectValue placeholder="Select warehouse">
+                <SelectValue placeholder={t('texts.selectWarehouse2')}>
                   {isAllWarehouses ? t('inventory.allWarehouses') : warehouseInfo?.city}
                 </SelectValue>
               </div>
             </SelectTrigger>
-            <SelectContent className="w-[280px] p-1">
+            <SelectContent className="w-[min(280px,calc(100vw-2rem))] p-1">
               <div className="px-3 py-2 mb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
-                Select Warehouse
+                {t('texts.selectWarehouse')}
               </div>
               <SelectItem value="all" className={cn('cursor-pointer rounded-md px-3 py-2.5 my-0.5', isAllWarehouses && 'bg-primary/5', '[&>span:first-child]:hidden')}>
                 <div className="flex items-center gap-3 w-full">
@@ -267,7 +267,7 @@ export const StockTracking = () => {
                       {item.movement === 'up' && <TrendingUp className="w-4 h-4 text-success" />}
                       {item.movement === 'down' && <TrendingDown className="w-4 h-4 text-destructive" />}
                     </div>
-                    <h4 className="font-medium text-foreground mb-1 truncate" title={item.name}>{item.name}</h4>
+                    <h4 className="font-medium text-foreground mb-1 break-words sm:truncate" title={item.name}>{item.name}</h4>
                     <p className="text-xs text-muted-foreground mb-3">{item.sku} • {item.category}</p>
                     {(isAllWarehouses || viewMode === 'all') ? (
                       <div className="space-y-2">
@@ -310,7 +310,7 @@ export const StockTracking = () => {
             </div>
           ) : (
             <div className="card-elevated overflow-hidden">
-              <Table>
+              <Table mobileTitleColumn={1}>
                 <TableHeader>
                   <TableRow className="data-table-header hover:bg-section">
                     <TableHead className="w-[50px]">{t('stockTracking.table.status')}</TableHead>
@@ -380,34 +380,10 @@ export const StockTracking = () => {
         <TabsContent value="history" className="space-y-5">
 
           {/* Stats strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl p-4 bg-muted/50 border flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted flex-shrink-0">
-                <Activity className="w-5 h-5 text-foreground" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{filteredMovements.length}</p>
-                <p className="text-xs text-muted-foreground">Total mouvements</p>
-              </div>
-            </div>
-            <div className="rounded-xl p-4 bg-emerald-50 border border-emerald-100 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-emerald-100 flex-shrink-0">
-                <ArrowUpCircle className="w-5 h-5 text-emerald-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-emerald-700">+{totalIn.toLocaleString('fr-MA')}</p>
-                <p className="text-xs text-muted-foreground">Total entrées</p>
-              </div>
-            </div>
-            <div className="rounded-xl p-4 bg-red-50 border border-red-100 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-red-100 flex-shrink-0">
-                <ArrowDownCircle className="w-5 h-5 text-red-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-red-700">-{totalOut.toLocaleString('fr-MA')}</p>
-                <p className="text-xs text-muted-foreground">Total sorties</p>
-              </div>
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
+            <StatCard label="Total mouvements" value={filteredMovements.length} />
+            <StatCard label="Total entrées" value={`+${totalIn.toLocaleString('fr-MA')}`} />
+            <StatCard label="Total sorties" value={`-${totalOut.toLocaleString('fr-MA')}`} />
           </div>
 
           {/* Filters */}
@@ -442,7 +418,7 @@ export const StockTracking = () => {
                 <Button onClick={loadMovements} variant="outline" className="gap-2">
                   <Filter className="w-4 h-4" /> Appliquer
                 </Button>
-                <Button onClick={() => exportCsv(filteredMovements)} variant="outline" className="gap-2 ml-auto">
+                <Button onClick={() => exportCsv(filteredMovements)} variant="default" className="gap-2 ml-auto">
                   <FileDown className="w-4 h-4" /> CSV
                 </Button>
               </div>
@@ -453,7 +429,7 @@ export const StockTracking = () => {
           <Card className="overflow-hidden">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <Table>
+                <Table mobileTitleColumn={1}>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent bg-muted/30">
                       <TableHead className="pl-4">Date</TableHead>

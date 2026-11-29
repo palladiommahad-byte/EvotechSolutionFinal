@@ -33,20 +33,22 @@ export const PrelevementSection = () => {
 
   return (
     <Tabs defaultValue="create" className="space-y-6">
-      <TabsList className="bg-section border border-border rounded-lg p-1.5 gap-1.5">
+      <TabsList className="doc-tabs bg-section border border-border rounded-lg p-1.5 gap-1.5">
         <TabsTrigger
           value="create"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <Plus className="w-4 h-4" />
-          {t('ui.createPrelevement')}
+          <span className="sm:hidden">{t('documents.tabCreate')}</span>
+          <span className="hidden sm:inline">{t('ui.createPrelevement')}</span>
         </TabsTrigger>
         <TabsTrigger
           value="list"
           className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
         >
           <FileText className="w-4 h-4" />
-          {t('ui.allPrelevements')}
+          <span className="sm:hidden">{t('documents.tabList')}</span>
+          <span className="hidden sm:inline">{t('ui.allPrelevements')}</span>
         </TabsTrigger>
         <ArchiveTabTrigger />
       </TabsList>
@@ -57,7 +59,7 @@ export const PrelevementSection = () => {
 
       <TabsContent value="list" className="animate-fade-in">
         <div className="space-y-4">
-          <div className="card-elevated p-4">
+          <div className="card-elevated doc-filter p-4">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -73,11 +75,11 @@ export const PrelevementSection = () => {
           </div>
 
           {selectedDocuments.size > 0 && (
-            <div className="card-elevated p-4 flex items-center justify-between">
+            <div className="card-elevated doc-selection p-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm font-medium text-foreground">
                 {t('ui.documentsSelected', { count: selectedDocuments.size })}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button variant="outline" size="sm" onClick={handleBulkDuplicate} className="gap-2">
                   <Copy className="w-4 h-4" />
                   {t('ui.duplicateSelected')}
@@ -88,7 +90,7 @@ export const PrelevementSection = () => {
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2">
+                    <Button variant="default" size="sm" className="gap-2">
                       <Download className="w-4 h-4" />
                       {t('ui.exportSelected')}
                       <ChevronDown className="w-3 h-3" />
@@ -113,8 +115,8 @@ export const PrelevementSection = () => {
             </div>
           )}
 
-          <div className="card-elevated overflow-hidden border border-border">
-            <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+          <div className="card-elevated doc-list overflow-hidden border border-border">
+            <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
             <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border">
@@ -165,7 +167,7 @@ export const PrelevementSection = () => {
                       <TableCell className="text-center py-2.5">
                         {renderStatusSelect(doc)}
                       </TableCell>
-                      <TableCell className="w-[220px] py-2.5">
+                      <TableCell className="py-2.5">
                         <div className="flex items-center justify-center gap-0.5">
                           <Button
                             variant="ghost"

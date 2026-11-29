@@ -33,25 +33,28 @@ export const ArchiveList = () => {
 
   return (
     <div className="space-y-4">
-      <div className="card-elevated p-4 flex items-start gap-3">
-        <Archive className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-        <p className="text-sm text-muted-foreground">{t('salesArchive.explanation', { days: ARCHIVE_AFTER_DAYS })}</p>
+      <div className="card-elevated rounded-[20px] p-4 flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <Archive className="h-5 w-5" />
+        </span>
+        <p className="self-center text-sm text-muted-foreground">{t('salesArchive.explanation', { days: ARCHIVE_AFTER_DAYS })}</p>
       </div>
 
-      <div className="card-elevated p-4">
+      <div className="card-elevated doc-filter p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder={t('salesArchive.search')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-10"
           />
         </div>
       </div>
 
-      <div className="card-elevated overflow-hidden">
-        <Table>
+      <div className="card-elevated doc-list overflow-hidden">
+        <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
+        <Table className="min-w-[700px]">
           <TableHeader>
             <TableRow>
               <TableHead>{t('salesArchive.number')}</TableHead>
@@ -59,8 +62,8 @@ export const ArchiveList = () => {
               <TableHead>{t('salesArchive.date')}</TableHead>
               <TableHead>{t('salesArchive.lastActivity')}</TableHead>
               <TableHead className="text-right">{t('salesArchive.total')}</TableHead>
-              <TableHead>{t('salesArchive.status')}</TableHead>
-              <TableHead className="text-right">{t('salesArchive.actions')}</TableHead>
+              <TableHead className="text-center">{t('salesArchive.status')}</TableHead>
+              <TableHead className="text-center">{t('salesArchive.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -86,19 +89,21 @@ export const ArchiveList = () => {
                     <TableCell className="text-sm text-muted-foreground">{formatDate(doc.date)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{last ? formatDate(last.toISOString()) : '—'}</TableCell>
                     <TableCell className="text-right font-medium tabular-nums whitespace-nowrap">{formatMADFull(Number(doc.total) || 0)}</TableCell>
-                    <TableCell>{getStatusBadge(String(doc.status))}</TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex justify-center">{getStatusBadge(String(doc.status))}</div>
+                    </TableCell>
                     <TableCell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title={t('salesArchive.view')} onClick={() => handleViewDocument(doc)}>
+                      <div className="flex items-center justify-center gap-0.5">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50" title={t('salesArchive.view')} onClick={() => handleViewDocument(doc)}>
                           <Eye className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title={t('salesArchive.edit')} onClick={() => handleEditDocument(doc)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50" title={t('salesArchive.edit')} onClick={() => handleEditDocument(doc)}>
                           <Edit className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title="PDF" onClick={() => handleDownloadPDF(doc)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50" title="PDF" onClick={() => handleDownloadPDF(doc)}>
                           <Download className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title={t('salesArchive.print')} onClick={() => handlePrintPDF(doc)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-violet-600 hover:text-violet-700 hover:bg-violet-50" title={t('salesArchive.print')} onClick={() => handlePrintPDF(doc)}>
                           <Printer className="w-4 h-4" />
                         </Button>
                       </div>
@@ -109,6 +114,7 @@ export const ArchiveList = () => {
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
     </div>
   );

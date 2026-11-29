@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Search, Building2, User, Phone, Mail, MapPin, FileText, Eye, Edit, Trash2 } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { StatCard } from '@/components/ui/StatCard';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -186,7 +187,7 @@ const ContactTable = ({ contacts, type, onView, onEdit, onDelete }: ContactTable
   const { t } = useTranslation();
   return (
     <div className="card-elevated overflow-hidden">
-      <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+      <div className="overflow-x-auto lg:max-h-[560px] lg:overflow-y-auto">
       <Table>
         <TableHeader>
           <TableRow className="data-table-header hover:bg-section">
@@ -460,14 +461,14 @@ export const CRM = () => {
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex gap-2">
-            <div className="relative">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder={t('crm.searchContacts')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-[250px]"
+                className="pl-10 w-full sm:w-[250px]"
               />
             </div>
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
@@ -495,23 +496,10 @@ export const CRM = () => {
         </div>
 
         <TabsContent value="clients" className="space-y-4 animate-fade-in">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="card-elevated p-4">
-              <p className="text-sm text-muted-foreground">{t('crm.totalClients')}</p>
-              <p className="text-2xl font-heading font-bold text-foreground">{clients.length}</p>
-            </div>
-            <div className="card-elevated p-4">
-              <p className="text-sm text-muted-foreground">{t('status.active')}</p>
-              <p className="text-2xl font-heading font-bold text-success">
-                {clients.filter(c => c.status === 'active').length}
-              </p>
-            </div>
-            <div className="card-elevated p-4">
-              <p className="text-sm text-muted-foreground">{t('crm.totalTransactions')}</p>
-              <p className="text-2xl font-heading font-bold text-foreground">
-                {clients.reduce((sum, c) => sum + c.totalTransactions, 0)}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1 gap-3 sm:gap-4">
+            <StatCard label={t('crm.totalClients')} value={clients.length} />
+            <StatCard label={t('status.active')} value={clients.filter(c => c.status === 'active').length} />
+            <StatCard label={t('crm.totalTransactions')} value={clients.reduce((sum, c) => sum + c.totalTransactions, 0)} />
           </div>
           <ContactTable
             contacts={filteredContacts}
@@ -523,23 +511,10 @@ export const CRM = () => {
         </TabsContent>
 
         <TabsContent value="suppliers" className="space-y-4 animate-fade-in">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="card-elevated p-4">
-              <p className="text-sm text-muted-foreground">{t('crm.totalSuppliers')}</p>
-              <p className="text-2xl font-heading font-bold text-foreground">{suppliers.length}</p>
-            </div>
-            <div className="card-elevated p-4">
-              <p className="text-sm text-muted-foreground">{t('status.active')}</p>
-              <p className="text-2xl font-heading font-bold text-success">
-                {suppliers.filter(s => s.status === 'active').length}
-              </p>
-            </div>
-            <div className="card-elevated p-4">
-              <p className="text-sm text-muted-foreground">{t('crm.totalOrders')}</p>
-              <p className="text-2xl font-heading font-bold text-foreground">
-                {suppliers.reduce((sum, s) => sum + s.totalTransactions, 0)}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1 gap-3 sm:gap-4">
+            <StatCard label={t('crm.totalSuppliers')} value={suppliers.length} />
+            <StatCard label={t('status.active')} value={suppliers.filter(s => s.status === 'active').length} />
+            <StatCard label={t('crm.totalOrders')} value={suppliers.reduce((sum, s) => sum + s.totalTransactions, 0)} />
           </div>
           <ContactTable
             contacts={filteredContacts}
@@ -562,7 +537,7 @@ export const CRM = () => {
           </DialogHeader>
           {viewingContact && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label className="text-muted-foreground">{t('crm.company')}</Label>
                   <p className="font-medium">{viewingContact.company}</p>

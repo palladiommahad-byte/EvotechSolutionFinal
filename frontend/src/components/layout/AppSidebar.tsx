@@ -137,11 +137,14 @@ const getNavSections = (t: (key: string) => string): NavSection[] => [
 
 const GROUP_ROOTS = ['/sales', '/purchases', '/rh', '/settings'];
 
-export const AppSidebar = () => {
+/** mobile: shown inside the phone drawer — always expanded, no collapse tab */
+export const AppSidebar = ({ mobile = false }: { mobile?: boolean }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState(false);
+  // Start folded on tablets and small laptops so pages keep their width
+  const [collapsedState, setCollapsed] = useState(() => !mobile && typeof window !== 'undefined' && window.innerWidth < 1280);
+  const collapsed = !mobile && collapsedState;
   // Which groups (Ventes, Achats, RH) are expanded, keyed by their href
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(GROUP_ROOTS.map(root => [root, location.pathname.startsWith(root)]))
@@ -171,8 +174,9 @@ export const AppSidebar = () => {
   return (
     <aside
       className={cn(
-        "h-screen bg-card border-r border-border flex flex-col transition-all duration-300 relative",
-        collapsed ? "w-16" : "w-56"
+        "bg-card flex flex-col transition-all duration-300 relative",
+        mobile ? "h-full w-full" : "h-[100dvh] border-r border-border",
+        !mobile && (collapsed ? "w-16" : "w-56")
       )}
     >
       {/* Logo */}
@@ -219,7 +223,7 @@ export const AppSidebar = () => {
           </div>
         )}
         {/* Collapse / expand: a small round tab on the sidebar's right edge, same place in both states */}
-        <button
+        {!mobile && <button
           onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? 'Agrandir le menu' : 'Réduire le menu'}
           aria-label={collapsed ? 'Agrandir le menu' : 'Réduire le menu'}
@@ -230,7 +234,7 @@ export const AppSidebar = () => {
           ) : (
             <ChevronLeft className="w-4 h-4" />
           )}
-        </button>
+        </button>}
       </div>
 
       {/* Navigation, grouped into titled sections */}
@@ -241,7 +245,7 @@ export const AppSidebar = () => {
               collapsed ? (
                 <div className="mx-1 mb-2 border-t border-border" />
               ) : (
-                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70 select-none">
+                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground select-none">
                   {section.title}
                 </p>
               )
@@ -268,7 +272,7 @@ export const AppSidebar = () => {
                           collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5",
                           groupActive
                             ? "bg-primary text-primary-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                            : "text-foreground hover:bg-muted"
                         )}
                       >
                         <item.icon className="flex-shrink-0 w-5 h-5" />
@@ -294,7 +298,7 @@ export const AppSidebar = () => {
                                   "flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium transition-all duration-200",
                                   subActive
                                     ? "bg-primary/10 text-primary"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                                    : "text-foreground hover:bg-muted"
                                 )}
                               >
                                 <sub.icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -320,7 +324,7 @@ export const AppSidebar = () => {
                       collapsed ? "justify-center px-2 py-2.5 w-full" : "gap-3 px-3 py-2.5",
                       isActive
                         ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        : "text-foreground hover:bg-muted"
                     )}
                   >
                     <item.icon className="flex-shrink-0 w-5 h-5" />
@@ -346,11 +350,11 @@ export const AppSidebar = () => {
             </Avatar>
             <span className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
               <div>{displayName}</div>
-              <div className="text-muted-foreground capitalize">{displayRole}</div>
+              <div className="capitalize">{displayRole}</div>
             </span>
           </div>
         ) : (
-          <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-muted-foreground">
+          <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-foreground">
             <Avatar className="w-8 h-8 border-2 border-border flex-shrink-0">
               <AvatarImage src={companyLogo || DEFAULT_LOGO_ICON} alt={displayName} />
               <AvatarFallback className="bg-muted text-muted-foreground">
@@ -359,7 +363,7 @@ export const AppSidebar = () => {
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
-              <p className="text-xs text-muted-foreground truncate capitalize">{displayRole}</p>
+              <p className="text-xs text-foreground truncate capitalize">{displayRole}</p>
             </div>
           </div>
         )}
